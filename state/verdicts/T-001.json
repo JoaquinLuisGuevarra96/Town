@@ -1,0 +1,42 @@
+{
+  "task_id": "T-001",
+  "contract_version": 1,
+  "contract_digest": "sha256:97597512f423e28531b6615a497c84cb7e879af3c6ee3cf0d3ffe22f66a1d5ea",
+  "gate": "step [4]",
+  "auditor": "architect-session-1",
+  "at": "2026-12-12T18:40:00Z",
+  "scope_check": {
+    "allowed_paths": ["docs/requirements-v1.md", "docs/lifecycle.md"],
+    "changed_paths": ["docs/requirements-v1.md", "docs/lifecycle.md"],
+    "extra_changes": "none",
+    "verdict": "pass"
+  },
+  "criteria_results": [
+    {"id": "AC-1", "status": "pass", "evidence": "14 FR rows, each 7 pipe cells with first five non-empty"},
+    {"id": "AC-2", "status": "pass", "evidence": "6 NFR rows, each 7 pipe cells with first five non-empty"},
+    {"id": "AC-3", "status": "pass", "evidence": "all ten section keywords present"},
+    {"id": "AC-4", "status": "pass", "evidence": "20 IDs, each appearing at least twice"},
+    {"id": "AC-5", "status": "pass", "evidence": "seven phases and V1 present in docs/lifecycle.md"},
+    {"id": "AC-6", "status": "pass", "evidence": "V2 and V3 named, Won't rows present"},
+    {"id": "AC-7", "status": "pass", "evidence": "tavern, passer, stock, 0 residents all present"},
+    {"id": "AC-8", "status": "pass", "evidence": "both files pure ASCII"},
+    {"id": "AC-9", "status": "pass", "evidence": "cited inputs present and all checked paths exist"}
+  ],
+  "all_criteria_pass": true,
+  "deviations_adjudicated": [
+    {"deviation": "Traceability IDs written inside backticks, so AC-1 and AC-2 do not read those rows as requirement rows", "ruling": "accepted. Heading stays '| ID | Planned test or evidence |' and each ID still appears twice, satisfying AC-4. No criterion requires the traceability rows to count as requirement rows."},
+    {"deviation": "docs/lifecycle.md holds rows for V1 only", "ruling": "accepted. AC-5 requires seven phases and a V1 row, both present. The file states that V2 to V4 rows are added when those versions open."}
+  ],
+  "gaps_surfaced": [
+    "No runtime is installed, so the npx vitest commands in the Verify column are planned, not runnable yet. This is out of scope for T-001.",
+    "NFR-002 names a test machine taken from the brief; the Director has not confirmed the hardware. Tagged 'assumed: confirm' in section 8."
+  ],
+  "risks_surfaced": [
+    "Test machine and the placement of save/load, art, audio, tutorial and touch input are tagged 'assumed: confirm' in section 8.",
+    "The 60 fps target may not hold once V2 adds entities; the risk is listed with a mitigation."
+  ],
+  "audit": "none",
+  "audit_reason": "D-015 waived the audit for T-001 (documentation task; gate re-runs all criteria and the Director reads the files).",
+  "verdict": "pass",
+  "next_step": "Step [7]: Director accepts or rejects. On accept, finalize at step [8]."
+}

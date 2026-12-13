@@ -1,0 +1,82 @@
+{
+  "task_id": "T-001",
+  "contract_version": 1,
+  "contract_digest": "sha256:97597512f423e28531b6615a497c84cb7e879af3c6ee3cf0d3ffe22f66a1d5ea",
+  "executor": {
+    "agent": "buffy-executor",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "docs/requirements-v1.md",
+      "sha256": "ddbc0c88483e211d3a47dd5fb1541ac0bb5a2304d375d4f4e0a064d76145a321",
+      "lines": "+179/-0"
+    },
+    {
+      "path": "docs/lifecycle.md",
+      "sha256": "65032277bb7105b06256e9b3c8f6f213964c41ce95acaceb852547e3f0e3133c",
+      "lines": "+15/-0"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "output": "exit 0; 14 FR rows, each with 5 filled cells"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "output": "exit 0; 6 NFR rows, each with 5 filled cells"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "output": "exit 0; all ten section keywords found"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "output": "exit 0; every FR and NFR ID appears at least twice"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "output": "exit 0; seven phases and V1 found in docs/lifecycle.md"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "output": "exit 0; V2, V3 and Won't rows found"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "output": "exit 0; tavern, passer, stock and 0 residents found"
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "output": "exit 0; both files pure ASCII, grep for bytes above 127 returned nothing"
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "output": "exit 0; docs/design-inspirations.md and AGENTS.md cited, all three checked paths exist"
+    }
+  ],
+  "deviations": [
+    "The traceability table writes each ID inside backticks, so AC-1 and AC-2 do not read those rows as requirement rows. The heading stays '| ID | Planned test or evidence |' and each ID still appears twice, as AC-4 requires.",
+    "docs/lifecycle.md holds rows for V1 only. Rows for V2 to V4 are added when those versions open; the file says so."
+  ],
+  "gaps": [
+    "No runtime is installed, so the npx vitest commands in the Verify column are planned, not runnable yet.",
+    "NFR-002 names a test machine taken from the brief's requirement to state one; the Director has not confirmed the hardware."
+  ],
+  "risks": [
+    "The test machine in NFR-002 and the version placed on save/load, art, audio, tutorial and touch input are tagged 'assumed: confirm' in section 8.",
+    "The 60 fps target may not hold once V2 adds entities; the risk is listed with a mitigation."
+  ],
+  "stop_condition_hit": false,
+  "confidence": 0.9
+}

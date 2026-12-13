@@ -1,0 +1,101 @@
+{
+  "id": "T-001",
+  "version": 1,
+  "route": "controlled",
+  "objective": "Write docs/requirements-v1.md and docs/lifecycle.md so V1 passes the Phase 1 gate in AGENTS.md section 12.1.",
+  "refs": [
+    "none (PR-001: this task creates the FR catalogue it will be traced to)"
+  ],
+  "context_refs": [
+    "state/PLAN.md",
+    "docs/design-inspirations.md",
+    "TODO.md",
+    "PROJECT.md"
+  ],
+  "constraints": [
+    "ASCII only in both files.",
+    "No code, no package.json, no dependencies, no files outside artifact_paths.",
+    "Every FR and NFR has an ID, a MoSCoW priority and binary acceptance criteria.",
+    "Every deferred item is a Won't or belongs to a named later version.",
+    "State the line: Predecessor: N/A - first version.",
+    "Keep Military, Wealth, Culture and Faith in the roadmap, not in V1.",
+    "Do not write to state/PLAN.md, state/TASKS.md or state/DECISIONS.md."
+  ],
+  "artifact_paths": [
+    "docs/requirements-v1.md",
+    "docs/lifecycle.md"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "At least 12 FR rows, each with ID, statement, priority, acceptance criteria and a verify cell filled.",
+      "verify": "python -c \"import re,sys;L=[l for l in open('docs/requirements-v1.md',encoding='utf-8') if re.match(r'\\| FR-\\d{3} \\|',l)];sys.exit(0 if len(L)>=12 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\""
+    },
+    {
+      "id": "AC-2",
+      "statement": "At least 5 NFR rows with the same five filled cells.",
+      "verify": "python -c \"import re,sys;L=[l for l in open('docs/requirements-v1.md',encoding='utf-8') if re.match(r'\\| NFR-\\d{3} \\|',l)];sys.exit(0 if len(L)>=5 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\""
+    },
+    {
+      "id": "AC-3",
+      "statement": "Every Phase 1 section is present: purpose and scope, stakeholders, personas, benchmark, SWOT, scope and MoSCoW, requirements, risks, traceability seeds, predecessor gate.",
+      "verify": "python -c \"import sys;t=open('docs/requirements-v1.md',encoding='utf-8').read();S=['Purpose','Stakeholder','Persona','Benchmark','SWOT','MoSCoW','Requirement','Risk','Traceability','Predecessor'];sys.exit(0 if all(s.lower() in t.lower() for s in S) else 1)\""
+    },
+    {
+      "id": "AC-4",
+      "statement": "Every FR and NFR ID appears at least twice: once in its table, once in the traceability seeds.",
+      "verify": "python -c \"import re,sys,collections;t=open('docs/requirements-v1.md',encoding='utf-8').read();c=collections.Counter(re.findall(r'\\b(?:FR|NFR)-\\d{3}\\b',t));sys.exit(0 if c and all(v>=2 for v in c.values()) else 1)\""
+    },
+    {
+      "id": "AC-5",
+      "statement": "docs/lifecycle.md lists all seven phases and a V1 row.",
+      "verify": "python -c \"import sys;t=open('docs/lifecycle.md',encoding='utf-8').read();P=['Requirements','Design','Development','Testing','Evaluation','Deployment','Monitoring'];sys.exit(0 if all(p in t for p in P) and 'V1' in t else 1)\""
+    },
+    {
+      "id": "AC-6",
+      "statement": "The requirements doc holds a roadmap that names V2 and V3, and every deferred item is marked Won't or Deferred to a version.",
+      "verify": "python -c \"import sys;t=open('docs/requirements-v1.md',encoding='utf-8').read();sys.exit(0 if all(k in t for k in ['V2','V3']) and ('Won' in t or 'Deferred' in t) else 1)\""
+    },
+    {
+      "id": "AC-7",
+      "statement": "The V1 slice is covered by requirements: tavern, passersby, physical stock, decline to 0 residents.",
+      "verify": "python -c \"import sys;t=open('docs/requirements-v1.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['tavern','passer','stock','0 residents']) else 1)\""
+    },
+    {
+      "id": "AC-8",
+      "statement": "Both files are pure ASCII.",
+      "verify": "python -c \"import sys;f=['docs/requirements-v1.md','docs/lifecycle.md'];sys.exit(0 if all(all(b<128 for b in open(p,'rb').read()) for p in f) else 1)\""
+    },
+    {
+      "id": "AC-9",
+      "statement": "The doc cites its inputs and the cited files exist.",
+      "verify": "python -c \"import os,sys;t=open('docs/requirements-v1.md',encoding='utf-8').read();sys.exit(0 if all(p in t for p in ['docs/design-inspirations.md','AGENTS.md']) and all(os.path.exists(p) for p in ['docs/design-inspirations.md','docs/orchestration.md','AGENTS.md']) else 1)\""
+    }
+  ],
+  "out_of_scope": [
+    "docs/design.md",
+    "game code, package.json, any toolchain",
+    "changes to AGENTS.md, PROJECT.md or docs/orchestration.md",
+    "art or audio decisions",
+    "commit or push"
+  ],
+  "stop_conditions": [
+    "a required decision is missing from state/PLAN.md item 6 or TODO.md",
+    "a file outside artifact_paths is needed",
+    "a criterion cannot pass without changing this contract"
+  ],
+  "signatures": [
+    {
+      "role": "architect",
+      "agent": "architect-session-1",
+      "at": "2026-12-12T18:20:00Z",
+      "digest": "sha256:97597512f423e28531b6615a497c84cb7e879af3c6ee3cf0d3ffe22f66a1d5ea"
+    },
+    {
+      "role": "director",
+      "agent": "director-chat",
+      "at": "2026-12-12T18:26:00Z",
+      "digest": "sha256:97597512f423e28531b6615a497c84cb7e879af3c6ee3cf0d3ffe22f66a1d5ea"
+    }
+  ]
+}
