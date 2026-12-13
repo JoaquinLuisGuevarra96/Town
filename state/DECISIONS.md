@@ -1,0 +1,11 @@
+# Decisions
+
+| ID | Date | By | Decision | Reason | Alternative rejected |
+|---|---|---|---|---|---|
+| D-015 | 2026-12-12 | Architect | Audit waived for T-001. The verdict records `"audit": "none"` and the task stays controlled. | Thin start: the artifact is two documents, the gate re-runs all 9 criteria, and the Director reads both files at step [7]. A third chat adds cost without a new check. | A separate Auditor instance for a docs-only task. |
+| D-016 | 2026-12-12 | Architect | Contract digests use `json.dumps(obj, sort_keys=True, separators=(',',':'), ensure_ascii=True)` with `signatures` set to `[]`. | `docs/orchestration.md` section 3 R7 says "canonical JSON" but does not define it, so a digest could not be recomputed by anyone else. | Digest over raw file bytes: it is self-referential, because the signature holds the digest. |
+| D-003 | 2026-12-13 | Director | V1 slice = "Town Seed" as drafted in `state/PLAN.md` item 6 (one district, one road, tavern, passersby, physical stock, supplier, one server, wealth, first resident on a threshold, decline to 0). | Director accepted the slice in session 1 and re-confirmed in session 2. | Re-scoping the slice. |
+| D-005 | 2026-12-13 | Director | Priority = feel-first: get a visible, usable build early, then fill in the model. | Director wants evidence the game is usable and effective for players before deepening the simulation. Overrides the session-1 default of simulation-first. | Simulation-first (the session-1 default). |
+| D-006 | 2026-12-13 | Director | Prototype look = placeholder shapes; no art in V1. | Tests the model, not the mood; art stays a Won't for V1. | Pixel art in the prototype. |
+| D-007 | 2026-12-13 | Director | Constraints: browser only, no save/load in V1, target OS Windows desktop Chrome/Firefox (NFR-006). | Matches NFR-004 and NFR-006. | Save/load or touch input in V1. |
+| D-017 | 2026-12-13 | Director | T-002 accepted at step [7]. `docs/design.md` is the Phase 2 design for V1. Two design assumptions stay open for a later confirm: the decline trigger (wealth below a stay threshold for a delay) and the delivery-cost reading (total order spend, not a separate fee). | All 6 acceptance criteria pass, the audit is isolated, and the single low finding is note-only. | Rejecting or re-scoping T-002. |
