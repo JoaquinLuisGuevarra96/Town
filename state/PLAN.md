@@ -108,6 +108,8 @@ One building (tavern), one staff role (server), one wealth number, one resident 
 1. Decline trigger: does wealth below a stay threshold, held for a delay, start the decline? (`docs/design.md` section 5.)
 2. Delivery cost: is the courier charge the total order spend, not a separate fee? (`docs/design.md` section 5.)
 
+**Retrospective:** `docs/retrospective.md`, session 2 section (pros and cons, strengths and weaknesses, opportunities, gaps, lessons).
+
 **Process notes carried:**
 
 - Use `grep -qw` or a word-boundary pattern in future contracts; `grep -q "FR-001"` also matches `NFR-001` (F-001 on T-002).

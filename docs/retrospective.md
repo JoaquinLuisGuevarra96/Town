@@ -1,0 +1,138 @@
+# Retrospective: sessions 1 and 2
+
+Session 1 covered T-001 (requirements). Session 2 covered T-002 (design). The format follows the seven-part review the Director asked for: pros and cons, strengths and weaknesses, opportunities and gaps, lessons, and the next steps.
+
+---
+
+# Session 1 (T-001, requirements)
+
+**Date:** 2026-12-12
+**Task:** T-001, controlled route, audit waived (D-015)
+**Result:** accepted at step [7]; session stop code CONSENSUS
+**Artifact:** `docs/requirements-v1.md`, `docs/lifecycle.md`
+
+## What worked
+
+- The contract made the work checkable: 9 mechanical verify commands, re-run by the Architect at the gate.
+- The one-line handoff (`Read state/contracts/T-001.brief.md and do that task only. Do not read other files.`) let a fresh chat do the work with no pasted context.
+- The Director's condition (V1 must lead to the overall game) was captured once in `state/PLAN.md` and carried into the requirements roadmap table, so it lives in the artifact, not only in chat.
+- The audit waiver (D-015) was recorded with a reason and the verdict shows `"audit": "none"`. The task stayed controlled.
+- Scope held: no code, no install, no commit, and only the two artifact paths changed.
+
+## What was weak or risky
+
+- The verdict file used `"verdict": "pass"` where `docs/orchestration.md` section 9.1 uses `"status": "accepted"`. The meaning is clear, but the field name does not match the spec. Use `"status"` next time (PR-007).
+- Two assumptions are still open and tagged `assumed: confirm`: the test machine in NFR-002, and where save/load, art, audio, tutorial and touch input land (PR-006).
+- The Verify column in the FR table names `npx vitest` commands that cannot run yet, because no runtime is installed. Those are design-time test names, not runnable checks. Phase 1 only needed document checks, but the gap must close in Phase 3 (PR-008).
+- The traceability table puts each ID in backticks, so the requirement-row regex does not count those rows. That is fine for AC-4, but it is a quirk; do not rely on it in the next contract.
+- The session closed after one task with most of the budget unused. That is correct for Option A, but the process was not stress-tested on a multi-task run.
+
+## Proposals filed
+
+PR-006 to PR-009 in `TODO.md`. See that file for details.
+
+## What I could not verify
+
+- How the markdown renders (read as text). The tables look well-formed, but a rendered check needs a viewer.
+- The Director's acceptance of the two open assumptions. They are tagged, not resolved.
+
+## Post-session process (use this for every session close)
+
+1. Re-run every verify command in the contract; do not trust the Executor's own output.
+2. Check scope: only paths in `artifact_paths` changed.
+3. Recompute the contract digest and compare it to both signatures.
+4. Adjudicate every deviation and finding in writing.
+5. Write `state/verdicts/T-###.json` with the audit mode (`isolated`, `same-context`, or `none`).
+6. Ask the Director to accept (controlled route) or auto-accept (direct route).
+7. On accept: set the task to `accepted` in `state/TASKS.md`, append entries to `state/SESSION_LOG.md`, write the carry-forward block in `state/PLAN.md`, and end with a stop code.
+8. File proposals in `TODO.md` for anything noticed but not fixed.
+9. Write a short retrospective (this file) and record the post-work note in `TODO.md`.
+10. Prepare commits: stage intended files, propose messages, do not commit without an explicit request.
+11. Remove any temporary files created during the session.
+
+---
+
+# Session 2 (T-002, design)
+
+**Date:** 2026-12-13
+**Task:** T-002, controlled route, audit required and isolated
+**Result:** accepted at step [7] by the Director; session stop code CONSENSUS
+**Artifact:** `docs/design.md` (998 lines, 50403 bytes, `sha256:7b19384f...ea04`)
+**Contract:** v1, digest `sha256:f3d09691...6a30`, both signatures current
+
+## 1. Pros: what went well
+
+- The contract was specific. Six acceptance criteria each had a runnable `grep` or byte-count check, so the gate was mechanical and took one pass.
+- The audit ran in an isolated context (`opencode-auditor-t002`, `fresh_context` true, `authored` empty). It produced a real adversarial finding, not a restatement of the gate.
+- The one-line handoff still worked on the second task. The Executor and the Auditor both started from a brief with an allow-list and needed no chat history.
+- The Architect can start the Executor and the Auditor itself, through a background terminal (`opencode run --auto --archived --format json "<prompt>"`). The Director did not have to open a chat and paste anything. Two runs (Executor, then Auditor) took one command each.
+- The design doc kept the engine-free core (NFR-001) as a hard line while showing an early visible build (D-005). The two goals did not fight.
+- Scope held again: only `docs/design.md` changed at step [4] to [6]. No code, no install, no commit during the task.
+- Findings were adjudicated in one step, with no debate loop (N4). The single note-only finding closed in the same verdict.
+
+## 2. Cons: what cost time or attention
+
+- The audit brief was written by me as the Architect, for an Auditor that also runs as an opencode instance. That is one more hand-written file to keep in step with the contract.
+- The gate command set has a weakness (F-001): `grep -q "FR-001"` also matches `NFR-001`. The gate passed on strings that were not proof of the claim. It was caught only at audit.
+- The Executor needs a PTY. It hangs with no output when its stdout is piped, which cost a retry and made the run opaque until it finished.
+- Driving opencode myself makes isolation weaker in one way: I write the brief, start the run, and then judge its output. `fresh_context` is true only inside the opencode session, not in my own head. The record must keep saying which instance ran and which context it had.
+- Two Executor choices (the decline trigger and the delivery-cost reading) were recorded as assumptions in the design, not as questions to the Director. They arrived at step [7] as open items.
+- The whole session left a large uncommitted backlog. The scope check at the gate ("only artifact paths changed") is weak when the baseline is a dirty tree.
+
+## 3. Strengths of the process this run
+
+- Two-source checks: the Executor's report and the Architect's own re-run. The gate was not self-reported (G1).
+- Immutable records with digests. The design digest matched the report, the contract digest recomputed from canonical JSON, and every artifact could be traced from TASKS.md to the verdict.
+- Clean separation of the design record from the process record: `docs/design.md` for the game, `state/` for the run.
+- The Director's power stayed at direction and acceptance. No implementation detail went to step [7].
+
+## 4. Weaknesses of the process this run
+
+- Verify commands that are text greps test the presence of a string, not the quality of the claim. They scale badly to code.
+- One task per session is safe but slow. The process still has not been tested with two active tasks at once.
+- The design doc header still says "awaiting Director acceptance" after accept. The artifact and the state files can drift; nothing checks that they agree.
+- Budgets were barely used: 1 iteration of 20. The attempt counter stays at 0 for both tasks, which makes the record look untested.
+- No automated check runs over `state/*.json` (PR-002 is still open), so a malformed record would pass until a human reads it.
+
+## 5. Opportunities: what this unlocks
+
+- The design names a walking-skeleton path, so T-003 can be a small scaffold task and T-004 can test one pure module against real tests instead of greps.
+- The PR-003 trial finally has a workable shape: scaffold plus one pure module, measured on defects caught and handoffs that needed history.
+- The roadmap (V2 pressure, V3 four pillars, V4 townspeople) means every deferred system has a home. The Director's condition is met on paper and can be checked at V2.
+- An auditor that finds real defects on a document task is evidence that PR-009 (audit all code tasks) is worth keeping.
+
+## 6. Gaps: what is missing or unproven
+
+- No runtime yet. Every `npx vitest` name in the requirements is still a plan, not a test (PR-008).
+- The two design assumptions are unconfirmed: the decline trigger, and the delivery cost as total order spend.
+- No renderer or performance evidence. NFR-002 (60 fps) has no measured baseline and no named machine.
+- No state file validator (PR-002), so record correctness relies on review.
+- No commit checkpoint before a task. This session ended with a branch `docs/t-002-finalize` and a large uncommitted backlog.
+- The process has never run with two tasks in flight, so the artifact-path disjointness rule is untested.
+
+## 7. Lessons learned
+
+1. A verify command must fail when the claim is false. Grep for a whole word, or count a structure; do not grep for a substring.
+2. Write assumptions as questions for the Director, not as silent notes in the artifact. They come back anyway, at the worst time.
+3. Start a task from a committed tree. A clean baseline makes the scope check real and keeps the rollback path usable.
+4. When a tool needs a PTY, say so in the brief or the process note. An opaque run costs more than a long brief.
+5. Snapshots of one attempt are weak evidence. Keep the gate and the audit on different methods, so one blind spot does not cover both.
+6. Small tasks still deserve the audit when the artifact is the plan for later code. The T-002 audit caught the one defect that both the Executor and I missed.
+7. An agent that can start other agents changes the handoff. The Director's job is direction and acceptance, not relaying prompts. The Architect should run the Executor and the Auditor itself, and keep the brief and the allow-list as the real isolation boundary.
+8. The command form matters, not only the command. opencode with a piped stdout hangs with no output; the same run under a PTY works. Record the working form next to the process step so the next session does not retry it.
+
+## 8. Tooling lesson: the Architect commands opencode
+
+- **What changed.** The handoff is no longer a file the Director pastes into a new chat. I start the run with the `process` tool: `opencode run --auto --archived --format json "<prompt>"`, where the prompt is the one-line handoff that points at `state/contracts/T-###.brief.md`.
+- **Pros.** The Director does not relay messages. Executor and Auditor can run back to back, or in parallel on disjoint artifact paths. The brief still carries the allow-list, so a cold instance needs no history. The chat stays the place for direction, not for copying text.
+- **Cons.** The same agent writes the brief and rules on the result. Nothing stops me from copying my own assumptions into the brief. The runs are slow and opaque until they finish, so I must wait and read the log. A failed run is easy to retry without noticing why it failed.
+- **Strength it protects.** Instance separation is in the record: `auditor.agent`, `authored`, `fresh_context`. That record is the only evidence of independence, so it must be accurate.
+- **Gap.** `docs/orchestration.md` still describes handoff as something the Director does (C7 to C9). It should name the exact command and say who starts which side.
+- **Opportunity.** A scripted step can start the Auditor as soon as the gate passes, and refuse to write the verdict if the critique is missing. That is PR-002 with teeth.
+
+## 9. Post-work note
+
+- Verification: all 6 criteria re-run by me at step [4]; digests recomputed; scope checked; commit `1830fe9` on `docs/t-002-finalize` holds the step [8] bookkeeping.
+- Not verified: markdown rendering of `docs/design.md`; the two open assumptions; any runtime behavior, since no code exists yet.
+- Next: T-003 (scaffold) at step [1] on the next session, then T-004 (PR-003 trial).
+- Proposals filed this session: PR-010, PR-011 (see `TODO.md`).
