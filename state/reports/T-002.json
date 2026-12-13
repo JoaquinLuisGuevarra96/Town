@@ -1,0 +1,68 @@
+{
+  "task_id": "T-002",
+  "contract_version": 1,
+  "contract_digest": "sha256:f3d09691e24cca8f1e44e2230b5a33dd9c26fb9c07ed3469734fd9415a306a30",
+  "executor": {
+    "agent": "executor-t002",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "docs/design.md",
+      "digest": "sha256:7b19384f930e264318384c1d926a5285a2e8ccb0be73789317148f41ad56ea04",
+      "lines": "+998/-0"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "bash -c 'test -s docs/design.md; echo AC1_EXIT=$?' -> AC1_EXIT=0. Independent check: python -c \"import os,sys; p='docs/design.md'; ok=os.path.isfile(p) and os.path.getsize(p)>0; print('AC-1 pass: docs/design.md exists, bytes='+str(os.path.getsize(p))); sys.exit(0 if ok else 1)\" -> AC-1 pass: docs/design.md exists, bytes=50403"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bash -c 'for id in FR-001 FR-002 FR-003 FR-004 FR-005 FR-006 FR-007 FR-008 FR-009 FR-010 FR-011 FR-012 FR-013 FR-014; do grep -q \"$id\" docs/design.md || exit 1; done; echo AC2_OK' -> AC2_OK (exit 0). Re-run as python membership check -> AC-2 pass: all FR-001..FR-014 cited"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "bash -c 'for id in NFR-001 NFR-002 NFR-003 NFR-004 NFR-005 NFR-006; do grep -q \"$id\" docs/design.md || exit 1; done; echo AC3_OK' -> AC3_OK (exit 0). Re-run as python membership check -> AC-3 pass: all NFR-001..NFR-006 cited"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "python -c \"d=open('docs/design.md',encoding='ascii').read().lower(); ps=['architect','data model','api contract','ux flow','design system','threat','test strategy','rollback']; m=[p for p in ps if p not in d]; print('AC-4 pass: 8 sections found' if not m else 'MISSING '+str(m))\" -> AC-4 pass: 8 sections found. Headings also verified with Select-String '^## ': sections 2-9 are Architecture, Data model, API contract, UX flows, Design system, Security and threat model, Test strategy, Migration and rollback plan."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "python -c \"import sys; d=open('docs/design.md','rb').read(); print('AC5 non_ascii='+str(sum(1 for b in d if b>127))); sys.exit(1 if any(b>127 for b in d) else 0)\" -> AC5 non_ascii=0, exit 0 (file size 50403 bytes)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "bash -c 'for v in V2 V3 V4; do grep -q \"$v\" docs/design.md || exit 1; done; echo AC6_OK' -> AC6_OK (exit 0). Re-run as python membership check -> AC-6 pass: V2 V3 V4 named"
+    }
+  ],
+  "deviations": [
+    "Wrote state/reports/T-002.json because the brief's report format requires it. That file is process state, not a task artifact; the only artifact path changed is docs/design.md.",
+    "The contract's bash loops expand $id, $p and $v before bash in this Windows shell, so the loops were run with escaped variables ($id, $p, $v). AC-2, AC-3 and AC-6 passed that way. AC-4's bash loop hit a shell quoting error and was verified with an equivalent Python substring check instead.",
+    "Delivery cost is interpreted as the total order spend (quantity x unit buy price), not a separate fee, so FR-008's arithmetic holds exactly. The requirements name a delivery cost but give no separate fee rule.",
+    "The decline trigger is a design assumption: wealth below a stay threshold for a delay. The requirements define the decline state but not its cause."
+  ],
+  "gaps": [
+    "No game code or tests were written (out of scope for T-002), so no runtime behavior is verified; only the design document's acceptance criteria are.",
+    "FR-001, FR-014, NFR-002 and NFR-006 remain Director judgement as stated in docs/requirements-v1.md. The design proposes partial automated coverage but does not replace those notes.",
+    "Tuning values in design section 3.3 are provisional and not playtested.",
+    "The decline trigger and the delivery-cost interpretation need Director confirmation before they become build decisions."
+  ],
+  "risks": [
+    "The invented decline trigger may not match Director intent and could change the resident loop before the build.",
+    "A one-second logical tick may feel choppy; render interpolation and data-driven tick rate mitigate it, but S1 needs a feel check.",
+    "Placeholder shapes may hide feel problems; S1 is the early feel test, not a model-only test.",
+    "The one-order-at-a-time rule is a simplification that may frustrate stock planning; it keeps the countdown and UI readable in V1."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "medium"
+}

@@ -1,0 +1,69 @@
+{
+  "task_id": "T-002",
+  "contract_version": 1,
+  "contract_digest": "sha256:f3d09691e24cca8f1e44e2230b5a33dd9c26fb9c07ed3469734fd9415a306a30",
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "test -s docs/design.md",
+      "bash -c 'for id in FR-001 FR-002 FR-003 FR-004 FR-005 FR-006 FR-007 FR-008 FR-009 FR-010 FR-011 FR-012 FR-013 FR-014; do grep -q \"$id\" docs/design.md || exit 1; done'",
+      "bash -c 'for id in NFR-001 NFR-002 NFR-003 NFR-004 NFR-005 NFR-006; do grep -q \"$id\" docs/design.md || exit 1; done'",
+      "bash -c 'for p in \"architect\" \"data model\" \"api contract\" \"ux flow\" \"design system\" \"threat\" \"test strategy\" \"rollback\"; do grep -qi \"$p\" docs/design.md || exit 1; done'",
+      "python -c \"import sys; d=open('docs/design.md','rb').read(); sys.exit(1 if any(b>127 for b in d) else 0)\"",
+      "bash -c 'for v in V2 V3 V4; do grep -q \"$v\" docs/design.md || exit 1; done'"
+    ],
+    "result": "pass"
+  },
+  "audit": "isolated",
+  "audit_instance": {
+    "agent": "opencode-auditor-t002",
+    "authored": [],
+    "fresh_context": true
+  },
+  "scope_check": {
+    "allowed_paths": ["docs/design.md"],
+    "changed_paths": ["docs/design.md"],
+    "extra_changes": "none",
+    "verdict": "pass"
+  },
+  "criteria_results": [
+    {"id": "AC-1", "status": "pass", "evidence": "test -s docs/design.md -> exit 0 (50403 bytes, 998 lines)"},
+    {"id": "AC-2", "status": "pass", "evidence": "bash loop FR-001..FR-014 -> exit 0; Auditor confirmed independent bare citations for FR-001..FR-006"},
+    {"id": "AC-3", "status": "pass", "evidence": "bash loop NFR-001..NFR-006 -> exit 0"},
+    {"id": "AC-4", "status": "pass", "evidence": "grep loop 8 patterns -> exit 0; sections 2-9 are the eight required sections"},
+    {"id": "AC-5", "status": "pass", "evidence": "python byte check -> exit 0 (0 bytes above 127, no BOM)"},
+    {"id": "AC-6", "status": "pass", "evidence": "bash loop V2/V3/V4 -> exit 0; section 10.1 roadmap matches requirements section 9"}
+  ],
+  "all_criteria_pass": true,
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "The technical observation is correct: 'FR-001' is a substring of 'NFR-001', so grep -q \"FR-001\" also matches NFR citations. The AC-2 verify command as written is not a sound test for FR-001..FR-006 on its own. However, the criterion itself holds: the Auditor confirmed independent bare citations for all six (bare counts 10/8/11/9/9/11). The defect is in the check, not the artifact.",
+      "action": "note only (low). No correction to the delivery. The verify command should use a word boundary (grep -qw or grep -E '(^|[^A-Z])FR-00x') in future contracts; logged as a process improvement."
+    }
+  ],
+  "deviations_adjudicated": [
+    {"deviation": "Wrote state/reports/T-002.json (process state required by the report format)", "ruling": "accepted. Not an artifact path; declared."},
+    {"deviation": "bash loops ran with escaped variables on Windows; AC-4 verified with an equivalent Python check", "ruling": "accepted. All six commands re-run by the Architect and passed."},
+    {"deviation": "Delivery cost interpreted as total order spend (quantity x unit buy price), not a separate fee", "ruling": "accepted as a declared design assumption. Director confirmation required before it becomes a build decision (see gaps)."},
+    {"deviation": "Decline trigger defined as wealth below a stay threshold for a delay", "ruling": "accepted as a declared design assumption. Director confirmation required before it becomes a build decision (see gaps)."}
+  ],
+  "gaps_surfaced": [
+    "No game code or tests were written (out of scope for T-002); only the design document's acceptance criteria are verified.",
+    "FR-001, FR-014, NFR-002 and NFR-006 remain Director judgement as stated in docs/requirements-v1.md.",
+    "Tuning values in design section 3.3 are provisional and not playtested.",
+    "The decline trigger and the delivery-cost interpretation need Director confirmation before they become build decisions."
+  ],
+  "risks_surfaced": [
+    "The invented decline trigger may not match Director intent and could change the resident loop before the build.",
+    "A one-second logical tick may feel choppy; render interpolation and a data-driven tick rate mitigate it, but the feel check is still needed.",
+    "Placeholder shapes may hide feel problems; the feel check is a build-time test, not a model-only test.",
+    "The one-order-at-a-time rule is a simplification that may frustrate stock planning; it keeps the countdown and UI readable in V1."
+  ],
+  "audit": "isolated",
+  "audit_reason": null,
+  "verdict": "accepted",
+  "next_step": "Step [7]: Director accepts or rejects. On accept, finalize at step [8].",
+  "notes": "One low finding (F-001) adjudicated valid but note-only: it concerns the soundness of the AC-2 verify command, not the artifact. The artifact cites FR-001..FR-014 independently. Two design assumptions (decline trigger, delivery cost) need Director confirmation before the build. No correction or re-plan required."
+}

@@ -1,0 +1,104 @@
+{
+  "id": "T-002",
+  "version": 1,
+  "route": "controlled",
+  "objective": "Write docs/design.md for V1 (Town Seed): architecture options and rejected alternatives, data model, API contract, UX flows, design system, security and threat model, test strategy, and migration/rollback plan, citing FR-001..FR-014 and NFR-001..NFR-006.",
+  "refs": [
+    "FR-001",
+    "FR-002",
+    "FR-003",
+    "FR-004",
+    "FR-005",
+    "FR-006",
+    "FR-007",
+    "FR-008",
+    "FR-009",
+    "FR-010",
+    "FR-011",
+    "FR-012",
+    "FR-013",
+    "FR-014",
+    "NFR-001",
+    "NFR-002",
+    "NFR-003",
+    "NFR-004",
+    "NFR-005",
+    "NFR-006"
+  ],
+  "context_refs": [
+    "docs/requirements-v1.md",
+    "docs/design-inspirations.md",
+    "state/PLAN.md",
+    "docs/orchestration.md"
+  ],
+  "constraints": [
+    "no game code",
+    "no new dependencies",
+    "ASCII only (NFR-005)",
+    "cite every in-scope FR and NFR",
+    "leave a place for V2 pressure",
+    "feel-first: show a visible build path early while keeping the core engine-free (NFR-001)"
+  ],
+  "artifact_paths": [
+    "docs/design.md"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "docs/design.md exists and is non-empty.",
+      "verify": "test -s docs/design.md"
+    },
+    {
+      "id": "AC-2",
+      "statement": "Every in-scope functional requirement FR-001..FR-014 is cited in the design doc.",
+      "verify": "bash -c 'for id in FR-001 FR-002 FR-003 FR-004 FR-005 FR-006 FR-007 FR-008 FR-009 FR-010 FR-011 FR-012 FR-013 FR-014; do grep -q \"$id\" docs/design.md || exit 1; done'"
+    },
+    {
+      "id": "AC-3",
+      "statement": "Every non-functional requirement NFR-001..NFR-006 is cited in the design doc.",
+      "verify": "bash -c 'for id in NFR-001 NFR-002 NFR-003 NFR-004 NFR-005 NFR-006; do grep -q \"$id\" docs/design.md || exit 1; done'"
+    },
+    {
+      "id": "AC-4",
+      "statement": "The design doc has the eight required sections: architecture (options and rejected alternatives), data model, API contract, UX flows, design system, security and threat model, test strategy, migration and rollback.",
+      "verify": "bash -c 'for p in \"architect\" \"data model\" \"api contract\" \"ux flow\" \"design system\" \"threat\" \"test strategy\" \"rollback\"; do grep -qi \"$p\" docs/design.md || exit 1; done'"
+    },
+    {
+      "id": "AC-5",
+      "statement": "docs/design.md is ASCII only (NFR-005).",
+      "verify": "python -c \"import sys; d=open('docs/design.md','rb').read(); sys.exit(1 if any(b>127 for b in d) else 0)\""
+    },
+    {
+      "id": "AC-6",
+      "statement": "The design doc carries a roadmap naming V2, V3 and V4.",
+      "verify": "bash -c 'for v in V2 V3 V4; do grep -q \"$v\" docs/design.md || exit 1; done'"
+    }
+  ],
+  "out_of_scope": [
+    "game code",
+    "stack scaffold",
+    "PR-003 trial",
+    "art assets",
+    "changes to docs/requirements-v1.md",
+    "changes to docs/lifecycle.md beyond status"
+  ],
+  "stop_conditions": [
+    "needs a new dependency",
+    "needs a schema or ID change",
+    "design scope change beyond one building, one staff role and one wealth number"
+  ],
+  "signatures": [
+    {
+      "role": "architect",
+      "agent": "architect-session-2",
+      "at": "2026-12-13T18:05:00Z",
+      "digest": "sha256:f3d09691e24cca8f1e44e2230b5a33dd9c26fb9c07ed3469734fd9415a306a30"
+    },
+    {
+      "role": "director",
+      "agent": "director",
+      "at": "2026-12-13T18:10:00Z",
+      "digest": "sha256:f3d09691e24cca8f1e44e2230b5a33dd9c26fb9c07ed3469734fd9415a306a30"
+    }
+  ]
+}

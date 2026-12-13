@@ -1,0 +1,64 @@
+{
+  "task_id": "T-002",
+  "contract_digest": "sha256:f3d09691e24cca8f1e44e2230b5a33dd9c26fb9c07ed3469734fd9415a306a30",
+  "auditor": {
+    "agent": "opencode-auditor-t002",
+    "authored": [],
+    "fresh_context": true
+  },
+  "attempts": [
+    {
+      "target": "AC-1",
+      "method": "bash -c 'test -s docs/design.md'; wc -c; read the document and counted its headings and sections to test for a stub.",
+      "result": "criterion holds: exit 0; 50403 bytes; 998 newline-terminated lines; 14 top-level sections with substantive content throughout; not a stub."
+    },
+    {
+      "target": "AC-2",
+      "method": "The contract's bash loop did not run in this Windows/PowerShell shell (bash -c reported a syntax error on the loop body), so I ran an equivalent Python substring membership check for FR-001..FR-014, then a negative-lookbehind regex (?<!N)FR-00x to test independent citations, and listed every citation line.",
+      "result": "criterion holds: all 14 FR ids are present. FR-001..FR-006 each have bare (non-NFR) citations in body sections before the section-11 matrix (bare counts 10/8/11/9/9/11; body counts 9/7/10/8/8/10), so the citations are independent of the NFR ids. Every FR has a substantive home that matches its intent (for example FR-006 StockUnit plus invariant I5 plus 5.4; FR-013 threshold plus 4.3 phase 7 plus 5.7)."
+    },
+    {
+      "target": "AC-3",
+      "method": "Equivalent Python membership check for NFR-001..NFR-006, then read each cited section to confirm a design home.",
+      "result": "criterion holds: all six present with homes that resolve: NFR-001 2.3/2.7/4.6; NFR-002 2.6/6.5; NFR-003 2.5/3.6; NFR-004 3.7/4.6/7.2; NFR-005 header/2.3/6.5; NFR-006 5.9."
+    },
+    {
+      "target": "AC-4",
+      "method": "Case-insensitive Python membership for the eight patterns, then extracted every ## and ### heading and read sections 2-9 to check for real content and rejected alternatives.",
+      "result": "criterion holds: sections 2-9 are Architecture, Data model, API contract, UX flows, Design system, Security and threat model, Test strategy, and Migration and rollback plan. Section 2.1 lists options A-F with A chosen and B-F explicitly rejected. Each of the eight sections has substantive content, not a bare keyword."
+    },
+    {
+      "target": "AC-5",
+      "method": "Python byte scan of the whole file (not grep): counted bytes above 127 and checked for a UTF-8 BOM.",
+      "result": "criterion holds: 50403 bytes, 0 bytes above 127, no BOM; therefore no smart quotes, en or em dashes, or other non-ASCII glyphs."
+    },
+    {
+      "target": "AC-6",
+      "method": "Python membership for V2/V3/V4, then read section 10.1 and compared each roadmap row against docs/requirements-v1.md section 9.",
+      "result": "criterion holds: section 10.1 names V1-V4; V2 (pressure plus second building plus save/load plus polish), V3 (four pillars plus courthouse) and V4 (townspeople with needs, goals and traits) match requirements section 9."
+    },
+    {
+      "target": "P4 (scope)",
+      "method": "Read report.artifacts_changed; recomputed sha256 of docs/design.md; ran git status --porcelain -- docs state and matched every T-002 path to the contract, the report or the process.",
+      "result": "criterion holds: artifacts_changed lists only docs/design.md and its digest sha256:7b19384f930e264318384c1d926a5285a2e8ccb0be73789317148f41ad56ea04 matches the file exactly (50403 bytes, 998 lines). The only other T-002 path is state/reports/T-002.json, which the report declares and the report format requires. The other staged docs/state entries predate T-002. No scope violation."
+    },
+    {
+      "target": "P1 (deviations)",
+      "method": "Compared report.deviations against the design for extra sections, missing citations, changed requirement wording, new dependencies and schema or ID changes; read the two design assumptions in section 12.2.",
+      "result": "criterion holds: all four deviations are declared (report file, shell/AC-4 method, delivery-cost interpretation, decline trigger). No new dependency (2.1 option C rejects one; 2.3 says the stack is not added by this task; 3.6 uses an in-repo hash). No requirement ID change. Extra sections 0, 1 and 10-13 exist but serve the AC-6 roadmap, traceability and Phase 2 framing, so they are not undeclared drift."
+    },
+    {
+      "target": "P2 (stop conditions)",
+      "method": "Checked the three stop conditions against the design: new dependency, schema or ID change, and scope beyond one building, one staff role and one wealth number.",
+      "result": "criterion holds: no dependency added; no state-file schema or requirement ID changed; the design keeps one tavern, one server role and one wealth number (plus one resident state and a Could sales total). World.schemaVersion is a new in-memory game-world marker, not a change to an existing state schema or ID. stop_condition_hit=null is consistent."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "AC-2",
+      "statement": "The AC-2 verify command is not a sound test for FR-001..FR-006: each bare id is a substring of NFR-001..NFR-006, so grep -q passes on NFR matches alone. Total versus bare match counts are 22/10, 17/8, 23/11, 18/9, 13/9 and 18/11, so 12/9/12/9/4/7 matches come from the NFR ids. Deleting every independent FR-001..FR-006 citation would still leave the command green. The Executor's Python membership re-check uses the same substring match. The criterion holds only because I verified bare citations separately; the fix for future contracts is a word-boundary pattern such as grep -qw or grep -E '(^|[^A-Z])FR-00x'.",
+      "severity": "low"
+    }
+  ]
+}
