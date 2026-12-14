@@ -1,0 +1,93 @@
+{
+  "task_id": "T-004",
+  "contract_version": 1,
+  "contract_digest": "sha256:522d4c26929f115db7984f2939fd2ab8b4bbb21726e7caf56ca675a1252417c3",
+  "executor": {
+    "instance": "opencode:big-pickle",
+    "fresh_context": true
+  },
+  "artifacts": [
+    {
+      "path": "src/core/rng.ts",
+      "sha256": "d3d29dfde883c378636e57f60531405fe1ad5cd85192ba0433379a741f3c9345"
+    },
+    {
+      "path": "tests/rng.test.ts",
+      "sha256": "687c7b2a2e9835702192c83d2b18bfc65e527c2f8804a757a5b78219337bafe0"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "command": "bunx tsc --noEmit",
+      "output": "exit=0"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "command": "bunx vitest run tests/rng.test.ts",
+      "output": "Test Files  1 passed (1)\nTests  10 passed (10)\nexit=0"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "command": "bunx vitest run tests/rng.test.ts -t NFR-003",
+      "output": "Test Files  1 passed (1)\nTests  2 passed | 8 skipped (10)\nexit=0"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "output": "Test Files  1 passed (1)\nTests  1 passed | 1 skipped (2)\nexit=0"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "command": "bunx vitest run",
+      "output": "Test Files  4 passed (4)\nTests  14 passed (14)\nexit=0"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "output": "Test Files  1 passed (1)\nTests  1 passed | 1 skipped (2)\nexit=0"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "command": "grep -qF 'export function createRngState' src/core/rng.ts && grep -qF 'export function nextUint32' src/core/rng.ts && grep -qF 'export function nextPerMille' src/core/rng.ts",
+      "output": "exit=0"
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "command": "bunx vite build && test -f dist/index.html",
+      "output": "vite v8.4.2 building client environment for production...\ndist/index.html                    0.32 kB | gzip:   0.23 kB\ndist/assets/index-BfDsOT-0.js  1,195.56 kB | gzip: 318.96 kB\nbuilt in 3.48s\nexit=0"
+    }
+  ],
+  "corrections": [
+    {
+      "finding": "F-001",
+      "change": "nextUint32 now maps a zero state to ZERO_SEED_STATE after state >>> 0 and before the xorshift shifts, so nextUint32(0) and nextPerMille(0) advance instead of holding the all-zero fixed point. Added tests 'T-004 nextUint32(0) does not stay at zero' and 'T-004 a zero state cannot repeat forever'."
+    },
+    {
+      "finding": "F-003",
+      "change": "Kept 'T-004 nextPerMille covers every bucket' and added 'T-004 nextPerMille reaches all 1000 rolls', which takes 100000 draws from createRngState(7) and expects 1000 distinct rolls with minimum 0 and maximum 999."
+    },
+    {
+      "finding": "F-006",
+      "change": "Added the golden-vector test 'T-004 a fixed seed gives the known golden values', pinning the first five nextUint32 outputs from createRngState(12345): 3336926330, 1697253807, 2816511904, 1955480042, 718842323."
+    }
+  ],
+  "deviations": [],
+  "gaps": [
+    "Seed range is still not validated at runtime; createRngState continues to fold floats, NaN, Infinity and values above 2^32 with >>> 0, as documented and per the F-002 note-only decision."
+  ],
+  "risks": [
+    "The golden-vector test intentionally couples the suite to the delivered xorshift32 algorithm; a deliberate algorithm change must update those literals.",
+    "The dev-server test is timing-sensitive (5000ms budget) and may flake under load on this machine."
+  ],
+  "stop_condition": null,
+  "confidence": "high"
+}

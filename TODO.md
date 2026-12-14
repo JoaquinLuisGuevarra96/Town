@@ -2,11 +2,12 @@
 
 ## Agenda
 
-1. Session 3 is closed (stop code CONSENSUS). T-003 accepted; M3 met. The scaffold runs: `bun install`, `bun run dev`, `bun run build`, `bun run test`.
-2. Next session: T-004 (PR-003 trial) at step [1]. One pure module in `src/core` with real tests and no engine import. Bun 1.4.5 only; run the toolchain with `bunx`.
-3. Then: the simulation slice (M4), the tavern loop in the pure core.
+1. Session 4 is closed (stop code CONSENSUS). T-004 accepted, attempts 2; the PR-003 trial verdict is pass. Measurements are in `state/PLAN.md`.
+2. Next session: open at step [0]. Proposed scope is the S1 first-sale slice (FR-001 to FR-005, FR-012) on the accepted core.
+3. Then: the tavern loop (M4) in the pure core, with no engine import.
 4. Open for the Director: the decline trigger and the delivery-cost reading in `docs/design.md` section 5.
-5. Uncommitted at session close: the T-003 scaffold and state records on `feat/t-003-scaffold`. No commit was made; the Director must ask for one.
+5. Uncommitted at session close: the T-004 artifacts and state records. A commit is proposed and needs the Director's word. The T-003 scaffold is committed as `f4c7e2f` on `feat/t-003-scaffold`.
+6. Accepted gap on T-004: the seed is folded with `>>> 0` and not range-checked, so seed 0 and seed 0x9e3779b9 give the same sequence. The module and report v2 say so. A range check belongs to a later task.
 
 Decisions D-015 and later live in `state/DECISIONS.md`.
 
@@ -46,6 +47,8 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 | PR-009 | Require a real Auditor for any task that writes code; keep the audit waiver (D-015) only for document-only tasks. | The waived audit meant no adversarial check on T-001. | Code changes get a second pair of eyes. | One extra chat per code task. |
 | PR-010 | Write contract verify commands so a false claim fails: use `grep -qw`, word-boundary patterns, or structural counts instead of plain substrings. | F-001 on T-002: `grep -q "FR-001"` also matches `NFR-001`, so AC-2 passed on the wrong strings. | The gate tests the claim, not a coincidence. | Care with regex inside JSON strings; a one-line rule for future contracts. |
 | PR-011 | Commit or checkpoint the tree before a task becomes `active`, and commit each accepted task's state files at step [8]. | The scope check at the gate is weak on a dirty tree; this session ended with a branch and a large uncommitted backlog. | Clean scope diffs, usable rollback, fewer mixed commits. | A commit per task; needs the Director's standing approval to commit at step [8]. |
+| PR-013 | Add a step between [1] and [2]: the Architect explains the task to the Director in plain words (objective, files, what it does not do, how it is checked) before work starts. Recorded as D-019 and applied in `state/PLAN.md` now. | The Director asked to see what a task means before it starts. | Fewer surprises at step [7]. | One short chat message per task; needs the same spec version bump as PR-012. |
+| PR-014 | Make a mutation check a standing item in the audit brief (copy the module and tests to `tmp/`, break one behaviour, confirm the suite fails). | Audit 2 proved all three fixes only by mutation; a plain rerun of the checks would have passed the same way. | Every correction is shown to hold, not just claimed. | A few minutes in each audit; needs a spec note. |
 | PR-012 | Update `docs/orchestration.md` C7 to C9: the Architect, not the Director, starts the Executor and the Auditor, with the exact command `opencode run --auto --archived --format json "<handoff line>"` under a PTY. | The Architect can already do this; the spec still describes a handoff the Director performs by pasting text. | Hands-off relay for the Director; the command is written down once. | One spec change and a version bump; the isolation record must stay accurate. |
 
 ### PR-003 trial plan
@@ -55,6 +58,7 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 - **Measure:** (1) Director inputs needed, (2) defects caught at the gate, (3) defects caught at audit, (4) defects found after accept, (5) handoffs that needed the chat history, (6) wall-clock minutes per accepted task, (7) minutes spent on process against minutes on work.
 - **Pass:** every accepted task passes its gate, no handoff needs chat history, and the Director finds the overhead acceptable.
 - **Fail:** a gate pass hides a defect, a handoff loses state, or the process costs more than the work for this size of task.
+- **Result (2026-12-14, T-004): pass.** The gate passed with three real defects inside the files; the two cold audits found all of them and found no defect in the first audit on the corrected module. No handoff needed chat history. About 70 minutes of wall clock for one small module. The process cost more than the work, but one correction round was enough. Full measurements: `state/PLAN.md`, carry-forward section.
 
 ## Done
 
@@ -67,4 +71,5 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 - 2026-12-12: T-001 accepted at step [7] (audit waived, D-015). Phase 1 closed for V1. Verdict in `state/verdicts/T-001.json`. Session stop code CONSENSUS. Proposals PR-006 to PR-009 filed from the post-session review.
 - 2026-12-13: Session 2 opened (Option A, T-002 only); D-003, D-005, D-006, D-007 recorded.
 - 2026-12-13: T-002 accepted at step [7] after an isolated audit. One low finding (F-001). Phase 2 closed for V1; `docs/lifecycle.md` updated. Session stop code CONSENSUS.
+- 2026-12-14: Session 4 closed (stop code CONSENSUS). T-004 accepted at step [7] after two cold audits and one correction round. PR-003 trial: pass. Measurements in `state/PLAN.md`; PR-014 filed.
 - 2026-12-13: Session 2 wrap-up: seven-part retrospective in `docs/retrospective.md`; PR-010 and PR-011 filed; step [8] bookkeeping committed as `1830fe9` on `docs/t-002-finalize`.

@@ -1,0 +1,81 @@
+{
+  "task_id": "T-004",
+  "contract": {
+    "version": 1,
+    "digest": "sha256:522d4c26929f115db7984f2939fd2ab8b4bbb21726e7caf56ca675a1252417c3"
+  },
+  "executor": {
+    "instance": "opencode:big-pickle",
+    "fresh_context": true
+  },
+  "artifacts": [
+    {
+      "path": "src/core/rng.ts",
+      "sha256": "31e6c106fcec48ad4faea10cf9fc4efee894df341b6c94282de6e46926bf9122"
+    },
+    {
+      "path": "tests/rng.test.ts",
+      "sha256": "ff7a2d4bc282f2d45c4b280ccae81444603eee985e9bd623b1e50a16f1a287a9"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "command": "bunx tsc --noEmit",
+      "output": "exit=0"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "command": "bunx vitest run tests/rng.test.ts",
+      "output": "Test Files  1 passed (1)\nTests  6 passed (6)\nexit=0"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "command": "bunx vitest run tests/rng.test.ts -t NFR-003",
+      "output": "Test Files  1 passed (1)\nTests  2 passed | 4 skipped (6)\nexit=0"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "output": "Test Files  1 passed (1)\nTests  1 passed | 1 skipped (2)\nexit=0"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "command": "bunx vitest run",
+      "output": "Test Files  4 passed (4)\nTests  10 passed (10)\nexit=0"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "output": "Test Files  1 passed (1)\nTests  1 passed | 1 skipped (2)\nexit=0"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "command": "grep -qF 'export function createRngState' src/core/rng.ts && grep -qF 'export function nextUint32' src/core/rng.ts && grep -qF 'export function nextPerMille' src/core/rng.ts",
+      "output": "exit=0"
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "command": "bunx vite build && test -f dist/index.html",
+      "output": "vite v8.4.2 building client environment for production...\ndist/index.html                    0.32 kB | gzip:   0.23 kB\ndist/assets/index-BfDsOT-0.js  1,195.56 kB | gzip: 318.96 kB\nbuilt in 26.90s\nexit=0"
+    }
+  ],
+  "deviations": [],
+  "gaps": [
+    "Report schema was derived from this brief's field list, not docs/orchestration.md section 8, because the run instruction limited reads to the T-004 allow-list."
+  ],
+  "risks": [
+    "The first AC-5 run failed with a 5s timeout in tests/dev-server.test.ts because two vitest processes were started concurrently; the isolated rerun passed 4 files / 10 tests, so the failure is attributed to the concurrent invocation, not to this change.",
+    "The dev-server test is timing-sensitive (5000ms budget) and may flake under load on this machine."
+  ],
+  "stop_condition": null,
+  "confidence": "high"
+}

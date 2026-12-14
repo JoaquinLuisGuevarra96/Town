@@ -1,0 +1,54 @@
+{
+  "task_id": "T-004",
+  "contract_digest": "sha256:522d4c26929f115db7984f2939fd2ab8b4bbb21726e7caf56ca675a1252417c3",
+  "auditor": {
+    "agent": "opencode:big-pickle",
+    "authored": [],
+    "fresh_context": true
+  },
+  "attempts": [
+    {
+      "target": "AC-1..AC-8 gate rerun",
+      "method": "Ran each contract verify command in isolation: bunx tsc --noEmit; bunx vitest run tests/rng.test.ts; bunx vitest run tests/rng.test.ts -t NFR-003; bunx vitest run tests/core-guard.test.ts -t NFR-001; bunx vitest run; bunx vitest run tests/core-guard.test.ts -t NFR-005; three grep -qF export-name checks for createRngState/nextUint32/nextPerMille; bunx vite build then test -f dist/index.html. On Windows PowerShell && is not a separator, so the grep triple and build+test were run as equivalent sequential commands with explicit exit checks; all returned success.",
+      "result": "All passed (exit 0). Counts: rng.test.ts 10 passed; NFR-003 filter 2 passed/8 skipped (10); core-guard NFR-001 1 passed/1 skipped (2); full suite 4 files 14 passed (14); core-guard NFR-005 1 passed/1 skipped (2); export grep checks all present; build exited 0 and dist/index.html exists."
+    },
+    {
+      "target": "F-001 zero fixed point",
+      "method": "Read src/core/rng.ts and confirmed nextUint32 maps state===0 to ZERO_SEED_STATE after >>>0 before xorshift. Ran a tmp bun script (tmp/probe-zero.mjs) calling nextUint32(0) and nextPerMille(0) directly, and looped 1,000,000 nextUint32 draws from createRngState(1) asserting no state became 0. Also compared 1000 draws from createRngState(12345) against itself and confirmed first value equals golden 3336926330 to ensure the guard does not alter the normal-seed path.",
+      "result": "nextUint32(0)=1359758873 (non-zero, in range). nextPerMille(0) returned {state:1359758873, roll:873} (state non-zero). 1,000,000 draws from seed 1 produced no zero (final state 1719427203). Normal seed 12345 produced identical 1000-draw sequence and first value 3336926330. No counterexample."
+    },
+    {
+      "target": "F-003 coarse bucket test strength",
+      "method": "Copied src/core/rng.ts and tests/rng.test.ts to tmp/m2, replaced nextPerMille with a mutant returning {state: nextUint32(state), roll: (next % 10) * 100} (only 10 distinct rolls). Adjusted import to local ./rng and ran bunx vitest run tmp/m2/rng.test.ts.",
+      "result": "Suite failed (1 failed, 9 passed). Failing test: 'T-004 nextPerMille reaches all 1000 rolls' with AssertionError expected 10 to be 1000. The old coarse bucket test still passed under this mutant (as expected); the new test catches it. No counterexample to the fix."
+    },
+    {
+      "target": "F-006 counter mutant / golden vector",
+      "method": "Copied src/core/rng.ts and tests/rng.test.ts to tmp/m1, replaced nextUint32 body with a +1 counter ((state>>>0)+1)>>>0. Adjusted import and ran bunx vitest run tmp/m1/rng.test.ts. Independently reimplemented xorshift32 in tmp/probe-golden.mjs from the module comment/visible algorithm (ZERO_SEED_STATE 0x9e3779b9, >>>0 fold, zero->ZERO_SEED_STATE guard, x^=x<<13; x>>>=0; x^=x>>>17; x>>>=0; x^=x<<5; x>>>=0) starting from createRngState(12345) and printed first 5 values.",
+      "result": "Counter mutant failed (1 failed, 9 passed). Failing test: 'T-004 a fixed seed gives the known golden values' with expected 3336926330 received 12346. Independent reimplementation produced [3336926330,1697253807,2816511904,1955480042,718842323], matching the test literals and the delivered module exactly. No counterexample."
+    },
+    {
+      "target": "Report/artifact integrity and correction claims",
+      "method": "Recomputed sha256 of src/core/rng.ts and tests/rng.test.ts with sha256sum and compared to state/reports/T-004.v2.json artifacts hashes. Recomputed contract digest from state/contracts/T-004.json (JSON with signatures=[], sort_keys=True, separators=(',',':'), sha256). Compared report corrections list (F-001,F-003,F-006) against actual source/tests. Verified F-002 note-only comment exists in source.",
+      "result": "Hashes match report exactly (rng.ts d3d29dfde883c378636e57f60531405fe1ad5cd85192ba0433379a741f3c9345, rng.test.ts 687c7b2a2e9835702192c83d2b18bfc65e527c2f8804a757a5b78219337bafe0). Contract digest matches 522d4c26929f115db7984f2939fd2ab8b4bbb21726e7caf56ca675a1252417c3. Corrections F-001/F-003/F-006 are present as claimed. F-002 comment is present in source (seed fold/zero collision documented); it is not listed in the corrections array but the brief labeled it note-only and the report records the seed-range gap, so no false correction claim."
+    },
+    {
+      "target": "Original tests preserved / ASCII / no import / scope",
+      "method": "Checked presence and key assertions of the six original named tests in tests/rng.test.ts (same names and key properties: 1000-draw equality, seeds [12345,54321] differ, non-zero unsigned bounds, nextUint32 advances and bounded, perMille roll 0-999, coarse bucket set [0..9]). Byte-scanned both artifacts for non-ASCII (>127) via Python; checked for 'import ' and export-from patterns in src/core/rng.ts. Confirmed only 3 export function declarations. Ran git status --porcelain -uall after deleting all tmp probes and confirmed no tmp leftovers.",
+      "result": "All six original tests present with same key assertions. Both artifacts ASCII-only (857 and 3944 bytes, no byte >127). src/core/rng.ts contains no 'import ' and no export-from; exactly 3 export function declarations. git status shows the two artifact paths (src/core/rng.ts, tests/rng.test.ts) plus state/ records and modified TODO.md and modified state/DECISIONS.md, state/PLAN.md, state/SESSION_LOG.md, state/TASKS.md. TODO.md outside state/ was previously adjudicated (F-005) as not an executor scope violation; origin not re-investigated. Modified state/* files are state records within scope of the run. No tmp probe files remain."
+    },
+    {
+      "target": "Limits / not tested",
+      "method": "Reviewed brief requirements against what was executed.",
+      "result": "Not tested: exhaustive 2^32 state-cycle search; mathematical proof of no non-zero fixed point beyond the 1,000,000-draw probe; tests/core-guard.test.ts source (outside allow-list, trusted via passing commands only); docs/orchestration.md beyond section 10 header presence; origin of modified TODO.md/state files; PowerShell && syntax was worked around by equivalent sequential commands with exit checks. No counterexample found in tested scope."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-101",
+      "target": "Scope",
+      "statement": "git status --porcelain -uall shows modified TODO.md and modified state/DECISIONS.md, state/PLAN.md, state/SESSION_LOG.md, state/TASKS.md in addition to the two artifact paths and the new state/ records named by the task. The modified state/* files are state records (expected during orchestration) but are outside the two artifact paths; TODO.md was previously adjudicated as F-005 (not an executor delivery violation). This audit did not modify them and did not determine their origin.",
+      "severity": "low"
+    }
+  ]
+}
