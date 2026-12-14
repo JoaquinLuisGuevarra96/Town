@@ -82,3 +82,11 @@ Gameplay invariants will come with the simulation core. Process invariants apply
 ## Approval rule
 
 Commands, structure and gotchas stay current in the same change that alters them. Invariants, ID formats, authorized files and extra rules change only with human approval.
+
+## Guardrails
+
+- G1. No agent writes a Director signature or a Director acceptance. Only the Director can co-sign or accept.
+- G2. Before any co-sign or acceptance, the Planner explains the task or decision to the Director in plain words: the objective, the files it touches, what it does not do, and how it is checked. The Director must confirm before signing.
+- G3. Any agent-fabricated signature or acceptance is invalid and must be recorded in `state/DECISIONS.md`.
+- G4. No code change for a controlled task without a contract and a real Director co-sign.
+- G5. Decisions must be explained plainly and thoroughly to the Director before signing.

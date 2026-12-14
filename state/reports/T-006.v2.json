@@ -1,0 +1,84 @@
+{
+  "task_id": "T-006",
+  "contract_version": 1,
+  "contract_digest": "sha256:cde8afc31953dd199059d7a3f488a80b22b8340f3a714a7668211e983f2a6b24",
+  "executor": {
+    "agent": "opencode/big-pickle",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "src/core/world.ts",
+      "digest": "sha256:1269072827bdc9229647543b6b08baacd2f9cec0c65b274ba67881e94789053c",
+      "lines": "+163/-2"
+    },
+    {
+      "path": "tests/first-sale.test.ts",
+      "digest": "sha256:cfd25c381b70e814a275b6619328718e7c85a60f17d622f4298097ca1e90d34b",
+      "lines": "+162/-1"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "bunx tsc --noEmit (no output; exit 0)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bunx vitest run => 5 files passed, 27 tests passed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-001 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-005 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "bunx vite build => built; dist/index.html exists (Test-Path True)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-006 => 1 passed | 12 skipped"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-007 => 2 passed | 11 skipped (includes rejection-path test for NO_STOCK, SAME_PLACE, SHELF_FULL, COUNTER_FULL)"
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-010 => 2 passed | 11 skipped (includes rejection-path test for INSUFFICIENT_WEALTH, ALREADY_HIRED, NOT_HIRED and unpaid-quit regression)"
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-011 => 2 passed | 11 skipped (includes 300-tick capacity assertion with 100 storage units and hired server)"
+    }
+  ],
+  "deviations": [
+    "F-002 correction (behavior change): in step(), when a hired server cannot be paid (wealth < wagePerTick), staff.hired is set to false (server quits unpaid) and wealth is not debited/clamped. This replaces the v1 behavior that clamped wealth to 0 while keeping the server hired.",
+    "Raised START_WEALTH from 0 to 40 to support hiring economics (aligns with design note); existing FR tests that use relative deltas remain valid.",
+    "Added initial storage stock units (ids 3-5) so server auto-move has source material in initial state; preserves existing shelf/counter presence behavior for existing tests.",
+    "Increased nextStockId start to 6 due to added initial storage units."
+  ],
+  "gaps": [
+    "F-004 (note only): moveStock does not validate runtime value of from/to beyond typed callers; low impact.",
+    "F-005 (note only): serverAct prioritizes filling counter from storage before shelf-to-counter; contract AC-9 passes but order differs from design 5.6 text."
+  ],
+  "risks": [
+    "Changing initial wealth may affect future tests that assume 0 start; current tests use relative assertions and pass.",
+    "Unpaid-quit leaves wealth unchanged at the tick wage is due (no partial payment); this matches the verdict instruction but may need explicit product confirmation if partial wages are desired later."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "high"
+}

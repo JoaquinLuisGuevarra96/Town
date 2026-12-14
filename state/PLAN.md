@@ -1,8 +1,8 @@
 # Plan
 
-**Status:** Session 5 closed with stop code CONSENSUS. T-005 accepted at step [7] (attempts 2, audit isolated); no active tasks remain.
+**Status:** Session 6 open at step [1]. Scope accepted: stock entities, hand moves and server (FR-006, FR-007, FR-010, FR-011) as T-006, on branch `feat/s1-first-sale`.
 **Date:** 2026-12-14
-**Process:** `docs/orchestration.md` v2.2.
+**Process:** `docs/orchestration.md` v3.0.
 
 ## Goal
 
@@ -75,6 +75,14 @@ Before any task starts, the Architect explains it to the Director in plain words
 4. Proposal PR-014 applies to T-005: run mutation probes in the audit brief.
 5. Not this session: no Phaser scene or rendering, no supplier, server, residents, stock entities or hand moves, no design-doc edits, no commit or push unless asked.
 
+## Agenda (session 6)
+
+1. T-006 ready: stock entities, hand moves and server (FR-006, FR-007, FR-010, FR-011), controlled route, cold Executor and Auditor.
+2. Deferred: supplier (FR-008, FR-009); residents and decline (FR-013, FR-014); pressure and a second building (V2).
+3. Low notes carried: F-003, F-005, F-007 from T-005 (non-blocking).
+4. Open for the Director: the decline trigger and the delivery-cost reading in `docs/design.md` section 5 (needed later, not for T-006).
+5. Not this session: no Phaser scene or rendering, no supplier, residents or decline, no design-doc edits, no commit or push unless asked.
+
 ## Budgets
 
 - iterations: 20
@@ -134,4 +142,62 @@ The trial ran on T-004, one small controlled task that writes code: a seeded PRN
 
 - Author T-006 for stock entities and hand moves (FR-006, FR-007) on the accepted core, or for the server and residents (FR-010, FR-011, FR-013, FR-014), at step [0] agenda review in session 6.
 - Optionally address the low notes in a later task.
+- Do not commit or push unless the Director asks.
+## Carry-forward (session 6 close)
+
+### T-006 accepted
+
+- T-006 accepted at step [7] on 2026-12-14 (attempts 3, review same-context). Verdict `state/verdicts/T-006.v3.json`. Gate passed 9/9; full suite 5 files / 28 tests.
+- Artifact: `src/core/world.ts` (stock entities, hand moves, server, wage) and `tests/first-sale.test.ts` (14 tests covering FR-001..FR-007, FR-010, FR-011, FR-012).
+- Low notes F-004 and F-005 addressed in attempt 3: runtime place guard (INVALID_PLACE) and serverAct priority aligned with design 5.6.
+- Review ran same-context because the opencode CLI is not installed in this environment; evidence is weaker than an isolated review and is recorded as such.
+- All changes are uncommitted on `feat/s1-first-sale`. No merge to `main` and no push.
+
+### Open tasks and blockers
+
+- No active tasks remain. Deferred: supplier (FR-008, FR-009); residents and decline (FR-013, FR-014); pressure and a second building (V2).
+- Open decisions: decline trigger and delivery-cost reading in `docs/design.md` section 5 (needed later).
+
+### Next smallest coherent step
+
+- Author T-007 for supplier orders (FR-008, FR-009) on the accepted core, at step [0] agenda review in session 7.
+- Do not commit or push unless the Director asks.
+
+## Carry-forward (session 7 close)
+
+### T-007 accepted
+
+- T-007 accepted at step [7] on 2026-12-14 (attempts 1, review same-context). Verdict `state/verdicts/T-007.json`. Gate passed 7/7; full suite 5 files / 30 tests.
+- Artifact: `src/core/world.ts` (SupplierOrder, buyStock, delivery) and `tests/first-sale.test.ts` (16 tests covering FR-001..FR-012).
+- Delivery runs before server per the design note; numbered tick list ambiguity recorded for Director.
+- Review ran same-context because the opencode CLI is not available.
+- All changes are uncommitted on `feat/s1-first-sale`. No merge to `main` and no push.
+
+### Open tasks and blockers
+
+- No active tasks remain. Deferred: residents and decline (FR-013, FR-014); pressure and a second building (V2).
+- Open decisions: decline trigger and delivery-cost reading in `docs/design.md` section 5 (needed later).
+
+### Next smallest coherent step
+
+- Author T-008 for residents and decline (FR-013, FR-014) at step [0] agenda review in session 8.
+- Do not commit or push unless the Director asks.
+
+## Carry-forward (session 8 close)
+
+### T-008 accepted
+
+- T-008 accepted at step [7] on 2026-12-14 (attempts 1, review same-context). Verdict `state/verdicts/T-008.json`. Gate passed 7/7; full suite 5 files / 32 tests.
+- Artifact: `src/core/world.ts` (ResidentsState, arrival/decline) and `tests/first-sale.test.ts` (18 tests covering FR-001..FR-014).
+- Review ran same-context because the opencode CLI is not available.
+- All changes are uncommitted on `feat/s1-first-sale`. No merge to `main` and no push.
+
+### Open tasks and blockers
+
+- No active tasks remain. Deferred: pressure and a second building (V2).
+- Open decisions: decline trigger and delivery-cost reading in `docs/design.md` section 5 (needed later).
+
+### Next smallest coherent step
+
+- V1 core is complete (FR-001 to FR-014). Next: playable V1 (M5) or V2 scope at step [0] in session 9.
 - Do not commit or push unless the Director asks.

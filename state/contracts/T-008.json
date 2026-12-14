@@ -1,0 +1,101 @@
+{
+  "id": "T-008",
+  "version": 1,
+  "route": "controlled",
+  "phase": "development",
+  "objective": "Add resident state to the pure simulation core: one resident arrives when wealth reaches the threshold and declines after wealth stays below the stay threshold for the delay. Passersby keep trading at 0 residents. No engine, DOM, storage or network import.",
+  "refs": [
+    "FR-013",
+    "FR-014",
+    "NFR-001",
+    "NFR-003",
+    "NFR-005"
+  ],
+  "context_refs": [
+    "docs/design.md#3-data-model",
+    "docs/design.md#3.3-content-data",
+    "docs/design.md#3.4-invariants",
+    "docs/design.md#4.3-tick-order",
+    "docs/design.md#5.7-residents-and-decline",
+    "docs/requirements-v1.md#7-requirements"
+  ],
+  "constraints": [
+    "Bun 1.4.5 only: no node, npm or npx command",
+    "no new dependency",
+    "src/core/world.ts has no import statement and no export-from clause (NFR-001)",
+    "ASCII only in every source and test file (NFR-005)",
+    "do not edit src/core/index.ts, tests/core-guard.test.ts, PROJECT.md or any config",
+    "deterministic given the same seed and inputs (NFR-003)",
+    "residents.count is 0 or 1 (I9)",
+    "arrival threshold 100, stay threshold 70, leave delay 40 ticks",
+    "first arrival event fires only once"
+  ],
+  "artifact_paths": [
+    "src/core/world.ts",
+    "tests/first-sale.test.ts"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "tsc reports no type error",
+      "verify": "bunx tsc --noEmit"
+    },
+    {
+      "id": "AC-2",
+      "statement": "the full test suite passes",
+      "verify": "bunx vitest run"
+    },
+    {
+      "id": "AC-3",
+      "statement": "src/core has no imports and no engine, DOM, storage or network API",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-001"
+    },
+    {
+      "id": "AC-4",
+      "statement": "every source and test file is ASCII only",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-005"
+    },
+    {
+      "id": "AC-5",
+      "statement": "the production build exits 0 and writes dist/index.html",
+      "verify": "bunx vite build && test -f dist/index.html"
+    },
+    {
+      "id": "AC-6",
+      "statement": "FR-013 resident arrival test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-013"
+    },
+    {
+      "id": "AC-7",
+      "statement": "FR-014 decline and continued trade test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-014"
+    }
+  ],
+  "out_of_scope": [
+    "pressure and second building (V2)",
+    "save/load, art, audio, tutorial, touch input",
+    "renderer and UI",
+    "edits to src/core/index.ts, tests/core-guard.test.ts or any config",
+    "edits to src/core/rng.ts"
+  ],
+  "stop_conditions": [
+    "a new dependency is needed",
+    "a config file, the core guard or src/core/index.ts must change",
+    "a test cannot pass without an edit outside artifact_paths",
+    "this slice needs the open decline-trigger or delivery-cost assumptions"
+  ],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session",
+      "at": "2026-12-14T23:55:00Z",
+      "digest": "sha256:2f6466c28d798fd8fb4c43070d0e7fb91fd799d5981e3b446e19d23dbbe7bc1f"
+    },
+    {
+      "role": "director",
+      "agent": "Director",
+      "at": "2026-12-14T23:56:00Z",
+      "digest": "sha256:2f6466c28d798fd8fb4c43070d0e7fb91fd799d5981e3b446e19d23dbbe7bc1f"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "task_id": "T-008",
+  "contract_version": 1,
+  "attempt": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx tsc --noEmit",
+      "bunx vitest run",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "bunx vite build && test -f dist/index.html",
+      "bunx vitest run tests/first-sale.test.ts -t FR-013",
+      "bunx vitest run tests/first-sale.test.ts -t FR-014"
+    ],
+    "result": "pass"
+  },
+  "review": "same-context",
+  "adjudications": [],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "All 7 acceptance criteria pass. Full suite: 5 files, 32 tests. Review ran same-context (fresh_context false) because the opencode CLI is not available. Awaiting Director acceptance at step [7]."
+}

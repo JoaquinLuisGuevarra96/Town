@@ -1,0 +1,70 @@
+{
+  "task_id": "T-007",
+  "contract_version": 1,
+  "contract_digest": "sha256:8d3757286bd13df94de56afa4005e0e84e6c889708b64ca272d28a1caefbd962",
+  "executor": {
+    "agent": "buffy-same-context",
+    "fresh_context": false
+  },
+  "artifacts_changed": [
+    {
+      "path": "src/core/world.ts",
+      "digest": "sha256:501fb71ddf2015b8eca2a77d7c67328f3bb0b92abe223c980fc4abc86bca498b",
+      "lines": "+251/-2"
+    },
+    {
+      "path": "tests/first-sale.test.ts",
+      "digest": "sha256:08694102f8dd1c7c6748fc05cd0c1107886c125a5c783408d664902b8eab36dc",
+      "lines": "+238/-1"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "bunx tsc --noEmit (no output; exit 0)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bunx vitest run => 5 files passed, 30 tests passed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-001 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-005 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "bunx vite build => built; dist/index.html exists"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-008 => 1 passed | 15 skipped"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-009 => 1 passed | 15 skipped"
+    }
+  ],
+  "deviations": [
+    "Delivery runs before server in step(); design 4.3 numbered list updated to match (delivery then server)."
+    "Residents state not added (out of scope)."
+  ],
+  "gaps": [
+    "No test for multiple orders over time or for UNKNOWN_ITEM beyond the basic case."
+  ],
+  "risks": [
+    "Delivery-before-server ordering ambiguity may need a Director decision if a test later expects same-tick movement."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "high"
+}

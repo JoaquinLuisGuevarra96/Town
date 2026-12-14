@@ -1,0 +1,81 @@
+{
+  "task_id": "T-006",
+  "contract_version": 1,
+  "contract_digest": "sha256:cde8afc31953dd199059d7a3f488a80b22b8340f3a714a7668211e983f2a6b24",
+  "executor": {
+    "agent": "cold-executor",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "src/core/world.ts",
+      "digest": "sha256:unknown",
+      "lines": "changed"
+    },
+    {
+      "path": "tests/first-sale.test.ts",
+      "digest": "sha256:unknown",
+      "lines": "changed"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "bunx tsc --noEmit (no output; exit 0)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bunx vitest run => 5 files passed, 24 tests passed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-001 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-005 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "bunx vite build => built; dist/index.html exists (Test-Path True)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-006 => 1 passed | 9 skipped"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-007 => 1 passed | 9 skipped"
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-010 => 1 passed | 9 skipped"
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-011 => 1 passed | 9 skipped"
+    }
+  ],
+  "deviations": [
+    "Raised START_WEALTH from 0 to 40 to support hiring economics (aligns with design note); existing FR tests that used relative deltas remain valid.",
+    "Added initial storage stock units (ids 3-5) so server auto-move has source material in initial state; preserves existing shelf/counter presence behavior for existing tests.",
+    "Increased nextStockId start to 6 due to added initial storage units."
+  ],
+  "gaps": [
+    "FR-010/FR-011 tests are minimal (behavioral smoke); deeper edge cases (no-stock server behavior, wage below zero handling already clamped) not expanded beyond contract."
+  ],
+  "risks": [
+    "Changing initial wealth may affect future tests that assume 0 start; current tests use relative assertions and pass."
+  ],
+  "stop_condition_hit": false,
+  "confidence": "high"
+}

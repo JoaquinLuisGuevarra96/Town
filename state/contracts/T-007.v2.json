@@ -1,0 +1,103 @@
+{
+  "id": "T-007",
+  "version": 2,
+  "route": "controlled",
+  "phase": "development",
+  "objective": "Add supplier orders to the pure simulation core: buy stock from a supplier, debit wealth, deliver after a fixed number of ticks into storage. No engine, DOM, storage or network import.",
+  "refs": [
+    "FR-008",
+    "FR-009",
+    "NFR-001",
+    "NFR-003",
+    "NFR-005"
+  ],
+  "context_refs": [
+    "docs/design.md#3-data-model",
+    "docs/design.md#3.3-content-data",
+    "docs/design.md#3.4-invariants",
+    "docs/design.md#4.2-commands",
+    "docs/design.md#4.3-tick-order",
+    "docs/design.md#5.5-supplier-order",
+    "docs/requirements-v1.md#7-requirements"
+  ],
+  "constraints": [
+    "Bun 1.4.5 only: no node, npm or npx command",
+    "no new dependency",
+    "src/core/world.ts has no import statement and no export-from clause (NFR-001)",
+    "ASCII only in every source and test file (NFR-005)",
+    "do not edit src/core/index.ts, tests/core-guard.test.ts, PROJECT.md or any config",
+    "deterministic given the same seed and inputs (NFR-003)",
+    "at most one open supplier order at a time (I8)",
+    "totalCost === quantity * unitBuyPrice",
+    "buy price 3, delivery 8 ticks, min quantity 1, max quantity 20",
+    "ordered stock enters storage only on the arrival tick"
+  ],
+  "artifact_paths": [
+    "src/core/world.ts",
+    "tests/first-sale.test.ts"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "tsc reports no type error",
+      "verify": "bunx tsc --noEmit"
+    },
+    {
+      "id": "AC-2",
+      "statement": "the full test suite passes",
+      "verify": "bunx vitest run"
+    },
+    {
+      "id": "AC-3",
+      "statement": "src/core has no imports and no engine, DOM, storage or network API",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-001"
+    },
+    {
+      "id": "AC-4",
+      "statement": "every source and test file is ASCII only",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-005"
+    },
+    {
+      "id": "AC-5",
+      "statement": "the production build exits 0 and writes dist/index.html",
+      "verify": "bunx vite build && test -f dist/index.html"
+    },
+    {
+      "id": "AC-6",
+      "statement": "FR-008 buy stock test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-008"
+    },
+    {
+      "id": "AC-7",
+      "statement": "FR-009 delivery test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-009"
+    }
+  ],
+  "out_of_scope": [
+    "residents and decline (FR-013, FR-014)",
+    "pressure, second building, save/load, art, audio, tutorial, touch input",
+    "renderer and UI",
+    "edits to src/core/index.ts, tests/core-guard.test.ts or any config",
+    "edits to src/core/rng.ts"
+  ],
+  "stop_conditions": [
+    "a new dependency is needed",
+    "a config file, the core guard or src/core/index.ts must change",
+    "a test cannot pass without an edit outside artifact_paths",
+    "this slice needs the open decline-trigger or delivery-cost assumptions"
+  ],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session",
+      "at": "2026-12-14T23:30:00Z",
+      "digest": "sha256:8d3757286bd13df94de56afa4005e0e84e6c889708b64ca272d28a1caefbd962"
+    },
+    {
+      "role": "director",
+      "agent": "Director",
+      "at": "2026-12-14T16:42:17Z",
+      "digest": "sha256:8d3757286bd13df94de56afa4005e0e84e6c889708b64ca272d28a1caefbd962"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "task_id": "T-006",
+  "contract_version": 1,
+  "attempt": 3,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx tsc --noEmit",
+      "bunx vitest run",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "bunx vite build && test -f dist/index.html",
+      "bunx vitest run tests/first-sale.test.ts -t FR-006",
+      "bunx vitest run tests/first-sale.test.ts -t FR-007",
+      "bunx vitest run tests/first-sale.test.ts -t FR-010",
+      "bunx vitest run tests/first-sale.test.ts -t FR-011"
+    ],
+    "result": "pass"
+  },
+  "review": "same-context",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "Closed in report v2; report v3 carries real digests.",
+      "action": "closed"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "Closed in correction round 2.",
+      "action": "closed"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "Closed in correction round 2.",
+      "action": "closed"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "moveStock now validates runtime place values and returns INVALID_PLACE. New test passes.",
+      "action": "closed"
+    },
+    {
+      "finding_id": "F-005",
+      "valid": true,
+      "reason": "serverAct now fills the counter from shelf before storage, matching design 5.6.",
+      "action": "closed"
+    }
+  ],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "All 9 acceptance criteria pass. Full suite: 5 files, 28 tests. Low notes F-004 and F-005 addressed. Review ran same-context (fresh_context false) because the opencode CLI is not available. Awaiting Director acceptance at step [7]."
+}

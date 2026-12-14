@@ -1,0 +1,56 @@
+{
+  "task_id": "T-006",
+  "contract_version": 1,
+  "attempt": 2,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx tsc --noEmit",
+      "bunx vitest run",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "bunx vite build && test -f dist/index.html",
+      "bunx vitest run tests/first-sale.test.ts -t FR-006",
+      "bunx vitest run tests/first-sale.test.ts -t FR-007",
+      "bunx vitest run tests/first-sale.test.ts -t FR-010",
+      "bunx vitest run tests/first-sale.test.ts -t FR-011"
+    ],
+    "result": "pass"
+  },
+  "review": "same-context",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "Report v1 listed sha256:unknown for both artifacts. Report v2 now carries real digests and line counts, verified against the files.",
+      "action": "closed by superseding report v2"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "step() now sets staff.hired = false when the wage cannot be paid, instead of clamping wealth to 0 while keeping the server hired. Unpaid-quit regression test passes; mutation probe confirms the fix holds.",
+      "action": "closed by correction"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "Rejection-path tests added for FR-007 (NO_STOCK, SAME_PLACE, SHELF_FULL, COUNTER_FULL) and FR-010 (INSUFFICIENT_WEALTH, ALREADY_HIRED, NOT_HIRED), plus a 300-tick capacity assertion for FR-011. Mutation probe confirms capacity enforcement is now pinned.",
+      "action": "closed by correction"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "moveStock does not validate runtime place values. Low impact because typed callers cannot express an invalid place. Carried as a low note; no correction required.",
+      "action": "note only"
+    },
+    {
+      "finding_id": "F-005",
+      "valid": true,
+      "reason": "serverAct fills the counter from storage before shelf, diverging from design 5.6 ordering. Contract AC-9 still passes. Carried as a low note.",
+      "action": "note only"
+    }
+  ],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "Correction round 2. All 9 acceptance criteria pass. Full suite: 5 files, 27 tests. Low notes F-004 and F-005 remain open and non-blocking, carried forward. Review ran same-context (fresh_context false) because the opencode CLI is not available; evidence is weaker than an isolated review and is recorded as such. Awaiting Director acceptance at step [7]."
+}

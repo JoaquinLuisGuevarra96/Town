@@ -1,0 +1,63 @@
+{
+  "task_id": "T-008",
+  "contract_version": 1,
+  "contract_digest": "sha256:2f6466c28d798fd8fb4c43070d0e7fb91fd799d5981e3b446e19d23dbbe7bc1f",
+  "executor": {
+    "agent": "buffy-same-context",
+    "fresh_context": false
+  },
+  "artifacts_changed": [
+    {
+      "path": "src/core/world.ts",
+      "digest": "sha256:49064aaea58e398f8d63794c24d71c641fcb4e787bff7387afb326c8fa824544",
+      "lines": "+40/-0"
+    },
+    {
+      "path": "tests/first-sale.test.ts",
+      "digest": "sha256:77464b4e0ec7857806adbf067ad6907c6f9e4668027720400f70470a235c8e4c",
+      "lines": "+48/-0"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "bunx tsc --noEmit (no output; exit 0)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bunx vitest run => 5 files passed, 32 tests passed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-001 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-005 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "bunx vite build => built; dist/index.html exists"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-013 => 1 passed | 17 skipped"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-014 => 1 passed | 17 skipped"
+    }
+  ],
+  "deviations": [],
+  "gaps": [],
+  "risks": [],
+  "stop_condition_hit": null,
+  "confidence": "high"
+}

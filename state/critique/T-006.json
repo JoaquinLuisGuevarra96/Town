@@ -1,0 +1,275 @@
+{
+  "task_id": "T-006",
+  "contract_version": 1,
+  "contract_digest": "sha256:cde8afc31953dd199059d7a3f488a80b22b8340f3a714a7668211e983f2a6b24",
+  "auditor": {
+    "agent": "cold-auditor",
+    "authored": [],
+    "fresh_context": true,
+    "received": [
+      "state/contracts/T-006.audit-brief.md",
+      "state/contracts/T-006.json",
+      "state/reports/T-006.json",
+      "src/core/world.ts",
+      "tests/first-sale.test.ts",
+      "tests/core-guard.test.ts",
+      "PROJECT.md",
+      "docs/design.md",
+      "docs/orchestration.md"
+    ]
+  },
+  "verdict": "issues_found",
+  "blocking_findings": [
+    "F-002"
+  ],
+  "digests": {
+    "method": "sha256 over the contract JSON with signatures set to [] and all object keys sorted lexicographically, UTF-8 compact serialization with no trailing newline",
+    "contract_recomputed": "sha256:cde8afc31953dd199059d7a3f488a80b22b8340f3a714a7668211e983f2a6b24",
+    "contract_matches_signatures": true,
+    "raw_contract_file_sha256": "sha256:1aab0b95a3ef5a11072795fe229dea8e532b9634dd2f13d57af03d9990884050",
+    "raw_contract_note": "The raw file hash does not match the signed digest, as expected; the sorted-key canonical hash does match both signatures.",
+    "artifacts": [
+      {
+        "path": "src/core/world.ts",
+        "recomputed": "sha256:72518053d6e7697878357cebfc71628c9f25a5c5ed4f8b78af0818a6fa443304",
+        "bytes": 14721,
+        "report": "sha256:unknown",
+        "matches_report": false
+      },
+      {
+        "path": "tests/first-sale.test.ts",
+        "recomputed": "sha256:529d5593dde91975eb71d7cd46711190faa1d0f4099f54492cc01be29915f405",
+        "bytes": 7569,
+        "report": "sha256:unknown",
+        "matches_report": false
+      }
+    ]
+  },
+  "verify_commands": [
+    {
+      "id": "AC-1",
+      "command": "bunx tsc --noEmit",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "no output"
+    },
+    {
+      "id": "AC-2",
+      "command": "bunx vitest run",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "5 files passed, 24 tests passed"
+    },
+    {
+      "id": "AC-3",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-4",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-5",
+      "command": "bunx vite build && test -f dist/index.html",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "vite build exited 0 and dist/index.html exists. The verbatim POSIX 'test -f' is unavailable in the current PowerShell shell, so the equivalent check was Test-Path dist/index.html => True."
+    },
+    {
+      "id": "AC-6",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-006",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "1 passed | 9 skipped"
+    },
+    {
+      "id": "AC-7",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-007",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "1 passed | 9 skipped"
+    },
+    {
+      "id": "AC-8",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-010",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "1 passed | 9 skipped"
+    },
+    {
+      "id": "AC-9",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-011",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "1 passed | 9 skipped"
+    }
+  ],
+  "scope": {
+    "allowed_artifact_paths": [
+      "src/core/world.ts",
+      "tests/first-sale.test.ts"
+    ],
+    "changed_source_or_test_paths": [
+      "src/core/world.ts",
+      "tests/first-sale.test.ts"
+    ],
+    "outside_artifact_paths": [],
+    "diff_stat": {
+      "src/core/world.ts": "+162/-2",
+      "tests/first-sale.test.ts": "+62/-1"
+    },
+    "state_records_changed": [
+      "state/PLAN.md",
+      "state/SESSION_LOG.md",
+      "state/TASKS.md"
+    ],
+    "state_records_untracked": [
+      "state/contracts/T-006.json",
+      "state/contracts/T-006.brief.md",
+      "state/contracts/T-006.audit-brief.md",
+      "state/reports/T-006.json"
+    ],
+    "note": "No source, test, or config outside artifact_paths changed. The state records above are SCO process files, not Executor artifacts. src/core/index.ts, tests/core-guard.test.ts, PROJECT.md, and all configs are untouched."
+  },
+  "attempts": [
+    {
+      "target": "contract digest",
+      "method": "recompute sha256 of the contract JSON with signatures=[] under multiple serializations",
+      "result": "sorted-key compact JSON matches both signed digests; raw file hash does not, as expected"
+    },
+    {
+      "target": "report artifact digests",
+      "method": "hash the two artifact files and compare with the report",
+      "result": "mismatch: report lists sha256:unknown for both artifacts"
+    },
+    {
+      "target": "AC-1 to AC-9",
+      "method": "rerun every verify command in the contract",
+      "result": "all 9 criteria pass"
+    },
+    {
+      "target": "scope",
+      "method": "git status and git diff on src/ and tests/",
+      "result": "only the two artifact paths changed; no scope leak"
+    },
+    {
+      "target": "FR-006",
+      "method": "inspect places of every stock unit and attempt an unknown place",
+      "result": "all units have one valid place; two places are structurally impossible; unknown place accepted only through a type cast (F-004)"
+    },
+    {
+      "target": "FR-007",
+      "method": "probe SAME_PLACE, empty source, full shelf, full counter, and a successful move",
+      "result": "all rejections return the documented code and an unchanged world; success changes exactly one unit, source -1, target +1"
+    },
+    {
+      "target": "FR-010",
+      "method": "probe insufficient wealth, double hire, fire while not hired, wage per tick, wage stop after fire, and wealth at zero",
+      "result": "listed rejections and wage behavior hold; server stays hired at zero wealth, contrary to design (F-002)"
+    },
+    {
+      "target": "FR-011",
+      "method": "hired vs fired server with storage-only stock and no passersby",
+      "result": "hired server moves exactly one unit per tick; fired server moves nothing"
+    },
+    {
+      "target": "capacity",
+      "method": "300 ticks with 100 storage units and a hired server, plus 500 random moves/ticks",
+      "result": "shelf peaks at 12 and counter at 3; stock is conserved; no overflow"
+    },
+    {
+      "target": "NFR-003",
+      "method": "two runs of seed 42 through placement, hire, move, and 300 ticks; compare serialized worlds; also compare seed 43",
+      "result": "same seed produces identical worlds; different seed differs"
+    },
+    {
+      "target": "NFR-001",
+      "method": "guard test plus a direct scan of src/core/world.ts",
+      "result": "no import, export-from, engine, DOM, storage, or network identifier found"
+    },
+    {
+      "target": "regression",
+      "method": "full suite, which includes FR-001 to FR-005 and FR-012",
+      "result": "5 files, 24 tests passed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "R4 / P3 report traceability",
+      "statement": "The report records both artifact digests as sha256:unknown. Real digests are src/core/world.ts sha256:72518053d6e7697878357cebfc71628c9f25a5c5ed4f8b78af0818a6fa443304 and tests/first-sale.test.ts sha256:529d5593dde91975eb71d7cd46711190faa1d0f4099f54492cc01be29915f405, so the evidence is not bound to the delivered bytes. The report also uses 'lines': 'changed' instead of the actual +162/-2 and +62/-1.",
+      "severity": "medium",
+      "blocking": false,
+      "evidence": "state/reports/T-006.json lines 12 and 17; recomputed hashes in this critique; git diff --numstat.",
+      "action": "correct the report in a superseding record with the real digests and line counts."
+    },
+    {
+      "id": "F-002",
+      "target": "FR-010 / design 4.3 phase 6",
+      "statement": "When wealth is below the wage, step() clamps wealth to 0 but leaves staff.hired true, so the server keeps auto-moving stock for free. The design requires the server to quit unpaid when it cannot be paid. The report's gaps mention clamping but do not declare the missing quit as a deviation.",
+      "severity": "high",
+      "blocking": true,
+      "evidence": "src/core/world.ts:590-595. Probe: world with wealth 0 and staff.hired true, one step => wealth 0 and staff.hired still true; subsequent ticks continue to run serverAct. docs/design.md section 4.3 phase 6 and section 5.6.",
+      "action": "set staff.hired to false (unpaid quit) when the wage cannot be paid, or record an explicit Director-approved deviation; add a regression test."
+    },
+    {
+      "id": "F-003",
+      "target": "AC-7 / AC-9 test strength; I6",
+      "statement": "The suite does not cover FR-007 rejection paths or shelf/counter capacity. Mutation M2, which removes both server capacity guards, survives the full suite with 24/24 tests passing. A manual probe shows the unmutated code enforces shelf<=12 and counter<=3, so this is a test gap rather than an implementation defect. FR-010 rejection paths are also untested.",
+      "severity": "medium",
+      "blocking": false,
+      "evidence": "Mutation M2 below; tests/first-sale.test.ts:143-166 (FR-006/FR-007 happy path only) and 168-201 (FR-010/FR-011 happy path only).",
+      "action": "add tests for NO_STOCK, SAME_PLACE, SHELF_FULL, COUNTER_FULL, INSUFFICIENT_WEALTH, ALREADY_HIRED, NOT_HIRED, and a multi-tick capacity assertion."
+    },
+    {
+      "id": "F-004",
+      "target": "FR-006 / I5",
+      "statement": "moveStock does not validate the runtime value of the target place. A caller that casts an invalid string to Place can move a unit to an unknown place (probe: 'void'), breaking the invariant at runtime. Two places for one unit is structurally impossible because StockUnit has a single place field. Normal typed callers cannot express an invalid place, so impact is low.",
+      "severity": "low",
+      "blocking": false,
+      "evidence": "Probe result: moveStock(world, 'ale', 'storage', 'void' as Place) => { ok: true, place: 'void' }; src/core/world.ts:516-548.",
+      "action": "optional runtime guard on from/to, or accept type-system protection."
+    },
+    {
+      "id": "F-005",
+      "target": "FR-011 / design 5.6 ordering",
+      "statement": "serverAct drains storage into the counter before using shelf stock, while design 5.6 says to fill the counter from the shelf first and then the shelf from storage. This can leave the shelf empty and a browsing passerby leaves without buying. Contract AC-9 still passes, and design 4.3 place priority (counter before shelf) is met.",
+      "severity": "low",
+      "blocking": false,
+      "evidence": "src/core/world.ts:493-504; docs/design.md section 5.6 item 3.",
+      "action": "align the source priority with the design or record the divergence."
+    }
+  ],
+  "mutation_probes": [
+    {
+      "id": "M1",
+      "mutation": "In moveStock, write the source place back instead of the target place on the success path, so the target count never rises.",
+      "command": "bunx vitest run tests/first-sale.test.ts",
+      "result": "caught: 1 failed (FR-007), 9 passed; exit 1",
+      "restored": true,
+      "restored_world_sha256": "sha256:72518053d6e7697878357cebfc71628c9f25a5c5ed4f8b78af0818a6fa443304"
+    },
+    {
+      "id": "M2",
+      "mutation": "Replace both serverAct capacity guards with an always-true bound, so the server ignores shelf and counter capacity.",
+      "command": "bunx vitest run",
+      "result": "survived: 5 files, 24/24 tests passed; the custom capacity probe fails (counter 100, shelf 0) and detects the mutation outside the suite",
+      "restored": true,
+      "restored_world_sha256": "sha256:72518053d6e7697878357cebfc71628c9f25a5c5ed4f8b78af0818a6fa443304"
+    }
+  ],
+  "notes": [
+    "The contract digest convention needed key sorting: compact JSON.stringify of the parsed object with signatures=[] does not match; a recursive lexicographic key sort does, producing the signed digest. This matches orchestration R7's 'canonical JSON' wording.",
+    "AC-5 was executed on Windows PowerShell, where the contract's POSIX 'test -f' is not available; the build and file existence were checked separately and both passed.",
+    "During the first M2 run, the backup copy under tmp/audit-backup matched Vitest's test glob and failed to import, polluting the suite result. After renaming the backup, the M2 suite result was a clean 5 files and 24/24 passing, which is the result recorded above.",
+    "Every mutation was reverted and both artifact hashes were verified byte-identical to their pre-mutation values. Temporary probe and backup files were removed.",
+    "The declared deviations (START_WEALTH 40, initial storage units 3-5, nextStockId 6) are present in the code and match the report; START_WEALTH 40 also matches design section 3.3.",
+    "Verdict is issues_found: all nine acceptance criteria pass, but F-002 is a blocking FR-010 behavior gap against design 4.3 phase 6, and F-001/F-003 need correction or a recorded deviation."
+  ]
+}
