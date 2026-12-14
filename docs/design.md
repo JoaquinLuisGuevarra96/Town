@@ -474,6 +474,14 @@ Rules:
 4. The HUD shows the rejection message next to the action that failed; it does not open a
    modal.
 
+### 4.5.1 Structure occupation types
+
+Structures occupy space in three ways:
+
+- **Grids**: placed at tile corners/axes/centers (e.g., hanging lanterns).
+- **Edges**: placed along tile edges (e.g., walls).
+- **Tiles**: placed on whole tiles (e.g., tables and chairs).
+
 ### 4.6 Import and API guards
 
 - `src/core` may import `src/content` only.
