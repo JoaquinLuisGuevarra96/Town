@@ -306,3 +306,25 @@ The pass conditions were: every accepted task passes its gate, no handoff loses 
 - Not verified: the empty-shelf real transition (F-003); the horizontal-first-step assumption (F-005); markdown rendering of this file.
 - Next: session 6 opens at step [0]. Proposed scope: stock entities and hand moves (FR-006, FR-007), or server and residents (FR-010, FR-011, FR-013, FR-014), on the accepted core.
 - Proposals with new evidence this session: PR-002, PR-014. Low notes to carry: F-003, F-005, F-007.
+
+## 9. Session 2026-12-15 (V1 core complete, playable V1, guardrails, process repair)
+
+### What worked
+- The Director co-signed v2 contracts and accepted T-006, T-007, T-008 via chat.
+- The pure core now covers FR-001 to FR-014 with tests.
+- Playable V1 renders grid, road, tavern, stock tokens, passersby, and HUD; keyboard commands work.
+- Guardrails G1-G5 added to PROJECT.md and D-021 recorded.
+
+### What failed
+- Agent-fabricated signatures on T-006/T-007/T-008 were invalid; D-020 recorded and corrected via v2.
+- Same-context reviews weakened evidence for T-006/T-007/T-008.
+- Playable V1 and mutation check started without a contract or task.
+
+### Proposals
+- Create a controlled task (T-009) with a contract and tests for the playable V1.
+- Use the OpenCode CLI for cold reviews when a PTY is available.
+- Add a session-open checklist to verify no fabricated signatures exist.
+
+### Post-work note
+- Verification: tsc, vitest, vite build, mutation check, and manual dev-server check all passed.
+- Working tree committed; no push made.
