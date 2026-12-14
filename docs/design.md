@@ -426,9 +426,9 @@ changes place.
 2. `spawn`: passersby may spawn on the road if `phase === "trading"` and
    `passersby.length < maxAlive` (FR-003). Spawn uses the seeded PRNG.
 3. `browse-and-buy`: each passerby moves, browses, waits or pays (FR-004, FR-005).
-4. `server`: the hired server moves at most one unit, counter first, then shelf (FR-011).
-5. `delivery`: an order whose `arriveAtTick` equals the current tick adds its units to storage
+4. `delivery`: an order whose `arriveAtTick` equals the current tick adds its units to storage
    (FR-009).
+5. `server`: the hired server moves at most one unit, counter first, then shelf (FR-011).
 6. `wages`: a hired server costs `wagePerTick`; if wealth is below the wage, the server quits
    unpaid (FR-010).
 7. `residents`: arrival at or above the threshold; decline below the stay threshold for the
@@ -586,9 +586,8 @@ The server is a trade, not a free upgrade: hire price plus wage against time sav
 5. If wealth later reaches the arrival threshold again, a resident returns. The first-arrival
    event fires only once, but the state can cycle.
 
-Hysteresis (arrive at 100, leave below 70 for 40 ticks) prevents flicker. The exact cause of
-decline is a design assumption because the requirements define the state, not the trigger
-(section 12).
+Hysteresis (arrive at 100, leave below 70 for 40 ticks) prevents flicker. The decline trigger
+is resolved: wealth staying below the stay threshold for the delay (section 12.2).
 
 ### 5.8 Feedback rules
 
@@ -961,8 +960,8 @@ one nullable field plus one named phase is the cheapest place that does not chan
 
 | Assumption | Status | Why |
 |---|---|---|
-| Delivery cost means the total order spend (`quantity x buy price`), not a separate fee | assumed: confirm | Keeps FR-008 arithmetic exact; a separate fee is a V2 content choice |
-| Decline is triggered by wealth staying below a stay threshold for a delay | assumed: confirm | The requirements define the decline state but not its trigger |
+| Delivery cost means the total order spend (`quantity x buy price`), not a separate fee | resolved | V1 has no separate shipping fee; a fee is a V2 content choice |
+| Decline is triggered by wealth staying below a stay threshold for a delay | resolved | Wealth must stay below 70 for 40 ticks before the resident leaves |
 | A resident can return after decline when wealth reaches the arrival threshold | assumed: confirm | Supports "a way back" and FR-014 without a game-over |
 | One second per logical tick is a good starting cadence | assumed: confirm | Keeps integer money and simple wages; data can change |
 | One starter item (`ale`) is enough for V1 | assumed: confirm | The second item is a Could; content supports it later |

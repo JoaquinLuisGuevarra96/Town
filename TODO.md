@@ -74,4 +74,24 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 - 2026-12-13: T-002 accepted at step [7] after an isolated audit. One low finding (F-001). Phase 2 closed for V1; `docs/lifecycle.md` updated. Session stop code CONSENSUS.
 - 2026-12-14: Session 4 closed (stop code CONSENSUS). T-004 accepted at step [7] after two cold audits and one correction round. PR-003 trial: pass. Measurements in `state/PLAN.md`; PR-014 filed.
 - 2026-12-14: Session 5 closed (stop code CONSENSUS). T-005 accepted at step [7] after two cold audits and one correction round. First-sale slice (FR-001 to FR-005, FR-012) landed in the pure core. Low notes F-003, F-005, F-007 remain open.
+- 2026-12-14: Session 6 closed (stop code CONSENSUS). T-006 accepted at step [7] after three attempts. Stock entities, hand moves, hire/fire server and server auto-move landed (FR-006, FR-007, FR-010, FR-011). Low notes F-004 and F-005 addressed in attempt 3. Review ran same-context (opencode CLI not available).
+- 2026-12-14: Session 7 closed (stop code CONSENSUS). T-007 accepted at step [7] (attempt 1). Supplier orders landed (FR-008, FR-009). Review ran same-context (opencode CLI not available).
+- 2026-12-15: Session 8 closed (stop code CONSENSUS). T-008 accepted at step [7] (attempt 1). Residents and decline landed (FR-013, FR-014). V1 core complete (FR-001 to FR-014). Review ran same-context (opencode CLI not available).
 - 2026-12-13: Session 2 wrap-up: seven-part retrospective in `docs/retrospective.md`; PR-010 and PR-011 filed; step [8] bookkeeping committed as `1830fe9` on `docs/t-002-finalize`.
+
+## Follow-up ideas (ranked by value)
+
+1. Playable V1 in the browser (M5): render the grid, stock tokens, passersby, and HUD. Without it the core is invisible. Highest value.
+2. Save/load (V2): persist the world so a session survives a reload.
+3. First pressure system (V2): gives the long game its first accumulating threat.
+4. Second building (inn or market): expands the loop beyond one tavern.
+5. Mutation-test harness (PR-014): cheap confidence that fixes hold.
+6. State-file validator (PR-002): catches malformed records before review.
+7. Resolve decline trigger and delivery-cost reading (open decisions): unblocks tuning.
+8. Performance check on a low-spec PC (NFR-002): validates the web target.
+9. Replay/seed sharing: export seed plus commands to reproduce a session; helps debugging and community sharing.
+10. Moddable content tables: move tuning to data files so players can tweak without code.
+11. Accessibility audit (UI): once playable, check keyboard and screen reader.
+12. Telemetry-free local analytics: track session length and sales to tune difficulty, stored locally.
+13. "Ghost town" mode: start at 0 residents and no stock to test the decline path.
+14. Time-scale control: pause/speed up for testing and play.
