@@ -263,7 +263,7 @@ The trial ran on T-004, one small controlled task that writes code: a seeded PRN
 
 ### Post-work (session 10)
 
-- Four commits on `feat/s1-first-sale`, no push: `82a0796` NFR-004 guard, `6284ad2` view fixes, `d99d156` V1 testing and evaluation, `e0b0a41` T-012 refactor, plus the close commit for this post-work.
+- Four commits on `feat/s1-first-sale`, no push: `82a0796` NFR-004 guard, `6284ad2` view fixes, `d99d156` V1 testing and evaluation, `e4d5874` T-012 refactor, plus `c4e8335` for this post-work.
 - Tree clean at close. Temporary probe files removed from `tmp/`; the older files there belong to earlier sessions.
 - Retrospective written in `docs/retrospective.md`. New proposals: PR-016 (play pass at Phase 4 exit) and PR-017 (layout numbers in a tested module).
 - Lessons: a green gate cannot see a screen; a play pass is cheap evidence; a follow-up edit makes the earlier artifact digest stale, so record the new task rather than editing the old report.

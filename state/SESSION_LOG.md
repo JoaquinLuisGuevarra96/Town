@@ -140,5 +140,6 @@
 | 136 | 2026-12-14T08:40:00Z | T-012 | [1] | TASK_AUTHORED | Post-close review of the T-011 view change: contract v1, direct route, 3 criteria, digest sha256:b7b4caa1... |
 | 137 | 2026-12-14T08:50:00Z | T-012 | [4] | GATE_PASSED | The five T-011 gate greps pass; tsc 0; 32 tests pass; build 0. `src/main.ts` 307 to 259 lines (+70/-119). One draft error: `step()` returns a World, so the tick callback sets the world itself. |
 | 138 | 2026-12-14T08:52:00Z | T-012 | [8] | TASK_ACCEPTED | Direct route, gate pass, no findings. The look is unchecked by the Planner. One commit proposed, not made. |
-| 139 | 2026-12-14T09:10:00Z | T-012 | [8] | COMMITTED | `e0b0a41` refactor(view): simplify the preview and the next-step prompt. `src/main.ts` plus the T-012 records. No push. |
+| 139 | 2026-12-14T09:10:00Z | T-012 | [8] | COMMITTED | `e4d5874` refactor(view): simplify the preview and the next-step prompt. `src/main.ts` plus the T-012 records. No push. |
 | 140 | 2026-12-14T09:15:00Z | - | [8] | SESSION_CLOSED | Post-work done: retrospective entry, PR-016 and PR-017 filed, agenda draft for session 11 written in `state/PLAN.md`, tree clean. Stop code stays CONSENSUS. No push. |
+| 141 | 2026-12-14T09:20:00Z | - | [8] | CORRECTION | Row 139 first held the hash `e0b0a41`, which was written before the commit existed and was wrong. The real hash is `e4d5874`; the post-work commit is `c4e8335`. `TODO.md` and `state/PLAN.md` corrected in the same change. |
