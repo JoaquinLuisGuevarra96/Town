@@ -43,6 +43,28 @@ export interface Passerby {
   waitTicks: number;
 }
 
+export interface StaffState {
+  hired: boolean;
+  hirePrice: number;
+  wagePerTick: number;
+}
+
+export interface SupplierOrder {
+  id: number;
+  itemId: string;
+  quantity: number;
+  unitBuyPrice: number;
+  totalCost: number;
+  orderedAtTick: number;
+  arriveAtTick: number;
+}
+
+export interface ResidentsState {
+  count: number;
+  firstArrivalDone: boolean;
+  belowStaySinceTick: number | null;
+}
+
 export interface World {
   schemaVersion: 1;
   tick: number;
@@ -56,6 +78,10 @@ export interface World {
   nextStockId: number;
   passersby: Passerby[];
   nextPasserbyId: number;
+  staff: StaffState;
+  order: SupplierOrder | null;
+  nextOrderId: number;
+  residents: ResidentsState;
   stats: {
     salesCount: number;
     coinsEarned: number;
@@ -68,8 +94,32 @@ export interface PlaceTavernResult {
   world: World;
 }
 
+export interface MoveStockResult {
+  ok: boolean;
+  code?: "NO_STOCK" | "SAME_PLACE" | "SHELF_FULL" | "COUNTER_FULL";
+  world: World;
+}
+
+export interface HireServerResult {
+  ok: boolean;
+  code?: "ALREADY_HIRED" | "INSUFFICIENT_WEALTH";
+  world: World;
+}
+
+export interface FireServerResult {
+  ok: boolean;
+  code?: "NOT_HIRED";
+  world: World;
+}
+
+export interface BuyStockResult {
+  ok: boolean;
+  code?: "INVALID_QUANTITY" | "ORDER_PENDING" | "INSUFFICIENT_WEALTH" | "UNKNOWN_ITEM";
+  world: World;
+}
+
 const ZERO_SEED_STATE = 0x9e3779b9;
-const START_WEALTH = 0;
+const START_WEALTH = 40;
 const DEFAULT_WIDTH = 12;
 const DEFAULT_HEIGHT = 9;
 const DEFAULT_ROAD_ROW = 8;
@@ -80,6 +130,17 @@ const MAX_PASSERSBY = 8;
 const PATIENCE_TICKS = 5;
 const ITEM_ID = "ale";
 const SELL_PRICE = 7;
+const SHELF_CAPACITY = 12;
+const COUNTER_CAPACITY = 3;
+const HIRE_PRICE = 25;
+const WAGE_PER_TICK = 1;
+const BUY_PRICE = 3;
+const DELIVERY_TICKS = 8;
+const MIN_ORDER_QTY = 1;
+const MAX_ORDER_QTY = 20;
+const RESIDENT_ARRIVE_WEALTH = 100;
+const RESIDENT_STAY_BELOW = 70;
+const RESIDENT_LEAVE_DELAY = 40;
 
 function nextUint32(state: number): number {
   let x = state >>> 0;
@@ -105,79 +166,13 @@ function createRngState(seed: number): number {
   return unsigned === 0 ? ZERO_SEED_STATE : unsigned;
 }
 
-function cloneTile(tile: Tile): Tile {
-  return { x: tile.x, y: tile.y };
-}
-
-function clonePath(path: Tile[]): Tile[] {
-  const out: Tile[] = [];
-  for (let i = 0; i < path.length; i += 1) {
-    out.push(cloneTile(path[i]));
-  }
-  return out;
-}
-
-function cloneStock(stock: StockUnit[]): StockUnit[] {
-  const out: StockUnit[] = [];
-  for (let i = 0; i < stock.length; i += 1) {
-    const s = stock[i];
-    out.push({ id: s.id, itemId: s.itemId, place: s.place });
-  }
-  return out;
-}
-
-function clonePassersby(passersby: Passerby[]): Passerby[] {
-  const out: Passerby[] = [];
-  for (let i = 0; i < passersby.length; i += 1) {
-    const p = passersby[i];
-    out.push({
-      id: p.id,
-      stage: p.stage,
-      tile: cloneTile(p.tile),
-      path: clonePath(p.path),
-      pathIndex: p.pathIndex,
-      chosenItemId: p.chosenItemId,
-      waitTicks: p.waitTicks,
-    });
-  }
-  return out;
-}
-
-function cloneWorld(world: World): World {
-  return {
-    schemaVersion: 1,
-    tick: world.tick,
-    seed: world.seed,
-    rngState: world.rngState,
-    phase: world.phase,
-    grid: {
-      width: world.grid.width,
-      height: world.grid.height,
-      roadRow: world.grid.roadRow,
-    },
-    tavern: world.tavern
-      ? {
-          anchor: cloneTile(world.tavern.anchor),
-          width: world.tavern.width,
-          height: world.tavern.height,
-        }
-      : null,
-    wealth: world.wealth,
-    stock: cloneStock(world.stock),
-    nextStockId: world.nextStockId,
-    passersby: clonePassersby(world.passersby),
-    nextPasserbyId: world.nextPasserbyId,
-    stats: {
-      salesCount: world.stats.salesCount,
-      coinsEarned: world.stats.coinsEarned,
-    },
-  };
-}
-
 function initialStock(): StockUnit[] {
   return [
     { id: 1, itemId: ITEM_ID, place: "shelf" },
     { id: 2, itemId: ITEM_ID, place: "counter" },
+    { id: 3, itemId: ITEM_ID, place: "storage" },
+    { id: 4, itemId: ITEM_ID, place: "storage" },
+    { id: 5, itemId: ITEM_ID, place: "storage" },
   ];
 }
 
@@ -196,9 +191,21 @@ export function createWorld(seed: number): World {
     tavern: null,
     wealth: START_WEALTH,
     stock: initialStock(),
-    nextStockId: 3,
+    nextStockId: 6,
     passersby: [],
     nextPasserbyId: 1,
+    staff: {
+      hired: false,
+      hirePrice: HIRE_PRICE,
+      wagePerTick: WAGE_PER_TICK,
+    },
+    order: null,
+    nextOrderId: 1,
+    residents: {
+      count: 0,
+      firstArrivalDone: false,
+      belowStaySinceTick: null,
+    },
     stats: {
       salesCount: 0,
       coinsEarned: 0,
@@ -232,7 +239,7 @@ function footprintInsideGrid(grid: Grid, anchor: Tile, width: number, height: nu
 }
 
 export function placeTavern(world: World, anchor: Tile): PlaceTavernResult {
-  const next = cloneWorld(world);
+  const next = structuredClone(world);
   if (next.phase !== "placing" || next.tavern !== null) {
     return { ok: false, code: "ALREADY_PLACED", world: next };
   }
@@ -243,7 +250,7 @@ export function placeTavern(world: World, anchor: Tile): PlaceTavernResult {
     return { ok: false, code: "ON_ROAD", world: next };
   }
   next.tavern = {
-    anchor: cloneTile(anchor),
+    anchor: { x: anchor.x, y: anchor.y },
     width: TAVERN_WIDTH,
     height: TAVERN_HEIGHT,
   };
@@ -328,22 +335,13 @@ function findCounterItem(stock: StockUnit[], itemId: string): number {
 }
 
 function removeStockAt(stock: StockUnit[], index: number): void {
-  const next: StockUnit[] = [];
-  for (let i = 0; i < stock.length; i += 1) {
-    if (i !== index) {
-      next.push(stock[i]);
-    }
-  }
-  stock.length = 0;
-  for (let i = 0; i < next.length; i += 1) {
-    stock.push(next[i]);
-  }
+  stock.splice(index, 1);
 }
 
 function processPasserby(world: World, passerby: Passerby): void {
   if (passerby.stage === "walking") {
     if (passerby.pathIndex < passerby.path.length) {
-      passerby.tile = cloneTile(passerby.path[passerby.pathIndex]);
+      passerby.tile = { x: passerby.path[passerby.pathIndex].x, y: passerby.path[passerby.pathIndex].y };
       passerby.pathIndex += 1;
     }
     if (passerby.pathIndex >= passerby.path.length) {
@@ -421,8 +419,146 @@ function pruneGonePassersby(world: World): void {
   world.passersby = kept;
 }
 
+function countStockAt(world: World, place: Place): number {
+  let count = 0;
+  for (let i = 0; i < world.stock.length; i += 1) {
+    if (world.stock[i].place === place) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+function findFirstStockInPlace(world: World, place: Place): number {
+  for (let i = 0; i < world.stock.length; i += 1) {
+    if (world.stock[i].place === place) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function serverAct(world: World): void {
+  if (!world.staff.hired) {
+    return;
+  }
+  const counterCount = countStockAt(world, "counter");
+  if (counterCount < COUNTER_CAPACITY) {
+    const fromShelf = findFirstStockInPlace(world, "shelf");
+    if (fromShelf !== -1) {
+      world.stock[fromShelf].place = "counter";
+      return;
+    }
+    const fromStorage = findFirstStockInPlace(world, "storage");
+    if (fromStorage !== -1) {
+      world.stock[fromStorage].place = "counter";
+      return;
+    }
+  }
+  const shelfCount = countStockAt(world, "shelf");
+  if (shelfCount < SHELF_CAPACITY) {
+    const fromStorage = findFirstStockInPlace(world, "storage");
+    if (fromStorage !== -1) {
+      world.stock[fromStorage].place = "shelf";
+      return;
+    }
+  }
+}
+
+export function moveStock(world: World, itemId: string, from: Place, to: Place): MoveStockResult {
+  const next = structuredClone(world);
+  if (next.phase !== "trading") {
+    return { ok: false, code: "NO_STOCK", world: next };
+  }
+  if (from === to) {
+    return { ok: false, code: "SAME_PLACE", world: next };
+  }
+  let foundIndex = -1;
+  for (let i = 0; i < next.stock.length; i += 1) {
+    if (next.stock[i].itemId === itemId && next.stock[i].place === from) {
+      foundIndex = i;
+      break;
+    }
+  }
+  if (foundIndex === -1) {
+    return { ok: false, code: "NO_STOCK", world: next };
+  }
+  if (to === "shelf") {
+    const shelfCount = countStockAt(next, "shelf");
+    if (shelfCount >= SHELF_CAPACITY) {
+      return { ok: false, code: "SHELF_FULL", world: next };
+    }
+  }
+  if (to === "counter") {
+    const counterCount = countStockAt(next, "counter");
+    if (counterCount >= COUNTER_CAPACITY) {
+      return { ok: false, code: "COUNTER_FULL", world: next };
+    }
+  }
+  next.stock[foundIndex].place = to;
+  return { ok: true, world: next };
+}
+
+export function hireServer(world: World): HireServerResult {
+  const next = structuredClone(world);
+  if (next.phase !== "trading") {
+    return { ok: false, code: "INSUFFICIENT_WEALTH", world: next };
+  }
+  if (next.staff.hired) {
+    return { ok: false, code: "ALREADY_HIRED", world: next };
+  }
+  if (next.wealth < next.staff.hirePrice) {
+    return { ok: false, code: "INSUFFICIENT_WEALTH", world: next };
+  }
+  next.wealth -= next.staff.hirePrice;
+  next.staff.hired = true;
+  return { ok: true, world: next };
+}
+
+export function fireServer(world: World): FireServerResult {
+  const next = structuredClone(world);
+  if (!next.staff.hired) {
+    return { ok: false, code: "NOT_HIRED", world: next };
+  }
+  next.staff.hired = false;
+  return { ok: true, world: next };
+}
+
+export function buyStock(world: World, itemId: string, quantity: number): BuyStockResult {
+  const next = structuredClone(world);
+  if (next.phase !== "trading") {
+    return { ok: false, code: "INVALID_QUANTITY", world: next };
+  }
+  if (itemId !== ITEM_ID) {
+    return { ok: false, code: "UNKNOWN_ITEM", world: next };
+  }
+  if (!Number.isInteger(quantity) || quantity < MIN_ORDER_QTY || quantity > MAX_ORDER_QTY) {
+    return { ok: false, code: "INVALID_QUANTITY", world: next };
+  }
+  if (next.order !== null) {
+    return { ok: false, code: "ORDER_PENDING", world: next };
+  }
+  const totalCost = quantity * BUY_PRICE;
+  if (next.wealth < totalCost) {
+    return { ok: false, code: "INSUFFICIENT_WEALTH", world: next };
+  }
+  next.wealth -= totalCost;
+  const order: SupplierOrder = {
+    id: next.nextOrderId,
+    itemId: itemId,
+    quantity: quantity,
+    unitBuyPrice: BUY_PRICE,
+    totalCost: totalCost,
+    orderedAtTick: next.tick,
+    arriveAtTick: next.tick + DELIVERY_TICKS,
+  };
+  next.order = order;
+  next.nextOrderId += 1;
+  return { ok: true, world: next };
+}
+
 export function step(world: World): World {
-  const next = cloneWorld(world);
+  const next = structuredClone(world);
   next.tick += 1;
 
   if (next.phase === "trading") {
@@ -432,7 +568,46 @@ export function step(world: World): World {
       processPasserby(next, next.passersby[i]);
     }
 
+    // delivery: an order whose arriveAtTick equals the current tick adds units to storage
+    if (next.order !== null && next.order.arriveAtTick === next.tick) {
+      const order = next.order;
+      for (let i = 0; i < order.quantity; i += 1) {
+        next.stock.push({ id: next.nextStockId, itemId: order.itemId, place: "storage" });
+        next.nextStockId += 1;
+      }
+      next.order = null;
+    }
+
+    serverAct(next);
+
     pruneGonePassersby(next);
+
+    if (next.staff.hired) {
+      if (next.wealth < next.staff.wagePerTick) {
+        next.staff.hired = false;
+      } else {
+        next.wealth -= next.staff.wagePerTick;
+      }
+    }
+
+    // residents: arrival and decline
+    const res = next.residents;
+    if (res.count === 0 && next.wealth >= RESIDENT_ARRIVE_WEALTH) {
+      res.count = 1;
+      res.firstArrivalDone = true;
+      res.belowStaySinceTick = null;
+    } else if (res.count === 1) {
+      if (next.wealth < RESIDENT_STAY_BELOW) {
+        if (res.belowStaySinceTick === null) {
+          res.belowStaySinceTick = next.tick;
+        } else if (next.tick - res.belowStaySinceTick >= RESIDENT_LEAVE_DELAY) {
+          res.count = 0;
+          res.belowStaySinceTick = null;
+        }
+      } else {
+        res.belowStaySinceTick = null;
+      }
+    }
   }
 
   return next;
