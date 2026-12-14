@@ -6,10 +6,10 @@ Phase status per version. Phases follow `AGENTS.md` section 12.1. The predecesso
 |---|---|---|---|
 | V1 | Requirements | accepted | `docs/requirements-v1.md` accepted (T-001) |
 | V1 | Design | accepted | `docs/design.md` accepted (T-002), 2026-12-13 |
-| V1 | Development | in progress | Scaffold accepted (T-003), 2026-12-13. First-sale slice accepted (T-005), 2026-12-14: placement, grid, road, passersby, first sale and wealth in the pure core. Stock entities, supplier, server, residents and decline deferred. |
-| V1 | Testing | not started | Needs the build |
-| V1 | Evaluation | not started | Opens at version close |
-| V1 | Deployment | not started | Browser build, served locally |
-| V1 | Monitoring | not started | Opens after the first Director session |
+| V1 | Development | accepted | Scaffold (T-003), first-sale slice (T-005), stock and server (T-006), supplier (T-007), residents and decline (T-008), playable view (T-009), view fixes from the play pass (T-011). FR-001 to FR-014 land in `src/core/world.ts` with no engine import. |
+| V1 | Testing | accepted | `docs/traceability.md` written 2026-12-14: 32 tests pass, type check passes, build passes, mutation check passes, NFR-004 guard added (T-010). The FR-001 and FR-014 play notes were given on 2026-12-14. Two checks stay open for Phase 6 and belong to the Director: NFR-002 (frame rate) and NFR-006 (Chrome and Firefox). |
+| V1 | Evaluation | accepted | `docs/requirements-v1.md` section 11. The Director played the build on 2026-12-14 and gave the notes in section 11.4; T-011 fixed the two view defects those notes reported. Verdict **Complete with accepted deviations**, confirmed by the Director in chat on 2026-12-14 after playing the fixed build. Seven deviations recorded, each with an owner and a target. V1 is closed. |
+| V1 | Deployment | accepted (local) | Browser build served locally on 127.0.0.1 and played by the Director on 2026-12-14. No public host, and none is planned for V1. `bun run build` exit 0; the dev-server test starts and serves the page. |
+| V1 | Monitoring | accepted | The M5 play session findings are in `docs/requirements-v1.md` section 11.4 and the V2 backlog. Two follow-ups from the play pass are backlog items: eight-direction walking with basic pathfinding, and the 2.5D isometric look (`docs/design-inspirations.md` section 7). The economy measurement (start 40, hire 25, wage 1) is kept as the baseline for the V2 balancing pass. No analytics data is collected. |
 
 Rows for V2 to V4 are added when those versions open.

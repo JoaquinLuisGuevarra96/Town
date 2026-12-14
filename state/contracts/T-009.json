@@ -1,0 +1,48 @@
+{
+  "id": "T-009",
+  "version": 1,
+  "route": "direct",
+  "phase": "development",
+  "objective": "Render the accepted V1 core in a Phaser view: grid, road, tavern, stock tokens, passersby and a HUD, driven by a one-second tick and keyboard commands.",
+  "refs": ["FR-001", "FR-007", "FR-009", "FR-012", "NFR-001", "NFR-004"],
+  "context_refs": ["docs/design.md", "src/core/world.ts", "state/PLAN.md"],
+  "constraints": ["no new dependencies", "no game rule in the view", "the core stays engine-free"],
+  "artifact_paths": ["index.html", "src/main.ts"],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "The type checker passes with no error",
+      "verify": "bunx tsc --noEmit"
+    },
+    {
+      "id": "AC-2",
+      "statement": "The full test suite passes",
+      "verify": "bun run test"
+    },
+    {
+      "id": "AC-3",
+      "statement": "The production build succeeds",
+      "verify": "bun run build"
+    },
+    {
+      "id": "AC-4",
+      "statement": "The core still passes its engine-free guard",
+      "verify": "bunx vitest run -t NFR-001"
+    },
+    {
+      "id": "AC-5",
+      "statement": "The served page contains the game root element",
+      "verify": "bunx vitest run -t \"dev server serves the game root element\""
+    }
+  ],
+  "out_of_scope": ["art and audio", "save and load", "touch input", "the V2 pressure system", "game rules in the view"],
+  "stop_conditions": ["needs a new dependency", "needs a change to the core public API"],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session-10",
+      "at": "2026-12-14T05:20:00Z",
+      "digest": "sha256:d1b11be2bd9bcd568323207caedc6e28f98981ae1ac213921e18c71aaa675f32"
+    }
+  ]
+}

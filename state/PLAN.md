@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** Session 6 open at step [1]. Scope accepted: stock entities, hand moves and server (FR-006, FR-007, FR-010, FR-011) as T-006, on branch `feat/s1-first-sale`.
+**Status:** Session 10 closed, stop code CONSENSUS. V1 closed: verdict Complete with accepted deviations (D-026). Branch `feat/s1-first-sale`.
 **Date:** 2026-12-14
 **Process:** `docs/orchestration.md` v3.0.
 
@@ -43,8 +43,8 @@
 | M1 | Requirements | Phase 1 exit met | accepted (T-001) |
 | M2 | Design | `docs/design.md` accepted | accepted (T-002) |
 | M3 | Scaffold | `dev`, `build`, `test` commands exist and run | accepted (T-003) |
-| M4 | Simulation slice | Tavern loop passes unit tests in a core with no engine import | in progress (T-005 accepted: first-sale slice; stock entities, supplier, server, residents and decline deferred) |
-| M5 | Playable V1 | Director runs one town session in the browser | not started |
+| M4 | Simulation slice | Tavern loop passes unit tests in a core with no engine import | accepted (T-005 to T-008; FR-001 to FR-014) |
+| M5 | Playable V1 | Director runs one town session in the browser | met: the Director played the build on 2026-12-14; the notes found two view defects, fixed in T-011 |
 
 ## Successor path (the Director's condition)
 
@@ -91,8 +91,20 @@ Before any task starts, the Architect explains it to the Director in plain words
 
 ## Open questions
 
-1. The two T-002 design assumptions: decline trigger, and delivery cost. Still open; no effect on the PRNG.
+1. Resolved (D-022): the decline trigger is wealth below 70 for 40 ticks, and the delivery cost is the total order spend. `docs/design.md` section 12.2 records both.
 2. PR-005 and PR-012 change `docs/orchestration.md`; both need a version bump and a Director decision.
+3. Which pressure candidate V2 explores first: unrest, grime, debt or decay (`docs/design.md` section 12.3). Blocks V2 design only.
+4. PR-006: confirm the V2 boundary (save/load, art, audio, tutorial, touch input) before V2 scope is fixed.
+
+## Agenda (session 10)
+
+1. Option A accepted: fix the state and docs drift, then take V1 through Phase 4 (Testing) and Phase 5 (Evaluation).
+2. Drift fixed: `PLAN.md` header, milestones and open questions; `TASKS.md` records for the view layer and the NFR-004 guard; `TODO.md` agenda; `docs/lifecycle.md`; `README.md`; the test count.
+3. T-009 (playable view, direct route) and T-010 (NFR-004 guard, direct route) authored, gated and accepted.
+4. Phase 4: `docs/traceability.md` written. Phase 5: evaluation recorded in `docs/requirements-v1.md` section 11, verdict proposed.
+5. Not this session: V2 work, art, audio, save/load, spec edits, commit or push unless asked.
+6. The M5 play pass ran on 2026-12-14. Notes in `docs/requirements-v1.md` section 11.4. T-011 fixed the invisible key help and added the placement preview and a next-step prompt.
+7. Open for the Director: reload the build once to check the fixed panel and the footprint, then confirm or change the V1 verdict.
 
 ## Carry-forward (written at session close)
 
@@ -200,4 +212,51 @@ The trial ran on T-004, one small controlled task that writes code: a seeded PRN
 ### Next smallest coherent step
 
 - V1 core is complete (FR-001 to FR-014). Next: playable V1 (M5) or V2 scope at step [0] in session 9.
+- Do not commit or push unless the Director asks.
+
+## Carry-forward (session 10)
+
+### What landed
+
+- Drift fixed: `PLAN.md` header, milestones and open questions; `TODO.md` agenda; `docs/lifecycle.md`; `README.md`; the stale test count (18 -> 17 tests in `tests/first-sale.test.ts`).
+- D-022 records the resolved design assumptions: decline is wealth below 70 for 40 ticks; delivery cost is the total order spend.
+- T-009 accepted (direct route): the playable view layer, authored after the fact with a full gate rerun. Deviation recorded in the report and D-023.
+- T-010 accepted (direct route): the NFR-004 guard test. Probe evidence in `state/reports/T-010.json`.
+- `docs/traceability.md` written (Phase 4). `docs/requirements-v1.md` section 11 written (Phase 5).
+
+### Gate evidence (2026-12-14)
+
+- `bunx tsc --noEmit`: exit 0.
+- `bun run test`: 5 files, 32 tests, all pass.
+- `bun run build`: exit 0; `dist/assets/index-Nwp1Fabx.js` 1205.29 kB, gzip 322.12 kB.
+- `bun run mutation-check`: pass (SELL_PRICE 7 -> 8 breaks the suite).
+- NFR-004 probe: a planted `localStorage.getItem` call in `src/main.ts` made the guard exit 1.
+
+### Open and blocked
+
+- No tasks are active. V1 work is accepted; the version is not closed until the Director confirms the verdict.
+- Closed by the Director on 2026-12-14: the M5 play pass, the FR-001 and FR-014 notes, and the V1 verdict (Complete with accepted deviations, D-026).
+- Open for Phase 6: NFR-002 frame measurement and NFR-006 browser start, both on the stated machine.
+- Open for the Director: PR-006 (V2 boundary) and the design open questions in `docs/design.md` section 12.3.
+
+### Play pass (2026-12-14)
+
+- Player: the Director, `bun run dev`, several minutes. Notes in `docs/requirements-v1.md` section 11.4 and `TODO.md` item 2.
+- Finding 1: the key help was drawn at y=560 on a 408 pixel canvas, so the only line that names the server was invisible. One sale (40 + 7) then no refill: wealth stuck at 47. Fixed in T-011.
+- Finding 2: placement gave no preview and the top-left anchor was not stated. Fixed in T-011 with a green or red footprint that uses `placeTavern` as its probe, so the preview cannot drift from the rule.
+- Direction (D-024): eight-direction walking with basic pathfinding, and a 2.5D isometric look in the manner of Don't Starve Together. Both are V2 backlog, not V1 fixes. DST added to `docs/design-inspirations.md` section 7.
+- Evidence: T-011 gate passed; suite 32 tests, type check 0, build 0. The fixed screen is unchecked by the Planner.
+- Follow-up note from the Director: the server is too expensive to keep and the economy is not sustainable. Measured in the core (seed 1, tavern at 5,5, 3 ale per order, 300 ticks): start 40 and hire 25 leave 15, the first order of 9 leaves 6, the wage spends it by tick 6, the server quits at tick 7, and the first sale is at tick 13, so trade stops at 3 sales and 3 wealth. With start 60 the same run gives 110 sales and 163 wealth at tick 300; hire 15 does not fix it (server quits at tick 15). The Director reviewed these numbers and retracted the note: the current cost is the wanted difficulty. PR-015 is withdrawn (D-025) and the numbers stay as the V2 baseline.
+
+### Session 10 close
+
+- Stop code: CONSENSUS. V1 verdict confirmed by the Director on 2026-12-14 (D-026).
+- `docs/lifecycle.md`: V1 accepted for Requirements, Design, Development, Testing, Evaluation and Monitoring; Deployment accepted as a local build with no public host.
+- Seven deviations recorded in `docs/requirements-v1.md` section 11.8, each with an owner and a target.
+- Three commits proposed in `TODO.md` item 6, none made. No push.
+
+### Next smallest coherent step
+
+- Open V2 requirements with the predecessor gate, citing `docs/requirements-v1.md` section 11. Carry PR-006 (V2 boundary), D-024 (eight-direction walk, isometric look) and the economy measurement as a tuning baseline.
+- Questions for the V2 agenda: which pressure first (`docs/design.md` section 12.3), save/load, the second building, and the balancing pass the Director named.
 - Do not commit or push unless the Director asks.

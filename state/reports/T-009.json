@@ -1,0 +1,40 @@
+{
+  "task_id": "T-009",
+  "contract_version": 1,
+  "contract_digest": "sha256:d1b11be2bd9bcd568323207caedc6e28f98981ae1ac213921e18c71aaa675f32",
+  "builder": {"agent": "planner-session-10", "fresh_context": false},
+  "artifacts_changed": [
+    {
+      "path": "src/main.ts",
+      "digest": "sha256:ea1ce19a7776799b94b1fb1cba269a3942953dd6205f83f13044b4d9ec2c9749",
+      "lines": "+209/-0 (unchanged this session)"
+    },
+    {
+      "path": "index.html",
+      "digest": "sha256:88e6029b4117e4ff3cff04294d53dac3dcdce5487f5759529677a391f4cf5f52",
+      "lines": "+18/-0 (unchanged this session)"
+    }
+  ],
+  "criteria_results": [
+    {"id": "AC-1", "status": "pass", "evidence": "bunx tsc --noEmit: exit 0"},
+    {"id": "AC-2", "status": "pass", "evidence": "bun run test: 5 files, 32 tests passed"},
+    {"id": "AC-3", "status": "pass", "evidence": "bun run build: built in 4.42s; dist/index.html 0.32 kB; dist/assets/index-Nwp1Fabx.js 1205.29 kB, gzip 322.12 kB"},
+    {"id": "AC-4", "status": "pass", "evidence": "bunx vitest run -t NFR-001: 1 test passed"},
+    {"id": "AC-5", "status": "pass", "evidence": "bunx vitest run -t \"dev server serves the game root element\": 1 test passed"}
+  ],
+  "deviations": [
+    "The view layer was written and committed in session 9 (commit 8f65967) before this contract existed. This record documents the delivery after the fact, as Option A of the session 10 agenda allows.",
+    "The builder is the Planner in the same context. No cold instance was used, because no new work was written in this task."
+  ],
+  "gaps": [
+    "The Director has not played the build. This is the M5 exit criterion and the FR-001 and FR-014 director-judgement notes.",
+    "No frame-rate measurement on the NFR-002 machine.",
+    "No manual start in Chrome and Firefox (NFR-006)."
+  ],
+  "risks": [
+    "renderWorld destroys and recreates every token and passerby sprite on each tick, so draw churn grows with stock and crowd size.",
+    "The 1205 kB bundle is mostly Phaser; first load on a slow link is untested."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "medium"
+}

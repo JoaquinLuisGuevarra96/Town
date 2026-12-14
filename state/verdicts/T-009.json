@@ -1,0 +1,20 @@
+{
+  "task_id": "T-009",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx tsc --noEmit",
+      "bun run test",
+      "bun run build",
+      "bunx vitest run -t NFR-001",
+      "bunx vitest run -t \"dev server serves the game root element\""
+    ],
+    "result": "pass"
+  },
+  "review": "none",
+  "adjudications": [],
+  "status": "accepted",
+  "next_step": 8,
+  "notes": "Direct route. The Planner signature alone completes co-signing (S2), and a passing gate with an accepted verdict auto-accepts the delivery (section 5). The artifacts predate the contract; the deviation is in the report and in DECISIONS D-023. The Director still owes the M5 play session, which no gate can replace."
+}

@@ -2,12 +2,18 @@
 
 ## Agenda
 
-1. Session 4 is closed (stop code CONSENSUS). T-004 accepted, attempts 2; the PR-003 trial verdict is pass. Measurements are in `state/PLAN.md`.
-2. Session 5 is closed (stop code CONSENSUS). T-005 accepted, attempts 2; the first-sale slice (FR-001 to FR-005, FR-012) landed in the pure core. Low notes F-003, F-005, F-007 remain open and non-blocking. AC-12 stays director-judgement. Carry-forward in `state/PLAN.md`.
-3. Next session: open at step [0]. Proposed scope: stock entities and hand moves (FR-006, FR-007), or server and residents (FR-010, FR-011, FR-013, FR-014), on the accepted core.
-4. Then: the tavern loop (M4) in the pure core, with no engine import.
-5. Open for the Director: the decline trigger and the delivery-cost reading in `docs/design.md` section 5.
-6. Uncommitted at session close: the T-004 and T-005 artifacts and state records on `feat/s1-first-sale`. A commit is proposed and needs the Director's word. The T-003 scaffold is committed as `f4c7e2f` on `feat/t-003-scaffold`.
+0. **Start of every session:** prepare today's agenda before any other work (Director instruction, 2026-12-14). Read `AGENTS.md` (§12 pre-work), this file, `PROJECT.md`, `docs/orchestration.md` §6.1 step [0] and §13, `state/PLAN.md`, `state/TASKS.md`, `state/DECISIONS.md`, and `state/SESSION_LOG.md`. Then draft the step [0] agenda: ready, blocked and deferred tasks; open decisions; open proposals; two or three scope options with a recommendation; and what the session will NOT do. The goal locks only when the Director accepts it (D-008). Saved as a standing note in the agent skills, so it applies in future chats too.
+1. **Session 10 is closed** (stop code CONSENSUS, D-026). V1 is closed: verdict **Complete with accepted deviations** (`docs/requirements-v1.md` section 11), confirmed by the Director on 2026-12-14 after playing the fixed build. T-009 (playable view), T-010 (NFR-004 guard) and T-011 (view fixes from the play pass) are accepted on the direct route.
+2. **The Director played the build on 2026-12-14** and gave the notes now recorded in `docs/requirements-v1.md` section 11.4: placement needs a preview, wealth stalled at 47, walk should be eight-directional with pathfinding, and the look could be 2.5D isometric like Don't Starve Together. T-011 fixed the two view defects (the key help was drawn below the canvas, so the server step was invisible; placement had no preview). The Director then said the build looks good. Note 5 (the server is too expensive) was retracted on 2026-12-14: the current cost has the right balance of difficulty and convenience. No tuning change. The measurement is kept in `docs/requirements-v1.md` section 11.4 note 4 as the V2 baseline, and PR-015 is withdrawn. The Director confirmed the V1 verdict on 2026-12-14: **Complete with accepted deviations**. Nothing is owed by the Director for V1.
+3. NFR-002 (frame rate on the stated machine) and NFR-006 (Chrome and Firefox) stay open for Phase 6. Both need the Director's machine.
+4. Next version: V2 requirements with the predecessor gate, citing the V1 Evaluation record. Open scope questions: which pressure first (`docs/design.md` section 12.3), save/load, and the second building.
+5. Open for the Director: PR-006 (V2 boundary: save/load, art, audio, tutorial, touch input) and the design open questions in `docs/design.md` section 12.3.
+6. **Uncommitted at session close.** Three commits are proposed on `feat/s1-first-sale`, and only the Director's word starts them:
+   - A. `test(guard): add the nfr-004 storage and save-control check` - `tests/core-guard.test.ts` with `state/contracts/T-010.json`, `state/reports/T-010.json`, `state/verdicts/T-010.json`.
+   - B. `fix(view): keep the key help on screen and preview placement` - `src/main.ts` with `state/contracts/T-011.json`, `state/reports/T-011.json`, `state/verdicts/T-011.json`.
+   - C. `docs: record v1 testing, evaluation and session 10 close` - `docs/`, `TODO.md`, `PROJECT.md`, `README.md`, `state/PLAN.md`, `state/TASKS.md`, `state/DECISIONS.md`, `state/SESSION_LOG.md`, and the T-009 records.
+
+   The branch rule in `AGENTS.md` section 5 prefers one branch per purpose. This session works on one branch, as sessions 5 to 9 did; PR-011 covers the rule and the commit habit.
 7. Accepted gap on T-004: the seed is folded with `>>> 0` and not range-checked, so seed 0 and seed 0x9e3779b9 give the same sequence. The module and report v2 say so. A range check belongs to a later task.
 
 Decisions D-015 and later live in `state/DECISIONS.md`.
@@ -17,6 +23,8 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 | ID | Question | Options | Default if unanswered |
 |---|---|---|---|
 | — | All four open decisions resolved in session 2 (D-003, D-005, D-006, D-007). See `state/DECISIONS.md`. | — | — |
+| — | The decline trigger and the delivery-cost reading are resolved (D-022). See `docs/design.md` section 12.2. | — | — |
+| PR-006 | Should save/load, art, audio, tutorial and touch input all belong to V2? | Confirm as planned / move some to another version | Confirm as planned |
 
 ## Decisions log
 
@@ -50,7 +58,10 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 | PR-011 | Commit or checkpoint the tree before a task becomes `active`, and commit each accepted task's state files at step [8]. | The scope check at the gate is weak on a dirty tree; this session ended with a branch and a large uncommitted backlog. | Clean scope diffs, usable rollback, fewer mixed commits. | A commit per task; needs the Director's standing approval to commit at step [8]. |
 | PR-013 | Add a step between [1] and [2]: the Planner explains the task to the Director in plain words (objective, files, what it does not do, how it is checked) before work starts. Recorded as D-019 and applied in `state/PLAN.md` now. | The Director asked to see what a task means before it starts. | Fewer surprises at step [7]. | One short chat message per task; needs the same spec version bump as PR-012. |
 | PR-014 | Make a mutation check a standing item in the audit brief (copy the module and tests to `tmp/`, break one behaviour, confirm the suite fails). | Audit 2 proved all three fixes only by mutation; a plain rerun of the checks would have passed the same way. | Every correction is shown to hold, not just claimed. | A few minutes in each audit; needs a spec note. |
+| PR-015 | **Withdrawn 2026-12-14 by the Director.** Raise the starting wealth from 40 to 60 (one constant, `START_WEALTH` in `src/core/world.ts`), so the first server can survive to its first sale. Kept for the measurement only. | The Director's play note: the server is too expensive to keep. Measured on seed 1 with a tavern at (5,5) and 3 ale per order: with 40 the server quits at tick 7, before the first sale at tick 13, and the world freezes at 3 wealth with 3 sales. With 60 the same run gives 12 sales by tick 50 and 110 by tick 300, and wealth 163 at tick 300. | Fixes the early game with one constant and no new rule. | Changes one test expectation if a test pins 40; needs the Director's word because it is tuning. |
 | PR-012 | Update `docs/orchestration.md` C7 to C9: the Planner, not the Director, starts the Builder and the Reviewer, with the exact command `opencode run --auto --archived --format json "<handoff line>"` under a PTY. | The Planner can already do this; the spec still describes a handoff the Director performs by pasting text. | Hands-off relay for the Director; the command is written down once. | One spec change and a version bump; the isolation record must stay accurate. |
+
+Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`docs/traceability.md`); PR-014 **done** (`scripts/mutation-check.sh`, adopted as a standing audit step); PR-002 **adopted in V2** (this session found stale `PLAN.md`, `TODO.md` and `lifecycle.md` text); PR-006 **open and blocking the V2 boundary**; PR-005 and PR-012 deferred to the next spec version.
 
 ### PR-003 trial plan
 
@@ -78,10 +89,17 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 - 2026-12-14: Session 7 closed (stop code CONSENSUS). T-007 accepted at step [7] (attempt 1). Supplier orders landed (FR-008, FR-009). Review ran same-context (opencode CLI not available).
 - 2026-12-15: Session 8 closed (stop code CONSENSUS). T-008 accepted at step [7] (attempt 1). Residents and decline landed (FR-013, FR-014). V1 core complete (FR-001 to FR-014). Review ran same-context (opencode CLI not available).
 - 2026-12-13: Session 2 wrap-up: seven-part retrospective in `docs/retrospective.md`; PR-010 and PR-011 filed; step [8] bookkeeping committed as `1830fe9` on `docs/t-002-finalize`.
+- 2026-12-14: Session 10 opened (Option A, D-023). State and docs drift fixed; D-022 records the two resolved design assumptions.
+- 2026-12-14: T-009 accepted (direct route, attempts 1): the playable view layer is now inside the process, with a full gate rerun.
+- 2026-12-14: T-010 accepted (direct route, attempts 1): the missing NFR-004 guard test added, with a mutation probe to prove it bites.
+- 2026-12-14: Phase 4 record written in `docs/traceability.md`; Phase 5 evaluation written in `docs/requirements-v1.md` section 11; `docs/lifecycle.md` updated. V1 verdict proposed, waiting for the Director.
+- 2026-12-14: V1 closed. The Director confirmed the verdict **Complete with accepted deviations** (D-026). Phase 5 closed with seven recorded deviations; `docs/lifecycle.md` shows V1 accepted through Evaluation and Monitoring, with Deployment accepted as a local build. Session 10 closed with stop code CONSENSUS. Three commits proposed, none made.
+- 2026-12-14: The Director retracted the server-cost note. The V1 economy stays as it is; PR-015 withdrawn. Measurement kept as the V2 baseline.
+- 2026-12-14: M5 play pass done by the Director. Notes recorded in `docs/requirements-v1.md` section 11.4 and D-024. T-011 accepted: key help moved inside the canvas, placement now shows a green or red footprint, and the HUD names the next action. The fixed screen is unchecked by the Planner.
 
 ## Follow-up ideas (ranked by value)
 
-1. Playable V1 in the browser (M5): render the grid, stock tokens, passersby, and HUD. Without it the core is invisible. Highest value.
+1. Playable V1 in the browser (M5): done (T-009), and the play-pass fixes are in (T-011).
 2. Save/load (V2): persist the world so a session survives a reload.
 3. First pressure system (V2): gives the long game its first accumulating threat.
 4. Second building (inn or market): expands the loop beyond one tavern.
@@ -95,3 +113,5 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 12. Telemetry-free local analytics: track session length and sales to tune difficulty, stored locally.
 13. "Ghost town" mode: start at 0 residents and no stock to test the decline path.
 14. Time-scale control: pause/speed up for testing and play.
+15. Eight-direction walking with basic pathfinding for passersby (Director note, D-024). The tile walk today is four-directional. V2.
+16. 2.5D isometric presentation, in the manner of Don't Starve Together (`docs/design-inspirations.md` section 7, D-024). Changes the view only; the core already works in grid tiles. V2 at the earliest, after PR-006.
