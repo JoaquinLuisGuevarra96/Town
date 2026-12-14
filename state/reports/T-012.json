@@ -1,0 +1,40 @@
+{
+  "task_id": "T-012",
+  "contract_version": 1,
+  "contract_digest": "sha256:b7b4caa100c7b08c0273966670455dd2288d451208a2e5ac9f15326195631408",
+  "builder": { "agent": "planner-session-10", "fresh_context": false },
+  "artifacts_changed": [
+    {
+      "path": "src/main.ts",
+      "digest": "sha256:b50ba7703821f6bf8840453c42a0a2891b319050e40d7f110a9b3ad0e8987850",
+      "lines": "+70/-119, 307 to 259 lines"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "The five T-011 gate greps exit 0 on the simplified file. No gate text was reworded."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bunx tsc --noEmit exit 0. bun run test: 5 files, 32 tests pass. bun run build exit 0; dist/assets/index-7HBkA31T.js 1205.72 kB, gzip 322.49 kB."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "git diff --stat HEAD -- src/main.ts: 70 insertions, 119 deletions. Six copies of the world, rejection and render lines became one apply() method."
+    }
+  ],
+  "deviations": [],
+  "gaps": [
+    "The prompt cases are checked by reading the code, not by a test. nextStep is private and the scene needs the engine, so no unit test covers it.",
+    "The Planner did not view the screen after the change. The layout numbers are unchanged (HUD 7 lines, canvas 502 pixels), but the look is unverified."
+  ],
+  "risks": [
+    "A player who sees the counter full and the shelf empty now reads 'press 1', which was the same advice before but from a later branch."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "high for the code, unverified for the look"
+}

@@ -1,0 +1,19 @@
+{
+  "task_id": "T-012",
+  "contract_version": 1,
+  "contract_digest": "sha256:b7b4caa100c7b08c0273966670455dd2288d451208a2e5ac9f15326195631408",
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "grep -q 'const CANVAS_H = KEYS_Y' src/main.ts && grep -q 'height: CANVAS_H' src/main.ts && grep -q 'updateGhost' src/main.ts && grep -q 'placeTavern(this.world' src/main.ts && grep -q 'press H to hire the server' src/main.ts",
+      "bun run test && bunx tsc --noEmit && bun run build",
+      "git diff --stat HEAD -- src/main.ts"
+    ],
+    "result": "pass"
+  },
+  "review": "none",
+  "adjudications": [],
+  "status": "accepted",
+  "next_step": 8,
+  "notes": "Direct route, Planner signature only. The first draft failed the type check because step() returns a World and not a result; the tick callback now sets the world and renders. The look is unchecked by the Planner."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "T-012",
+  "version": 1,
+  "route": "direct",
+  "phase": "development",
+  "objective": "Review the T-011 view change with fresh eyes and simplify it: one ghost preview path, fewer prompt cases, one key handler helper, and only the HUD lines the player needs.",
+  "refs": ["FR-001", "FR-010", "FR-012"],
+  "context_refs": ["state/reports/T-011.json", "src/main.ts"],
+  "constraints": [
+    "no behaviour change the player can see, except a rejected placement now also shows the reason",
+    "the three T-011 gate checks still pass",
+    "no change to src/core",
+    "no new dependency",
+    "ASCII only (NFR-005), no storage API (NFR-004)"
+  ],
+  "artifact_paths": ["src/main.ts"],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "The three T-011 gate checks still pass on the simplified file",
+      "verify": "grep -q 'const CANVAS_H = KEYS_Y' src/main.ts && grep -q 'height: CANVAS_H' src/main.ts && grep -q 'updateGhost' src/main.ts && grep -q 'placeTavern(this.world' src/main.ts && grep -q 'press H to hire the server' src/main.ts"
+    },
+    {
+      "id": "AC-2",
+      "statement": "The suite, the type check and the build pass",
+      "verify": "bun run test && bunx tsc --noEmit && bun run build"
+    },
+    {
+      "id": "AC-3",
+      "statement": "The file is smaller and has no repeated result handling",
+      "verify": "git diff --stat HEAD -- src/main.ts"
+    }
+  ],
+  "out_of_scope": [
+    "the draw churn of the token sprites",
+    "eight-direction walking",
+    "the isometric camera",
+    "tuning"
+  ],
+  "stop_conditions": ["a behaviour change needs a core edit", "a T-011 gate check would need its text changed"],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session-10",
+      "at": "2026-12-14T08:40:00Z",
+      "digest": "sha256:b7b4caa100c7b08c0273966670455dd2288d451208a2e5ac9f15326195631408"
+    }
+  ]
+}
