@@ -1,6 +1,6 @@
-# Retrospective: sessions 1 and 2
+# Retrospective: sessions 1, 2 and 4
 
-Session 1 covered T-001 (requirements). Session 2 covered T-002 (design). The format follows the seven-part review the Director asked for: pros and cons, strengths and weaknesses, opportunities and gaps, lessons, and the next steps.
+Session 1 covered T-001 (requirements). Session 2 covered T-002 (design). Session 4 covered T-004 (the PR-003 trial). Session 3 (T-003, the scaffold) has no entry here yet; its record lives in `state/SESSION_LOG.md` and `state/TASKS.md`. The format follows the seven-part review the Director asked for: pros and cons, strengths and weaknesses, opportunities and gaps, lessons, and the next steps.
 
 ---
 
@@ -136,3 +136,96 @@ PR-006 to PR-009 in `TODO.md`. See that file for details.
 - Not verified: markdown rendering of `docs/design.md`; the two open assumptions; any runtime behavior, since no code exists yet.
 - Next: T-003 (scaffold) at step [1] on the next session, then T-004 (PR-003 trial).
 - Proposals filed this session: PR-010, PR-011 (see `TODO.md`).
+
+---
+
+# Session 4 (T-004, PR-003 trial: seeded PRNG module)
+
+**Date:** 2026-12-14
+**Task:** T-004, controlled route, two cold audits
+**Result:** accepted at step [7] by the Director after one correction round; session stop code CONSENSUS
+**Artifacts:** `src/core/rng.ts` (`sha256:d3d29dfd...9345`), `tests/rng.test.ts` (`sha256:687c7b2a...afe0`)
+**Contract:** v1, digest `sha256:522d4c26...17c3`, both signatures current, unchanged through the correction
+**Commit:** `bec1168` on `feat/t-004-rng`
+
+## 1. Pros: what went well
+
+- The trial did its job. The gate passed 8 of 8 with three real defects still inside the delivered files, and the cold audit found all three.
+- The correction round stayed inside the contract: same criteria, same two artifact paths, no re-plan. Attempt 2 was one cold run and it fixed all three defects.
+- Mutation evidence is what settled the second audit. A 10-roll mutant failed the new bucket test, a +1 counter failed the golden test, and an independent xorshift32 implementation gave the same five values.
+- Handoffs stayed one line each. Every cold instance read one brief and nothing else, and none needed chat history.
+- The Architect's own re-run agreed with the Executor's report, hash for hash, both times.
+- Scope stayed clean on a tree that already had state records: the delivery touched only the two artifact paths.
+
+## 2. Cons: what cost time or attention
+
+- The first delivery was weak where it mattered. `nextUint32(0)` was a fixed point, and two tests looked stronger than they were. A passing gate hid all of it.
+- Two briefs and two audits for one 60-line module is heavy. Four cold runs in one session.
+- The audit briefs had to restate the verdict and the earlier findings, because a cold instance may not read the chat. That work fell on me.
+- The run is opaque while it lasts. Four polls with no output cannot tell a working run from a stuck one.
+- Verdict v1 carried a stray field (`"admiral": "none"`) that no check noticed. A human eye caught it, not a validator.
+- Record timing drifted: the task status stayed `active` through the first gate, and the log switched clocks at row 59.
+
+## 3. Strengths of the process this run
+
+- Two independent methods: the gate reruns the contract commands, the audit attacks the claims. The gate cannot pass a weak test; the audit did not.
+- Immutable record trail: contract, two briefs, two critiques, two reports, two verdicts, each with a digest that recomputes.
+- The audit is allowed to poke, but only under git-ignored `tmp/`, and both audits left no files behind.
+- The Director's power stayed at direction and acceptance: six messages for the whole task.
+- The correction loop is bounded by design. One round, no new criteria, and it was enough.
+
+## 4. Weaknesses of the process this run
+
+- The gate is a presence check on a code task. `grep -qF 'export function nextUint32'` proves a name exists, not that the function is right (F-004).
+- The contract asked for a test "covering the range", and a 10-bucket test satisfied the letter of it. Criteria must name the strength they need.
+- The state files are checked by hand. Report v1 and verdict v1 both had slips that a schema check would catch (PR-002).
+- `state/TASKS.md` did not change at the gate in attempt 1, so the record showed `active` after the gate passed.
+- The wall-clock numbers in the trial come from a log that changed clocks mid-session. They are usable but not exact.
+- Session 3 (T-003) has no entry in this file. That is a gap in the record, not a fault of this session.
+
+## 5. Opportunities: what this unlocks
+
+- The core has its determinism base. The S1 first-sale slice (FR-001 to FR-005, FR-012) can now be tested with repeatable draws.
+- The mutation check is cheap and it worked. Make it a standing audit item (PR-014) and every correction gets proof, not a claim.
+- The trial gives a real number for the cost of quality: about 70 minutes for one small module, of which about 25 were agent runs.
+- The two-defect pattern (a wrong edge case plus a weak test) will repeat in game rules. A rule module can follow this shape: invariant tests plus a golden vector.
+
+## 6. Gaps: what is missing or unproven
+
+- Seeds are folded and not range-checked. Seed 0 and seed 0x9e3779b9 give the same sequence. Accepted with a written note.
+- The modulo bias of `nextPerMille` is about 2.3e-7 relative. Measured, negligible, not fixed.
+- The dev-server test is timing-sensitive and flaked once under a concurrent vitest run.
+- No schema validator for `state/*.json` (PR-002), and no automated link between a critique and a verdict.
+- The process has still never run with two tasks in flight, so the disjoint-path rule is untested.
+- No renderer or performance evidence yet. NFR-002 still has no machine and no baseline.
+
+## 7. Lessons learned
+
+1. A gate that only checks presence will pass a broken function. For code, the contract needs at least one check that fails on a wrong result.
+2. Write the strength into the criterion. "Covers every bucket" let a 10-bucket test pass; "reaches all 1000 rolls" cannot.
+3. A correction is the right answer to a weak delivery, not a re-plan. Keeping the criteria frozen made attempt 2 fast and comparable.
+4. Prove a fix by breaking the thing it protects. A rerun of the same checks would have passed whether or not the fix worked.
+5. Update the task status at the gate, not later. The record is the only evidence of where a task stood.
+6. Keep one clock. The switch at row 59 cost an hour of clarity in the trial numbers.
+7. State a gap in the module, not only in the report, when a future user will rely on the behaviour.
+
+## 8. PR-003 trial result: pass
+
+| Measure | Result |
+|---|---|
+| Director inputs | 6 messages |
+| Defects caught at the gate | 0 (gate passed 8 of 8 with three real defects inside) |
+| Defects caught at audit | 4 real: F-001, F-002, F-003, F-006; three blocked accept |
+| Defects found after accept | 0 |
+| Handoffs that needed chat history | 0 |
+| Wall clock | about 70 minutes; about 25 in agent runs |
+| Process against work | process cost more than the work on this task size |
+
+The pass conditions were: every accepted task passes its gate, no handoff loses state, and the Director finds the overhead acceptable. The first two hold. The third is the Director's call to make at step [0] of the next session. The trial shows the audit earns its cost on code; it does not show that two audits per small task is the right default.
+
+## 9. Post-work note
+
+- Verification: all 8 contract commands re-run by me at both gates, each exit 0; full suite 14 tests in 4 files; both artifact hashes recomputed and matched report v2; scope checked twice; `git diff --staged --check` clean before commit.
+- Not verified: the dev-server test under parallel load; markdown rendering of this file; the trial wall-clock figures to the minute, because the log changed clocks.
+- Next: session 5 opens at step [0]. Proposed scope is the S1 first-sale slice, FR-001 to FR-005 and FR-012.
+- Proposals filed this session: PR-014. Existing proposals with new evidence: PR-002, PR-009, PR-013.
