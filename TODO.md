@@ -3,11 +3,12 @@
 ## Agenda
 
 1. Session 4 is closed (stop code CONSENSUS). T-004 accepted, attempts 2; the PR-003 trial verdict is pass. Measurements are in `state/PLAN.md`.
-2. Next session: open at step [0]. Proposed scope is the S1 first-sale slice (FR-001 to FR-005, FR-012) on the accepted core.
-3. Then: the tavern loop (M4) in the pure core, with no engine import.
-4. Open for the Director: the decline trigger and the delivery-cost reading in `docs/design.md` section 5.
-5. Uncommitted at session close: the T-004 artifacts and state records. A commit is proposed and needs the Director's word. The T-003 scaffold is committed as `f4c7e2f` on `feat/t-003-scaffold`.
-6. Accepted gap on T-004: the seed is folded with `>>> 0` and not range-checked, so seed 0 and seed 0x9e3779b9 give the same sequence. The module and report v2 say so. A range check belongs to a later task.
+2. Session 5 is closed (stop code CONSENSUS). T-005 accepted, attempts 2; the first-sale slice (FR-001 to FR-005, FR-012) landed in the pure core. Low notes F-003, F-005, F-007 remain open and non-blocking. AC-12 stays director-judgement. Carry-forward in `state/PLAN.md`.
+3. Next session: open at step [0]. Proposed scope: stock entities and hand moves (FR-006, FR-007), or server and residents (FR-010, FR-011, FR-013, FR-014), on the accepted core.
+4. Then: the tavern loop (M4) in the pure core, with no engine import.
+5. Open for the Director: the decline trigger and the delivery-cost reading in `docs/design.md` section 5.
+6. Uncommitted at session close: the T-004 and T-005 artifacts and state records on `feat/s1-first-sale`. A commit is proposed and needs the Director's word. The T-003 scaffold is committed as `f4c7e2f` on `feat/t-003-scaffold`.
+7. Accepted gap on T-004: the seed is folded with `>>> 0` and not range-checked, so seed 0 and seed 0x9e3779b9 give the same sequence. The module and report v2 say so. A range check belongs to a later task.
 
 Decisions D-015 and later live in `state/DECISIONS.md`.
 
@@ -72,4 +73,5 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 - 2026-12-13: Session 2 opened (Option A, T-002 only); D-003, D-005, D-006, D-007 recorded.
 - 2026-12-13: T-002 accepted at step [7] after an isolated audit. One low finding (F-001). Phase 2 closed for V1; `docs/lifecycle.md` updated. Session stop code CONSENSUS.
 - 2026-12-14: Session 4 closed (stop code CONSENSUS). T-004 accepted at step [7] after two cold audits and one correction round. PR-003 trial: pass. Measurements in `state/PLAN.md`; PR-014 filed.
+- 2026-12-14: Session 5 closed (stop code CONSENSUS). T-005 accepted at step [7] after two cold audits and one correction round. First-sale slice (FR-001 to FR-005, FR-012) landed in the pure core. Low notes F-003, F-005, F-007 remain open.
 - 2026-12-13: Session 2 wrap-up: seven-part retrospective in `docs/retrospective.md`; PR-010 and PR-011 filed; step [8] bookkeeping committed as `1830fe9` on `docs/t-002-finalize`.

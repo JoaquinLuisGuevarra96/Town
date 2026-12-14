@@ -1,0 +1,443 @@
+export type Place = "storage" | "shelf" | "counter";
+
+export type SessionPhase = "placing" | "trading";
+
+export type PasserbyStage =
+  | "walking"
+  | "browsing"
+  | "waiting"
+  | "paying"
+  | "leaving"
+  | "gone";
+
+export interface Tile {
+  x: number;
+  y: number;
+}
+
+export interface Grid {
+  width: number;
+  height: number;
+  roadRow: number;
+}
+
+export interface Tavern {
+  anchor: Tile;
+  width: number;
+  height: number;
+}
+
+export interface StockUnit {
+  id: number;
+  itemId: string;
+  place: Place;
+}
+
+export interface Passerby {
+  id: number;
+  stage: PasserbyStage;
+  tile: Tile;
+  path: Tile[];
+  pathIndex: number;
+  chosenItemId: string | null;
+  waitTicks: number;
+}
+
+export interface World {
+  schemaVersion: 1;
+  tick: number;
+  seed: number;
+  rngState: number;
+  phase: SessionPhase;
+  grid: Grid;
+  tavern: Tavern | null;
+  wealth: number;
+  stock: StockUnit[];
+  nextStockId: number;
+  passersby: Passerby[];
+  nextPasserbyId: number;
+  stats: {
+    salesCount: number;
+    coinsEarned: number;
+  };
+}
+
+export interface PlaceTavernResult {
+  ok: boolean;
+  code?: "OUT_OF_BOUNDS" | "ON_ROAD" | "ALREADY_PLACED";
+  world: World;
+}
+
+const ZERO_SEED_STATE = 0x9e3779b9;
+const START_WEALTH = 0;
+const DEFAULT_WIDTH = 12;
+const DEFAULT_HEIGHT = 9;
+const DEFAULT_ROAD_ROW = 8;
+const TAVERN_WIDTH = 2;
+const TAVERN_HEIGHT = 2;
+const SPAWN_CHANCE_PER_MILLE = 350;
+const MAX_PASSERSBY = 8;
+const PATIENCE_TICKS = 5;
+const ITEM_ID = "ale";
+const SELL_PRICE = 7;
+
+function nextUint32(state: number): number {
+  let x = state >>> 0;
+  if (x === 0) {
+    x = ZERO_SEED_STATE;
+  }
+  x ^= x << 13;
+  x >>>= 0;
+  x ^= x >>> 17;
+  x >>>= 0;
+  x ^= x << 5;
+  x >>>= 0;
+  return x;
+}
+
+function nextPerMille(state: number): { state: number; roll: number } {
+  const next = nextUint32(state);
+  return { state: next, roll: next % 1000 };
+}
+
+function createRngState(seed: number): number {
+  const unsigned = seed >>> 0;
+  return unsigned === 0 ? ZERO_SEED_STATE : unsigned;
+}
+
+function cloneTile(tile: Tile): Tile {
+  return { x: tile.x, y: tile.y };
+}
+
+function clonePath(path: Tile[]): Tile[] {
+  const out: Tile[] = [];
+  for (let i = 0; i < path.length; i += 1) {
+    out.push(cloneTile(path[i]));
+  }
+  return out;
+}
+
+function cloneStock(stock: StockUnit[]): StockUnit[] {
+  const out: StockUnit[] = [];
+  for (let i = 0; i < stock.length; i += 1) {
+    const s = stock[i];
+    out.push({ id: s.id, itemId: s.itemId, place: s.place });
+  }
+  return out;
+}
+
+function clonePassersby(passersby: Passerby[]): Passerby[] {
+  const out: Passerby[] = [];
+  for (let i = 0; i < passersby.length; i += 1) {
+    const p = passersby[i];
+    out.push({
+      id: p.id,
+      stage: p.stage,
+      tile: cloneTile(p.tile),
+      path: clonePath(p.path),
+      pathIndex: p.pathIndex,
+      chosenItemId: p.chosenItemId,
+      waitTicks: p.waitTicks,
+    });
+  }
+  return out;
+}
+
+function cloneWorld(world: World): World {
+  return {
+    schemaVersion: 1,
+    tick: world.tick,
+    seed: world.seed,
+    rngState: world.rngState,
+    phase: world.phase,
+    grid: {
+      width: world.grid.width,
+      height: world.grid.height,
+      roadRow: world.grid.roadRow,
+    },
+    tavern: world.tavern
+      ? {
+          anchor: cloneTile(world.tavern.anchor),
+          width: world.tavern.width,
+          height: world.tavern.height,
+        }
+      : null,
+    wealth: world.wealth,
+    stock: cloneStock(world.stock),
+    nextStockId: world.nextStockId,
+    passersby: clonePassersby(world.passersby),
+    nextPasserbyId: world.nextPasserbyId,
+    stats: {
+      salesCount: world.stats.salesCount,
+      coinsEarned: world.stats.coinsEarned,
+    },
+  };
+}
+
+function initialStock(): StockUnit[] {
+  return [
+    { id: 1, itemId: ITEM_ID, place: "shelf" },
+    { id: 2, itemId: ITEM_ID, place: "counter" },
+  ];
+}
+
+export function createWorld(seed: number): World {
+  return {
+    schemaVersion: 1,
+    tick: 0,
+    seed: seed >>> 0,
+    rngState: createRngState(seed),
+    phase: "placing",
+    grid: {
+      width: DEFAULT_WIDTH,
+      height: DEFAULT_HEIGHT,
+      roadRow: DEFAULT_ROAD_ROW,
+    },
+    tavern: null,
+    wealth: START_WEALTH,
+    stock: initialStock(),
+    nextStockId: 3,
+    passersby: [],
+    nextPasserbyId: 1,
+    stats: {
+      salesCount: 0,
+      coinsEarned: 0,
+    },
+  };
+}
+
+function isInsideGrid(grid: Grid, x: number, y: number): boolean {
+  return x >= 0 && y >= 0 && x < grid.width && y < grid.height;
+}
+
+function footprintOverlapsRoad(grid: Grid, anchor: Tile, width: number, height: number): boolean {
+  for (let dy = 0; dy < height; dy += 1) {
+    const y = anchor.y + dy;
+    if (y === grid.roadRow) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function footprintInsideGrid(grid: Grid, anchor: Tile, width: number, height: number): boolean {
+  for (let dy = 0; dy < height; dy += 1) {
+    for (let dx = 0; dx < width; dx += 1) {
+      if (!isInsideGrid(grid, anchor.x + dx, anchor.y + dy)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+export function placeTavern(world: World, anchor: Tile): PlaceTavernResult {
+  const next = cloneWorld(world);
+  if (next.phase !== "placing" || next.tavern !== null) {
+    return { ok: false, code: "ALREADY_PLACED", world: next };
+  }
+  if (!footprintInsideGrid(next.grid, anchor, TAVERN_WIDTH, TAVERN_HEIGHT)) {
+    return { ok: false, code: "OUT_OF_BOUNDS", world: next };
+  }
+  if (footprintOverlapsRoad(next.grid, anchor, TAVERN_WIDTH, TAVERN_HEIGHT)) {
+    return { ok: false, code: "ON_ROAD", world: next };
+  }
+  next.tavern = {
+    anchor: cloneTile(anchor),
+    width: TAVERN_WIDTH,
+    height: TAVERN_HEIGHT,
+  };
+  next.phase = "trading";
+  return { ok: true, world: next };
+}
+
+function tavernEntrance(tavern: Tavern): Tile {
+  const centerX = tavern.anchor.x + Math.floor(tavern.width / 2);
+  const bottomY = tavern.anchor.y + tavern.height - 1;
+  return { x: centerX, y: bottomY };
+}
+
+function buildPath(from: Tile, to: Tile): Tile[] {
+  const path: Tile[] = [];
+  let x = from.x;
+  let y = from.y;
+  while (x !== to.x) {
+    x += x < to.x ? 1 : -1;
+    path.push({ x, y });
+  }
+  while (y !== to.y) {
+    y += y < to.y ? 1 : -1;
+    path.push({ x, y });
+  }
+  if (path.length === 0) {
+    path.push({ x: to.x, y: to.y });
+  }
+  return path;
+}
+
+function spawnPasserby(world: World): void {
+  if (world.tavern === null) {
+    return;
+  }
+  if (world.passersby.length >= MAX_PASSERSBY) {
+    return;
+  }
+  const rollResult = nextPerMille(world.rngState);
+  world.rngState = rollResult.state;
+  if (rollResult.roll >= SPAWN_CHANCE_PER_MILLE) {
+    return;
+  }
+  const sideRoll = nextPerMille(world.rngState);
+  world.rngState = sideRoll.state;
+  const fromLeft = sideRoll.roll < 500;
+  const startX = fromLeft ? 0 : world.grid.width - 1;
+  const startY = world.grid.roadRow;
+  const entrance = tavernEntrance(world.tavern);
+  const path = buildPath({ x: startX, y: startY }, entrance);
+  const passerby: Passerby = {
+    id: world.nextPasserbyId,
+    stage: "walking",
+    tile: { x: startX, y: startY },
+    path: path,
+    pathIndex: 0,
+    chosenItemId: null,
+    waitTicks: 0,
+  };
+  world.nextPasserbyId += 1;
+  world.passersby.push(passerby);
+}
+
+function findShelfItem(stock: StockUnit[], itemId: string): StockUnit | null {
+  for (let i = 0; i < stock.length; i += 1) {
+    const unit = stock[i];
+    if (unit.place === "shelf" && unit.itemId === itemId) {
+      return unit;
+    }
+  }
+  return null;
+}
+
+function findCounterItem(stock: StockUnit[], itemId: string): number {
+  for (let i = 0; i < stock.length; i += 1) {
+    const unit = stock[i];
+    if (unit.place === "counter" && unit.itemId === itemId) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function removeStockAt(stock: StockUnit[], index: number): void {
+  const next: StockUnit[] = [];
+  for (let i = 0; i < stock.length; i += 1) {
+    if (i !== index) {
+      next.push(stock[i]);
+    }
+  }
+  stock.length = 0;
+  for (let i = 0; i < next.length; i += 1) {
+    stock.push(next[i]);
+  }
+}
+
+function processPasserby(world: World, passerby: Passerby): void {
+  if (passerby.stage === "walking") {
+    if (passerby.pathIndex < passerby.path.length) {
+      passerby.tile = cloneTile(passerby.path[passerby.pathIndex]);
+      passerby.pathIndex += 1;
+    }
+    if (passerby.pathIndex >= passerby.path.length) {
+      passerby.stage = "browsing";
+    }
+    return;
+  }
+
+  if (passerby.stage === "browsing") {
+    const shelfUnit = findShelfItem(world.stock, ITEM_ID);
+    if (shelfUnit === null) {
+      passerby.chosenItemId = null;
+      passerby.stage = "leaving";
+      return;
+    }
+    passerby.chosenItemId = shelfUnit.itemId;
+    const counterIndex = findCounterItem(world.stock, passerby.chosenItemId);
+    if (counterIndex === -1) {
+      passerby.stage = "waiting";
+      passerby.waitTicks = 0;
+      return;
+    }
+    passerby.stage = "paying";
+    return;
+  }
+
+  if (passerby.stage === "waiting") {
+    if (passerby.chosenItemId === null) {
+      passerby.stage = "leaving";
+      return;
+    }
+    const counterIndex = findCounterItem(world.stock, passerby.chosenItemId);
+    if (counterIndex !== -1) {
+      passerby.stage = "paying";
+      return;
+    }
+    passerby.waitTicks += 1;
+    if (passerby.waitTicks >= PATIENCE_TICKS) {
+      passerby.stage = "leaving";
+    }
+    return;
+  }
+
+  if (passerby.stage === "paying") {
+    if (passerby.chosenItemId === null) {
+      passerby.stage = "leaving";
+      return;
+    }
+    const counterIndex = findCounterItem(world.stock, passerby.chosenItemId);
+    if (counterIndex === -1) {
+      passerby.stage = "waiting";
+      passerby.waitTicks = 0;
+      return;
+    }
+    removeStockAt(world.stock, counterIndex);
+    world.wealth += SELL_PRICE;
+    world.stats.salesCount += 1;
+    world.stats.coinsEarned += SELL_PRICE;
+    passerby.stage = "leaving";
+    return;
+  }
+
+  if (passerby.stage === "leaving") {
+    passerby.stage = "gone";
+  }
+}
+
+function pruneGonePassersby(world: World): void {
+  const kept: Passerby[] = [];
+  for (let i = 0; i < world.passersby.length; i += 1) {
+    if (world.passersby[i].stage !== "gone") {
+      kept.push(world.passersby[i]);
+    }
+  }
+  world.passersby = kept;
+}
+
+export function step(world: World): World {
+  const next = cloneWorld(world);
+  next.tick += 1;
+
+  if (next.phase === "trading") {
+    spawnPasserby(next);
+
+    for (let i = 0; i < next.passersby.length; i += 1) {
+      processPasserby(next, next.passersby[i]);
+    }
+
+    pruneGonePassersby(next);
+  }
+
+  return next;
+}
+
+export function getWealth(world: World): number {
+  return world.wealth;
+}

@@ -1,0 +1,129 @@
+{
+  "id": "T-005",
+  "version": 1,
+  "route": "controlled",
+  "objective": "Add the first sale loop to the pure simulation core: a district grid with one road, tavern placement, passerby spawn and movement, shelf browse and payment, and one wealth number. No engine, DOM, storage or network import.",
+  "refs": [
+    "FR-001",
+    "FR-002",
+    "FR-003",
+    "FR-004",
+    "FR-005",
+    "FR-012",
+    "NFR-001",
+    "NFR-003",
+    "NFR-005"
+  ],
+  "artifact_paths": [
+    "src/core/world.ts",
+    "tests/first-sale.test.ts"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "tsc reports no type error",
+      "verify": "bunx tsc --noEmit"
+    },
+    {
+      "id": "AC-2",
+      "statement": "the full test suite passes",
+      "verify": "bunx vitest run"
+    },
+    {
+      "id": "AC-3",
+      "statement": "src/core has no imports and no engine, DOM, storage or network API",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-001"
+    },
+    {
+      "id": "AC-4",
+      "statement": "every source and test file is ASCII only",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-005"
+    },
+    {
+      "id": "AC-5",
+      "statement": "the production build exits 0 and writes dist/index.html",
+      "verify": "bunx vite build && test -f dist/index.html"
+    },
+    {
+      "id": "AC-6",
+      "statement": "FR-001 placement test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-001"
+    },
+    {
+      "id": "AC-7",
+      "statement": "FR-002 grid and road test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-002"
+    },
+    {
+      "id": "AC-8",
+      "statement": "FR-003 passerby spawn test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-003"
+    },
+    {
+      "id": "AC-9",
+      "statement": "FR-004 shelf browse test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-004"
+    },
+    {
+      "id": "AC-10",
+      "statement": "FR-005 payment test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-005"
+    },
+    {
+      "id": "AC-11",
+      "statement": "FR-012 single wealth number test passes",
+      "verify": "bunx vitest run tests/first-sale.test.ts -t FR-012"
+    },
+    {
+      "id": "AC-12",
+      "statement": "placement accepted by the Director in one session note",
+      "verify": "director-judgement"
+    }
+  ],
+  "out_of_scope": [
+    "stock entities and hand moves (FR-006, FR-007)",
+    "supplier orders (FR-008, FR-009)",
+    "server (FR-010, FR-011)",
+    "residents and decline (FR-013, FR-014)",
+    "pressure, second building, save/load, art, audio, tutorial, touch input",
+    "renderer and UI",
+    "edits to src/core/index.ts, tests/core-guard.test.ts or any config"
+  ],
+  "constraints": [
+    "Bun 1.4.5 only: no node, npm or npx command",
+    "no new dependency",
+    "src/core/world.ts has no import statement and no export-from clause (NFR-001)",
+    "ASCII only in every source and test file (NFR-005)",
+    "do not edit src/core/index.ts, tests/core-guard.test.ts, PROJECT.md or any config",
+    "the first sale uses an initial shelf stock; hand stock moves are out of scope",
+    "deterministic given the same seed and inputs (NFR-003)"
+  ],
+  "context_refs": [
+    "docs/design.md#5.3-first-sale-fr-003-fr-004-fr-005-fr-012",
+    "docs/design.md#2.5-determinism-by-construction",
+    "docs/design.md#2.7-engine-free-enforcement",
+    "docs/design.md#3-data-model",
+    "docs/requirements-v1.md#7-requirements",
+    "PROJECT.md#commands"
+  ],
+  "stop_conditions": [
+    "a new dependency is needed",
+    "a config file, the core guard or src/core/index.ts must change",
+    "a test cannot pass without an edit outside artifact_paths",
+    "this slice needs the open decline-trigger or delivery-cost assumptions"
+  ],
+  "signatures": [
+    {
+      "role": "architect",
+      "agent": "architect-session",
+      "at": "2026-12-14T10:05:00Z",
+      "digest": "sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea"
+    },
+    {
+      "role": "director",
+      "agent": "Director",
+      "at": "2026-12-14T10:09:51Z",
+      "digest": "sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "task_id": "T-005",
+  "contract_version": 1,
+  "attempt": 2,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx tsc --noEmit",
+      "bunx vitest run",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "bunx vite build && test -f dist/index.html",
+      "bunx vitest run tests/first-sale.test.ts -t FR-001",
+      "bunx vitest run tests/first-sale.test.ts -t FR-002",
+      "bunx vitest run tests/first-sale.test.ts -t FR-003",
+      "bunx vitest run tests/first-sale.test.ts -t FR-004",
+      "bunx vitest run tests/first-sale.test.ts -t FR-005",
+      "bunx vitest run tests/first-sale.test.ts -t FR-012"
+    ],
+    "result": "pass"
+  },
+  "audit": "isolated",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": false,
+      "reason": "The digest convention in docs/orchestration.md section 7.3 S1 is the sha256 of the contract JSON with signatures set to []. Recomputing that gives sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea, which matches both signatures and the report. The v1 audit compared the raw file hash, which the convention does not prescribe.",
+      "action": "none"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "The FR-003 assertion was tautological. The correction changed it to require the first path step to sit on the road row. A mutation of the spawn row now fails FR-003, and the mutation was reverted with the file hash restored.",
+      "action": "correction verified"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "The empty-shelf case is hand-constructed and browsing does not consume shelf stock. This is consistent with the first-sale scope, but the test does not exercise a real transition to an empty shelf.",
+      "action": "note only; not blocking"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "The working tree carries state records and process artifacts from other roles. No contract-forbidden file changed.",
+      "action": "none"
+    },
+    {
+      "finding_id": "F-005",
+      "valid": true,
+      "reason": "The corrected assertion depends on the first path step being horizontal. It is sound with the current buildPath order, but a future change that moves vertically first could break it.",
+      "action": "note only; not blocking"
+    },
+    {
+      "finding_id": "F-006",
+      "valid": true,
+      "reason": "Report v2 risks[1] says F-001 remains open. The canonical recomputation shows F-001 is invalid, so that risk line is stale.",
+      "action": "none; superseded by this verdict"
+    },
+    {
+      "finding_id": "F-007",
+      "valid": true,
+      "reason": "The report sets executor.instance_label to 'not-provided'. This does not affect the code result.",
+      "action": "note only; not blocking"
+    }
+  ],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "Second cold audit in a fresh instance (auditor label T-005-second-cold-auditor, fresh_context true, authored []). Critique file state/critique/T-005.v2.json, verdict pass, no blocking findings. Gate rerun passed all 11 commands; full suite 5 files / 20 tests. Report v2 hashes match the files. F-001 is invalid under the documented digest convention. F-002 is closed by the correction. F-003, F-005 and F-007 are low notes only. AC-12 remains a Director judgement for step [7]. Awaiting Director accept."
+}

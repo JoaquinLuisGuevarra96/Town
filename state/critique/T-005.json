@@ -1,0 +1,136 @@
+{
+  "task_id": "T-005",
+  "contract_version": 1,
+  "role": "auditor",
+  "authored_nothing": true,
+  "verdict": "issues_found",
+  "blocking_findings": [
+    "F-001"
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "severity": "blocking",
+      "statement": "Contract digest cannot be confirmed. The raw SHA256 of the on-disk contract is 3637c57373daeb62c2de7632e4aaf395d7cc0e4c7218927b31e1d5d02b65b11b, but both contract signatures and the report state sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea. Raw SHA256 is the convention that matches both artifact digests in the report, so the contract file on disk is not the content that was signed. The report's contract_digest therefore does not match the contract artifact. Until the digest convention is documented and shown to produce b8f7cd..., or the contract is re-signed against the current bytes, contract authenticity and the AC-12 Director sign-off cannot be confirmed.",
+      "evidence": "Get-FileHash SHA256 state/contracts/T-005.json = 3637C57373DAEB62C2DE7632E4AAF395D7CC0E4C7218927B31E1D5D02B65B11B. Report state/reports/T-005.json:4 and signatures state/contracts/T-005.json:120 and :126 = sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea. Tested variants, none equal b8f7cd...: raw 3637c573...; LF-normalized 3637c573...; JSON compact 61afbe37...; JSON pretty 7cc8fe18...; no-signatures compact 096900b8...; no-signatures pretty c339d114...; regex-stripped signatures (newline) 6b4052ca...; regex-stripped signatures (no newline) 711adf6a...; trimmed 41cbe52e...; raw plus trailing newline 16cfdf52.... Artifact digests in the report (ABD2AA8A... and F99B4AAC...) do match raw SHA256 of the two artifact files, confirming the convention used elsewhere."
+    },
+    {
+      "id": "F-002",
+      "severity": "medium",
+      "statement": "The FR-003 test does not actually verify that passersby spawn on the road. Its condition is `p.tile.y === world.grid.roadRow || p.path.length > 0`, and `path.length > 0` is always true for any spawned passerby, making the OR a tautology. A mutation that spawns one row above the road still passes the test, so AC-8's pass does not establish the property named by the criterion.",
+      "evidence": "tests/first-sale.test.ts:54. Probe: changed src/core/world.ts:294 from `const startY = world.grid.roadRow;` to `const startY = world.grid.roadRow - 1;`, then ran `bunx vitest run tests/first-sale.test.ts -t FR-003`: result 1 passed, 5 skipped, exit 0. Reverted; src/core/world.ts SHA256 restored to ABD2AA8A87FF00252D78E0F22AB2567AAE899880470D0B23B929E9385D9F9588."
+    },
+    {
+      "id": "F-003",
+      "severity": "low",
+      "statement": "The FR-004 empty-shelf case is hand-constructed instead of being reached through gameplay, and browsing never consumes or moves shelf stock. After the first sale the shelf still holds its unit while the counter is empty, so no second sale can occur. This is consistent with the contract's first-sale scope, but the test does not exercise the real transition to an empty shelf and would not detect a browse step with no lasting effect.",
+      "evidence": "tests/first-sale.test.ts:88-92 constructs a counter-only world to simulate an empty shelf. src/core/world.ts:310-318 findShelfItem only reads stock; src/core/world.ts:401 removeStockAt removes only the counter unit. Determinism run with seed 11 over 200 ticks: wealth 7, stats.salesCount 1, stock [{\"id\":1,\"itemId\":\"ale\",\"place\":\"shelf\"}] (no counter unit, no second sale)."
+    },
+    {
+      "id": "F-004",
+      "severity": "info",
+      "statement": "Scope observation: besides the two contract artifacts, the working tree has modified state tracking files and expected process artifacts. None of the contract's forbidden files (src/core/index.ts, tests/core-guard.test.ts, PROJECT.md, configs) changed. State records are other roles' write domain under PROJECT.md P4, so this is not attributed to the Executor, but the literal claim that only the two artifact paths changed is broader than git status shows.",
+      "evidence": "git status --porcelain: M state/PLAN.md; M state/SESSION_LOG.md; M state/TASKS.md; untracked src/core/world.ts, state/contracts/T-005.audit-brief.md, state/contracts/T-005.brief.md, state/contracts/T-005.json, state/reports/T-005.json, tests/first-sale.test.ts. git diff --name-only for src/core/index.ts, tests/core-guard.test.ts, PROJECT.md, package.json, tsconfig.json, vite.config.ts, index.html, .gitignore returned empty."
+    }
+  ],
+  "acceptance_check": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "bunx tsc --noEmit exit 0, no type errors."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bunx vitest run: 5 test files passed, 20 tests passed, exit 0."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-001: 1 passed, 1 skipped, exit 0. Select-String found no import statement or export-from clause in src/core/world.ts."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-005: 1 passed, 1 skipped, exit 0. Direct scan: 0 non-ASCII characters in src/core/world.ts and tests/first-sale.test.ts."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "bunx vite build exited 0; dist/index.html exists. Report's deviation is justified: this shell is Windows PowerShell 5.1.19041.7940, where && is not a valid statement separator."
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-001: 1 passed, 5 skipped, exit 0."
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-002: 1 passed, 5 skipped, exit 0."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass_with_weak_test",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-003: 1 passed, 5 skipped, exit 0. The test's road-spawn assertion is ineffective; see F-002."
+    },
+    {
+      "id": "AC-9",
+      "status": "pass_with_weak_test",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-004: 1 passed, 5 skipped, exit 0. Empty-shelf case is simulated by hand; see F-003."
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-005: 1 passed, 5 skipped, exit 0. Mutation probe changing SELL_PRICE 7 to 8 made this test fail as expected, so it is sensitive to the sell price."
+    },
+    {
+      "id": "AC-11",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-012: 1 passed, 5 skipped, exit 0."
+    },
+    {
+      "id": "AC-12",
+      "status": "not_verifiable",
+      "evidence": "Director judgement is not machine-verifiable. The only Director signature present is bound to the mismatched digest described in F-001, so it cannot be confirmed against the on-disk contract."
+    }
+  ],
+  "mutation_probes": [
+    {
+      "probe": "SELL_PRICE 7 -> 8 in src/core/world.ts",
+      "result": "FR-005 failed: AssertionError expected 8 to be 7 at tests/first-sale.test.ts:124. Reverted; world.ts SHA256 restored to ABD2AA8A87FF00252D78E0F22AB2567AAE899880470D0B23B929E9385D9F9588."
+    },
+    {
+      "probe": "spawn startY world.grid.roadRow -> world.grid.roadRow - 1 in src/core/world.ts",
+      "result": "FR-003 still passed (1 passed, 5 skipped, exit 0), revealing the tautological road-spawn assertion. Reverted; world.ts SHA256 restored to ABD2AA8A87FF00252D78E0F22AB2567AAE899880470D0B23B929E9385D9F9588."
+    }
+  ],
+  "determinism": {
+    "status": "pass",
+    "evidence": "Two separate bun processes imported src/core/world.ts, placed the tavern at (2,2), ran 200 steps with seed 11, and produced byte-identical serialized state (cross-run hashes equal). Same-seed runs within a process were equal; seed 12 produced a different result. No wall-clock, Math.random, or other nondeterministic source is used in the allowed implementation."
+  },
+  "scope_checks": {
+    "artifact_paths_match": true,
+    "artifact_digests_match": true,
+    "artifact_line_counts_match": true,
+    "forbidden_files_changed": false,
+    "imports_in_world_ts": 0,
+    "non_ascii_in_artifacts": 0,
+    "other_working_tree_changes": "M state/PLAN.md, M state/SESSION_LOG.md, M state/TASKS.md, plus new state/contracts and state/reports files; see F-004."
+  },
+  "report_assessment": {
+    "false_claims": [
+      "The report's contract_digest equals the signatures but not the on-disk contract bytes; see F-001."
+    ],
+    "accurate_claims": [
+      "Artifact paths, line counts (443 and 141), and SHA256 digests match the files.",
+      "AC-1 through AC-11 evidence matches independent runs.",
+      "The AC-5 PowerShell deviation is accurate for PowerShell 5.1.",
+      "AC-12 is honestly marked not_run rather than claimed as passed."
+    ],
+    "missing_evidence": [
+      "No evidence that the contract digest was recomputed from the current contract bytes.",
+      "No determinism test exists in the suite; determinism was verified only by this audit's separate probe."
+    ]
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "task_id": "T-005",
+  "contract_version": 1,
+  "contract_digest": "sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea",
+  "role": "auditor",
+  "authored_nothing": true,
+  "auditor": {
+    "agent": "T-005-audit2",
+    "instance_label": "T-005-second-cold-auditor",
+    "authored": [],
+    "fresh_context": true,
+    "files_received": [
+      "state/contracts/T-005.audit2-brief.md",
+      "state/contracts/T-005.json",
+      "state/reports/T-005.v2.json",
+      "state/critique/T-005.json",
+      "src/core/world.ts",
+      "tests/first-sale.test.ts",
+      "tests/core-guard.test.ts",
+      "PROJECT.md",
+      "docs/orchestration.md"
+    ]
+  },
+  "verdict": "pass",
+  "blocking_findings": [],
+  "digest_verification": {
+    "convention": "JSON.parse the UTF-8 contract, set signatures to [], recursively sort object keys, JSON.stringify compact (no whitespace, no trailing newline), sha256 the UTF-8 bytes.",
+    "recomputed": "sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea",
+    "architect_signature": "sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea",
+    "director_signature": "sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea",
+    "report_contract_digest": "sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea",
+    "match": true,
+    "note": "The raw file hash (3637c57373daeb62c2de7632e4aaf395d7cc0e4c7218927b31e1d5d02b65b11b) is not the contract digest convention of docs/orchestration.md section 7.3 S1 and section 3 R7. The v1 finding F-001 used the raw hash and is therefore invalid."
+  },
+  "v1_findings_status": [
+    {
+      "id": "F-001",
+      "status": "invalid",
+      "reason": "The documented digest convention (canonical JSON with signatures = []) reproduces b8f7cd... exactly, matching both signatures and the report. The v1 auditor compared the raw file SHA256 (3637c573...) instead, which section 7.3 S1 does not prescribe.",
+      "evidence": "Recomputed in Bun 1.4.5: parse state/contracts/T-005.json, signatures = [], recursively sorted keys, compact JSON.stringify, sha256 = b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea. Non-sorted compact JSON gives 6bb915e7..., pretty2 gives 0b0e7777..., textual signatures-stripped gives a099cc2f..., raw bytes give 3637c573.... Only the sorted compact canonical form matches."
+    },
+    {
+      "id": "F-002",
+      "status": "closed",
+      "reason": "The assertion at tests/first-sale.test.ts:54 is now `p.path.length > 0 && p.path[0].y === world.grid.roadRow`. The mutation probe on the spawn row fails FR-003, and the reverted file hash is restored.",
+      "evidence": "Mutation: src/core/world.ts:294 `const startY = world.grid.roadRow;` -> `const startY = world.grid.roadRow - 1;`. `bunx vitest run tests/first-sale.test.ts -t FR-003` failed 1 test (AssertionError expected false to be true at tests/first-sale.test.ts:62, exit 1). Reverted from a byte-identical backup; world.ts SHA256 = ABD2AA8A87FF00252D78E0F22AB2567AAE899880470D0B23B929E9385D9F9588; post-restore FR-003 passed (exit 0)."
+    },
+    {
+      "id": "F-003",
+      "status": "still_observable_note_only",
+      "reason": "Unchanged from v1 and outside this correction's scope: FR-004's empty-shelf case is hand-constructed and browsing does not consume or move shelf stock. Severity remains low (note only under section 10 N3).",
+      "evidence": "tests/first-sale.test.ts:88-92 builds a counter-only world; src/core/world.ts:310-318 and 401 only read shelf stock and remove the counter unit. A 200-tick seed-11 run ends with wealth 7, salesCount 1, stock [{id:1,itemId:'ale',place:'shelf'}]."
+    },
+    {
+      "id": "F-004",
+      "status": "info_unchanged",
+      "reason": "The working tree still carries state-file edits and untracked artifacts from other roles; no contract-forbidden file changed.",
+      "evidence": "git status --porcelain shows M state/PLAN.md, M state/SESSION_LOG.md, M state/TASKS.md and untracked src/core/world.ts, tests/first-sale.test.ts plus state contract/report/critique files. src/core/index.ts, tests/core-guard.test.ts, PROJECT.md and config files are absent from the status list."
+    }
+  ],
+  "acceptance_check": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "Ran `bunx tsc --noEmit`: exit 0, no output."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run`: exit 0, 5 test files passed, 20 tests passed."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/core-guard.test.ts -t NFR-001`: exit 0, 1 passed, 1 skipped."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/core-guard.test.ts -t NFR-005`: exit 0, 1 passed, 1 skipped."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "Ran `bunx vite build`: exit 0. `Test-Path dist/index.html`: True. The report's PowerShell deviation is accurate; `&&` is not a valid statement separator in this shell."
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-001`: exit 0, 1 passed, 5 skipped."
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-002`: exit 0, 1 passed, 5 skipped."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-003`: exit 0, 1 passed, 5 skipped. The same command fails under the spawn-row mutation, so the criterion is now sensitive to the named property."
+    },
+    {
+      "id": "AC-9",
+      "status": "pass_with_known_low_finding",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-004`: exit 0, 1 passed, 5 skipped. Test quality caveat remains F-003 (low, note only)."
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-005`: exit 0, 1 passed, 5 skipped."
+    },
+    {
+      "id": "AC-11",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-012`: exit 0, 1 passed, 5 skipped."
+    },
+    {
+      "id": "AC-12",
+      "status": "not_verifiable_by_auditor",
+      "evidence": "`director-judgement` has no mechanical command. The report honestly marks it not_run. The Director must record placement acceptance before the task is accepted; the digest mismatch that previously clouded this criterion is refuted."
+    }
+  ],
+  "verify_commands": [
+    {"id": "AC-1", "command": "bunx tsc --noEmit", "exit": 0, "result": "pass"},
+    {"id": "AC-2", "command": "bunx vitest run", "exit": 0, "result": "pass"},
+    {"id": "AC-3", "command": "bunx vitest run tests/core-guard.test.ts -t NFR-001", "exit": 0, "result": "pass"},
+    {"id": "AC-4", "command": "bunx vitest run tests/core-guard.test.ts -t NFR-005", "exit": 0, "result": "pass"},
+    {"id": "AC-5", "command": "bunx vite build; Test-Path dist/index.html", "exit": 0, "result": "pass (dist/index.html True)"},
+    {"id": "AC-6", "command": "bunx vitest run tests/first-sale.test.ts -t FR-001", "exit": 0, "result": "pass"},
+    {"id": "AC-7", "command": "bunx vitest run tests/first-sale.test.ts -t FR-002", "exit": 0, "result": "pass"},
+    {"id": "AC-8", "command": "bunx vitest run tests/first-sale.test.ts -t FR-003", "exit": 0, "result": "pass"},
+    {"id": "AC-9", "command": "bunx vitest run tests/first-sale.test.ts -t FR-004", "exit": 0, "result": "pass"},
+    {"id": "AC-10", "command": "bunx vitest run tests/first-sale.test.ts -t FR-005", "exit": 0, "result": "pass"},
+    {"id": "AC-11", "command": "bunx vitest run tests/first-sale.test.ts -t FR-012", "exit": 0, "result": "pass"},
+    {"id": "AC-12", "command": "director-judgement", "exit": null, "result": "not_verifiable_by_auditor"}
+  ],
+  "mutation_probes": [
+    {
+      "target": "AC-8 / F-002",
+      "mutation": "src/core/world.ts:294 `const startY = world.grid.roadRow;` -> `const startY = world.grid.roadRow - 1;`",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-003",
+      "result": "FR-003 failed: 1 failed, 5 skipped, exit 1. AssertionError expected false to be true at tests/first-sale.test.ts:62 (sawRoadSpawn === false).",
+      "reverted": true,
+      "restored_sha256": "ABD2AA8A87FF00252D78E0F22AB2567AAE899880470D0B23B929E9385D9F9588",
+      "hash_restored": true,
+      "post_restore_command": "bunx vitest run tests/first-sale.test.ts -t FR-003",
+      "post_restore_result": "1 passed, 5 skipped, exit 0"
+    }
+  ],
+  "scope_checks": {
+    "only_tests_changed_in_correction": true,
+    "world_ts_sha256": "ABD2AA8A87FF00252D78E0F22AB2567AAE899880470D0B23B929E9385D9F9588",
+    "world_ts_expected_sha256": "ABD2AA8A87FF00252D78E0F22AB2567AAE899880470D0B23B929E9385D9F9588",
+    "world_ts_unchanged": true,
+    "tests_first_sale_sha256": "BDE2D0A30B861E58BDF29AF36C01589AC3663B47FF245A057871E6D2CE8D5BA5",
+    "tests_first_sale_report_sha256": "sha256:BDE2D0A30B861E58BDF29AF36C01589AC3663B47FF245A057871E6D2CE8D5BA5",
+    "tests_first_sale_lines": 141,
+    "tests_first_sale_report_lines": 141,
+    "artifact_digests_match": true,
+    "forbidden_files_changed": false,
+    "forbidden_files_checked": [
+      "src/core/index.ts",
+      "tests/core-guard.test.ts",
+      "PROJECT.md",
+      "package.json",
+      "tsconfig.json",
+      "vite.config.ts",
+      "index.html",
+      ".gitignore"
+    ],
+    "working_tree_note": "git status --porcelain shows M state/PLAN.md, M state/SESSION_LOG.md, M state/TASKS.md; untracked src/core/world.ts, tests/first-sale.test.ts, and the T-005 state files. None of the forbidden files appear."
+  },
+  "determinism": {
+    "status": "pass",
+    "evidence": "Two separate Bun 1.4.5 processes imported src/core/world.ts, placed the tavern at (2,2), and ran 200 steps with seed 11: both produced serialized-state SHA256 3ba693651c5e79437d3004c796522f13b4d1fdde02e835de1c1208683102f268. Seed 12 produced 3fd72f6e337f272272eed33a6c649ed068c313172f2faa6b6d9c7e79df81b5d0, confirming the seed changes the result. No wall-clock or Math.random source is present."
+  },
+  "findings": [
+    {
+      "id": "F-005",
+      "target": "AC-8",
+      "severity": "low",
+      "statement": "The corrected assertion checks the first path step row rather than the spawn tile. With the current buildPath order (horizontal moves before vertical), path[0].y equals the spawn row, so the test is sound today. A legitimate future change that moves vertically first would make the test fail even if passersby still spawn on the road. The report lists this as a risk; it is note-only here."
+    },
+    {
+      "id": "F-006",
+      "target": "delivery report",
+      "severity": "info",
+      "statement": "state/reports/T-005.v2.json risks[1] says F-001 'remains as recorded'. Recomputation shows F-001 is invalid under the documented convention. The Architect should mark F-001 invalid in the verdict instead of carrying it forward."
+    },
+    {
+      "id": "F-007",
+      "target": "delivery report P5",
+      "severity": "low",
+      "statement": "The report sets executor.instance_label to 'not-provided'. That does not identify the instance as section 2.2 C1 and section 8 P5 intend. It does not affect the code result; the Architect should note the gap."
+    }
+  ],
+  "report_assessment": {
+    "false_claims": [],
+    "stale_claims": [
+      "risks[1] treats F-001 as still open; the canonical digest recomputation refutes F-001."
+    ],
+    "accurate_claims": [
+      "artifacts_changed path, SHA256 BDE2D0A3... and line count 141 match the test file.",
+      "AC-1 through AC-11 evidence matches independent reruns, including the 5-file/20-test full suite and 1-passed/5-skipped targeted runs.",
+      "The AC-5 PowerShell deviation is accurate for this shell.",
+      "AC-12 is honestly marked not_run rather than claimed as passed.",
+      "The described F-002 test change matches tests/first-sale.test.ts:54 exactly."
+    ],
+    "missing_evidence": [
+      "The report does not show the digest recomputation recipe, but its contract_digest matches the canonical recomputation.",
+      "No determinism test exists in the suite; determinism was verified only by this audit's separate probe."
+    ]
+  },
+  "attempts": [
+    {
+      "target": "contract digest",
+      "method": "Recompute canonical JSON with signatures = [] under raw, compact, pretty, sorted and textual-strip serializations",
+      "result": "Recursively sorted keys + compact JSON.stringify matches b8f7cd...; raw file hash 3637c573... does not. F-001 invalid."
+    },
+    {
+      "target": "AC-8 / F-002",
+      "method": "Mutate spawn startY from roadRow to roadRow - 1",
+      "result": "FR-003 failed at tests/first-sale.test.ts:62; reverted and hash restored; post-restore FR-003 passes. F-002 closed."
+    },
+    {
+      "target": "AC-9",
+      "method": "Read the FR-004 test and the browse/pay path in src/core/world.ts",
+      "result": "Empty shelf is hand-constructed and shelf stock is never consumed; low, pre-existing F-003, note only."
+    },
+    {
+      "target": "scope",
+      "method": "git status --porcelain plus SHA256 of both artifacts",
+      "result": "world.ts unchanged at ABD2AA8A...; test hash matches the report; no forbidden file changed."
+    },
+    {
+      "target": "determinism",
+      "method": "Two separate Bun processes at seed 11 over 200 ticks, plus seed 12",
+      "result": "Seed-11 hashes identical across processes; seed 12 differs. Pass."
+    }
+  ],
+  "notes": "No blocking findings. The F-002 correction is effective and the gate passes. The remaining items are low/info: path-order coupling in the FR-003 assertion, the report's stale F-001 risk line, the 'not-provided' executor label, and the pre-existing F-003 test weakness. AC-12 remains a Director judgement for step [7]. The contract JSON should document the canonical serialization (sorted keys, compact, signatures = []) so a future auditor does not repeat the raw-hash error that produced F-001."
+}

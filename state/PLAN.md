@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** Session 4 closed with stop code CONSENSUS. T-004 accepted at step [7]; no active tasks remain.
+**Status:** Session 5 closed with stop code CONSENSUS. T-005 accepted at step [7] (attempts 2, audit isolated); no active tasks remain.
 **Date:** 2026-12-14
 **Process:** `docs/orchestration.md` v2.2.
 
@@ -11,6 +11,8 @@
 **PR-003 trial:** this task is the measured trial of the process. At session close, record: Director inputs needed, defects caught at the gate, defects caught at audit, defects found after accept, handoffs that needed chat history, wall-clock minutes, and process minutes against work minutes.
 
 **Director's condition (carried):** V1 must lead to the overall game. Every system left out of V1 keeps a named later version in the roadmap.
+
+**Locked (session 5):** S1 first-sale slice in the pure core: placement, grid and road, passerby spawn, browse, payment, and one wealth number (FR-001 to FR-005, FR-012), with no engine import (NFR-001), deterministic (NFR-003), ASCII (NFR-005). One controlled task, T-005. The decline trigger and the delivery-cost reading stay open.
 
 **Not taken this session:** the S1 first-sale slice, game rules, art, save/load, and any commit or push unless the Director asks.
 
@@ -25,6 +27,15 @@
 | Accept | Director accepted T-004 at step [7] on 2026-12-14T09:20Z. |
 | Stop code | CONSENSUS. |
 
+## Director decisions (session 5)
+
+| Item | Decision |
+|---|---|
+| Scope | Option A: S1 first-sale slice only (FR-001 to FR-005, FR-012). |
+| Branch | `feat/s1-first-sale`, cut from `feat/t-004-rng` at `32fd9ad`. |
+| Git | No merge to `main` and no push; main stays as it is. |
+| Agenda | Accepted at step [0] on 2026-12-14T10:03Z. |
+
 ## Milestones (V1)
 
 | # | Milestone | Exit | Status |
@@ -32,7 +43,7 @@
 | M1 | Requirements | Phase 1 exit met | accepted (T-001) |
 | M2 | Design | `docs/design.md` accepted | accepted (T-002) |
 | M3 | Scaffold | `dev`, `build`, `test` commands exist and run | accepted (T-003) |
-| M4 | Simulation slice | Tavern loop passes unit tests in a core with no engine import | not started (S1 opens after T-004) |
+| M4 | Simulation slice | Tavern loop passes unit tests in a core with no engine import | in progress (T-005 accepted: first-sale slice; stock entities, supplier, server, residents and decline deferred) |
 | M5 | Playable V1 | Director runs one town session in the browser | not started |
 
 ## Successor path (the Director's condition)
@@ -55,6 +66,14 @@ Before any task starts, the Architect explains it to the Director in plain words
 3. Deferred: pressure design (V2); PR-002 (after the trial); PR-004 (later design pass); PR-005 and PR-012 (spec version bump, needs a Director decision).
 4. Open for the Director: the decline trigger and the delivery-cost reading in `docs/design.md` section 5.
 5. Not in this session: game rules beyond the PRNG, scene content, art, save/load, spec edits, commit/push without an explicit request.
+
+## Agenda (session 5)
+
+1. T-005 ready: S1 first-sale slice (FR-001 to FR-005, FR-012), controlled route, cold Executor and Auditor.
+2. Deferred: stock entities and hand moves (FR-006, FR-007); supplier (FR-008, FR-009); server (FR-010, FR-011); residents and decline (FR-013, FR-014); pressure and a second building (V2).
+3. Open for the Director: the decline trigger and the delivery-cost reading in `docs/design.md` section 5 (needed later, not for T-005).
+4. Proposal PR-014 applies to T-005: run mutation probes in the audit brief.
+5. Not this session: no Phaser scene or rendering, no supplier, server, residents, stock entities or hand moves, no design-doc edits, no commit or push unless asked.
 
 ## Budgets
 
@@ -95,3 +114,24 @@ The trial ran on T-004, one small controlled task that writes code: a seeded PRN
 2. T-004 artifacts are uncommitted at close. A commit is proposed and needs the Director's word.
 3. PR-002 (state validator) gains evidence from this session: report v1 and verdict v1 both carried small format slips that a validator would catch.
 4. Still open for the Director: the decline trigger and the delivery-cost reading in `docs/design.md` section 5.
+
+## Carry-forward (session 5 close)
+
+### T-005 accepted
+
+- T-005 accepted at step [7] on 2026-12-14 (attempts 2, audit isolated). Verdict `state/verdicts/T-005.v2.json`. Gate passed 11/11; full suite 5 files / 20 tests.
+- Artifact: `src/core/world.ts` (first-sale pure core, no imports) and `tests/first-sale.test.ts` (6 tests, FR-001 to FR-005 and FR-012).
+- Low notes remain open and non-blocking: F-003 (empty-shelf case hand-constructed), F-005 (FR-003 assertion depends on horizontal first step), F-007 (report executor label). F-004 and F-006 are info only.
+- AC-12 (placement accepted by the Director) remains director-judgement.
+- All changes are uncommitted on `feat/s1-first-sale`. No merge to `main` and no push.
+
+### Open tasks and blockers
+
+- No active tasks remain. Deferred (not blocked): stock entities and hand moves (FR-006, FR-007); supplier (FR-008, FR-009); server (FR-010, FR-011); residents and decline (FR-013, FR-014); pressure and a second building (V2).
+- Open decisions: decline trigger and delivery-cost reading in `docs/design.md` section 5 (needed later, not for the next task).
+
+### Next smallest coherent step
+
+- Author T-006 for stock entities and hand moves (FR-006, FR-007) on the accepted core, or for the server and residents (FR-010, FR-011, FR-013, FR-014), at step [0] agenda review in session 6.
+- Optionally address the low notes in a later task.
+- Do not commit or push unless the Director asks.
