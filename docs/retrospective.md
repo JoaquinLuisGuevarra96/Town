@@ -328,3 +328,28 @@ The pass conditions were: every accepted task passes its gate, no handoff loses 
 ### Post-work note
 - Verification: tsc, vitest, vite build, mutation check, and manual dev-server check all passed.
 - Working tree committed; no push made.
+
+## 10. Session 2026-12-14 (V1 testing, evaluation and close)
+
+### What worked
+- The drift pass found real stale text: the plan header, the milestones, the TODO agenda and the test count.
+- Traceability by ID found a Must NFR with no test (NFR-004), which no gate had noticed.
+- The Director played the build. That found what 32 tests and four guards could not see: the key help was outside the canvas, so the game could not be played past one sale.
+- The follow-up fix stayed small: one view file, plus a preview that asks the core rule instead of copying it.
+- The Director confirmed the verdict, and V1 closed with seven recorded deviations.
+
+### What failed
+- The playable view landed in session 9 without a contract. It had to be documented backwards.
+- NFR-002 and NFR-006 were never measured, because they need the Director's machine.
+- A follow-up edit made the T-011 artifact digest stale. The right answer was a new task (T-012), not an edit to the old report; that cost an extra record set for a 48 line cut.
+- The economy note was raised and retracted in the same session. The measurement was worth it, but the note should have come with numbers the first time.
+
+### Proposals
+- PR-016: move the play pass into the Phase 4 exit, as a checked 5 minute step.
+- PR-017: move the view layout numbers into a Phaser-free module with a test that every text block ends above the canvas edge.
+
+### Post-work note
+- Verification: tsc exit 0, 5 files / 32 tests pass, build exit 0, the five T-011 gate checks pass, `git diff --check` clean.
+- Not verified by the Planner: the screen after T-011 and T-012. The Director said the build looks good.
+- Four commits on `feat/s1-first-sale`, no push. Tree clean.
+- Next: session 11 on 2026-12-15, V2 requirements with the predecessor gate. Agenda draft is in `state/PLAN.md`.

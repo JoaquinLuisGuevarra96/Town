@@ -1,6 +1,6 @@
 # Plan
 
-**Status:** Session 10 closed, stop code CONSENSUS. V1 closed: verdict Complete with accepted deviations (D-026). Branch `feat/s1-first-sale`.
+**Status:** Session 10 closed, stop code CONSENSUS. V1 closed: verdict Complete with accepted deviations (D-026). Session 11 prep done: the agenda draft below is ready to confirm at step [0] on 2026-12-15. Branch `feat/s1-first-sale`.
 **Date:** 2026-12-14
 **Process:** `docs/orchestration.md` v3.0.
 
@@ -260,3 +260,25 @@ The trial ran on T-004, one small controlled task that writes code: a seeded PRN
 - Open V2 requirements with the predecessor gate, citing `docs/requirements-v1.md` section 11. Carry PR-006 (V2 boundary), D-024 (eight-direction walk, isometric look) and the economy measurement as a tuning baseline.
 - Questions for the V2 agenda: which pressure first (`docs/design.md` section 12.3), save/load, the second building, and the balancing pass the Director named.
 - Do not commit or push unless the Director asks.
+
+### Post-work (session 10)
+
+- Four commits on `feat/s1-first-sale`, no push: `82a0796` NFR-004 guard, `6284ad2` view fixes, `d99d156` V1 testing and evaluation, `e0b0a41` T-012 refactor, plus the close commit for this post-work.
+- Tree clean at close. Temporary probe files removed from `tmp/`; the older files there belong to earlier sessions.
+- Retrospective written in `docs/retrospective.md`. New proposals: PR-016 (play pass at Phase 4 exit) and PR-017 (layout numbers in a tested module).
+- Lessons: a green gate cannot see a screen; a play pass is cheap evidence; a follow-up edit makes the earlier artifact digest stale, so record the new task rather than editing the old report.
+
+## Agenda (session 11, draft for 2026-12-15)
+
+Draft only. The goal locks when the Director accepts the agenda (D-008).
+
+1. **Ready:** V2 requirements with the predecessor gate, citing `docs/requirements-v1.md` section 11. It is the only ready task; no code task is queued.
+2. **Blocked on the Director:** PR-006, the V2 boundary (the test machine for NFR-002, and where save/load, art, audio, tutorial and touch input sit). V2 scope cannot lock without it.
+3. **Deferred:** NFR-002 and NFR-006 measurement (needs the Director's machine); the difficulty and balancing pass (D-025); the low notes F-003, F-004, F-005 and F-007; PR-002 (state validator), PR-005 and PR-012 (spec version bump).
+4. **Open decisions:** which pressure arrives first: unrest, grime, debt or decay (`docs/design.md` section 12.3). Second building: inn or market. Eight-direction walking and pathfinding (D-024). The 2.5D isometric look (D-024, `docs/design-inspirations.md` section 7).
+5. **Options:**
+   - A (recommended): write `docs/requirements-v2.md` only, with the predecessor gate, the V2 FR and NFR set and the traceability seeds. Smallest step that unblocks V2 design.
+   - B: requirements and design in one session. Faster, but design would start before the requirements are accepted.
+   - C: build the pressure hook first. Rejected: V2 has no requirements and no design, so the code would land outside the process, as T-009 did.
+6. **Not next session:** no V2 code, no art, no camera work, no tuning, no commit or push without the Director's word.
+7. **What the session needs from the Director:** accept the agenda, answer PR-006, and pick the first pressure and the second building.

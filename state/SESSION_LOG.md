@@ -136,3 +136,9 @@
 | 132 | 2026-12-14T08:12:00Z | - | [7] | DECISION | D-026 recorded: V1 closed with that verdict. Section 11.8 gained deviation 7, the pending balancing pass. |
 | 133 | 2026-12-14T08:15:00Z | - | [8] | LIFECYCLE_UPDATED | `docs/lifecycle.md`: Evaluation accepted, Deployment accepted as a local build, Monitoring accepted with the findings triaged into the V2 backlog. |
 | 134 | 2026-12-14T08:18:00Z | - | [8] | SESSION_CLOSED | Stop code: CONSENSUS. V1 closed. Carry-forward written in `state/PLAN.md`. Three commits proposed, none made; no push. Tree holds 13 modified and 10 new files. |
+| 135 | 2026-12-14T08:30:00Z | - | [8] | COMMITTED | The three proposed commits made on `feat/s1-first-sale`: `82a0796`, `6284ad2`, `d99d156`. Tree clean. No push. |
+| 136 | 2026-12-14T08:40:00Z | T-012 | [1] | TASK_AUTHORED | Post-close review of the T-011 view change: contract v1, direct route, 3 criteria, digest sha256:b7b4caa1... |
+| 137 | 2026-12-14T08:50:00Z | T-012 | [4] | GATE_PASSED | The five T-011 gate greps pass; tsc 0; 32 tests pass; build 0. `src/main.ts` 307 to 259 lines (+70/-119). One draft error: `step()` returns a World, so the tick callback sets the world itself. |
+| 138 | 2026-12-14T08:52:00Z | T-012 | [8] | TASK_ACCEPTED | Direct route, gate pass, no findings. The look is unchecked by the Planner. One commit proposed, not made. |
+| 139 | 2026-12-14T09:10:00Z | T-012 | [8] | COMMITTED | `e0b0a41` refactor(view): simplify the preview and the next-step prompt. `src/main.ts` plus the T-012 records. No push. |
+| 140 | 2026-12-14T09:15:00Z | - | [8] | SESSION_CLOSED | Post-work done: retrospective entry, PR-016 and PR-017 filed, agenda draft for session 11 written in `state/PLAN.md`, tree clean. Stop code stays CONSENSUS. No push. |
