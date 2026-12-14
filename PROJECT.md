@@ -70,7 +70,7 @@ Gameplay invariants will come with the simulation core. Process invariants apply
 - P1. The Director is the only authority on scope, priority and acceptance.
 - P2. `AGENTS.md` section 0 wins over every other rule, including `docs/orchestration.md` and chat.
 - P3. A `state/` record is immutable once written. Correct it by superseding, never by editing.
-- P4. Each `state/` file has one writer role (`docs/orchestration.md` section 2). Executors never write plan, tasks or decisions.
+- P4. Each `state/` file has one writer role (`docs/orchestration.md` section 2). Builders never write plan, tasks or decisions.
 - P5. No commit, push or deploy without an explicit Director request. No AI attribution anywhere.
 
 ## Gotchas
