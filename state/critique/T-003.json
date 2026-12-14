@@ -1,0 +1,45 @@
+{
+  "task_id": "T-003",
+  "contract_digest": "sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2",
+  "auditor": {
+    "agent": "architect-session-audit",
+    "fresh_context": false,
+    "authored": ["T-001", "T-002", "T-003"]
+  },
+  "attempts": [
+    {
+      "target": "AC-7",
+      "method": "Add src/core/audit-temp.ts with a side-effect import 'phaser'; run the NFR-001 guard.",
+      "result": "counterexample: guard stayed green, so a side-effect engine import was not caught"
+    },
+    {
+      "target": "AC-7",
+      "method": "After widening the pattern, repeat the side-effect import test.",
+      "result": "criterion holds: guard fails with exit 1, and the full suite is green after the temp file is removed"
+    },
+    {
+      "target": "AC-8",
+      "method": "Add src/audit-temp.ts with the byte 0xC3 0xA9; run the NFR-005 guard.",
+      "result": "criterion holds: guard fails with exit 1"
+    },
+    {
+      "target": "AC-1 to AC-6",
+      "method": "Re-run the contract commands from a clean checkout state; check scope with git status.",
+      "result": "criterion holds: every command exits 0; no file outside artifact_paths and state/ changed"
+    },
+    {
+      "target": "M3 dev command",
+      "method": "Run the documented 'bun run dev' script on 127.0.0.1:5176 and fetch the page.",
+      "result": "criterion holds: the script serves index.html with id=game"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "AC-7",
+      "statement": "The NFR-001 guard matched only 'from \"phaser\"', so a side-effect import 'phaser' passed the check. The guard did not test the criterion as written.",
+      "severity": "medium",
+      "status": "fixed before the verdict"
+    }
+  ]
+}

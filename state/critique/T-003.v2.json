@@ -1,0 +1,142 @@
+{
+  "task_id": "T-003",
+  "contract_digest": "sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2",
+  "auditor": {
+    "agent": "ses_d8f701bbaffefWOy1mFfKYjXOx",
+    "authored": [],
+    "fresh_context": true
+  },
+  "attempts": [
+    {
+      "target": "AC-1",
+      "method": "sha256 package.json and bun.lock, run bun install --frozen-lockfile, recompute both hashes, then git status --porcelain -- package.json bun.lock",
+      "result": "criterion holds: exit 0, output 'Checked 40 installs across 86 packages (no changes)', both hashes unchanged, and git reports no modification to either file. Note: bun.lock is untracked because no commit was requested (R5), so the word 'committed' in AC-1 is not literally true yet."
+    },
+    {
+      "target": "AC-2",
+      "method": "bunx tsc --noEmit",
+      "result": "criterion holds: exit 0, no output. Note: tsconfig include is [src, tests]; vite.config.ts is outside the typecheck set."
+    },
+    {
+      "target": "AC-3",
+      "method": "bunx vitest run",
+      "result": "criterion holds: exit 0, 3 test files and 4 tests passed, including both guard tests."
+    },
+    {
+      "target": "AC-4",
+      "method": "Git Bash: bunx vite build && test -f dist/index.html; then Get-Item dist/index.html",
+      "result": "criterion holds: chain exit 0; dist/index.html exists (326 bytes). Note: the report records an 'AC-4-OK' line that the stated command does not print."
+    },
+    {
+      "target": "AC-5",
+      "method": "read tests/dev-server.test.ts; run bunx vitest run tests/dev-server.test.ts; evaluate the assertions and simulate an empty body against the marker",
+      "result": "criterion holds: 1 test passed. The test starts Vite with host 127.0.0.1, reads resolvedUrls.local[0], fetches it, asserts status 200 and body contains id=\"game\", and closes the server in finally. An empty body returns false for the marker, so the test cannot pass on an empty body. Note: configFile false bypasses the project config; the AC-4 build still loads it."
+    },
+    {
+      "target": "AC-6",
+      "method": "Git Bash: the exact four grep -qF checks from the contract",
+      "result": "criterion holds: chain exit 0. Note: the report records an 'AC-6-OK' line that the stated command does not print."
+    },
+    {
+      "target": "AC-7",
+      "method": "baseline bunx vitest run tests/core-guard.test.ts -t NFR-001; then for each probe create src/core/probe.ts, rerun the same command, and delete the probe",
+      "result": "baseline passes. Probe import \"phaser\" (side-effect form): guard fails, caught. Probe new XMLHttpRequest(): guard passes, missed (network API). Probe navigator.userAgent: guard passes, missed (DOM). Probe import \"../main\" (main.ts imports phaser): guard passes, missed (transitive engine import). Probe Math.random(): guard passes, missed but outside AC-7 scope because determinism is NFR-003/design 2.5."
+    },
+    {
+      "target": "AC-8",
+      "method": "baseline bunx vitest run tests/core-guard.test.ts -t NFR-005; probe src/probe-ascii.ts with U+00E9, probe src/probe-bytes.ts with a raw 0xFF byte, delete each; then byte-scan every contract artifact path",
+      "result": "baseline passes. Both probes fail the guard, so the decoded-string deviation claim holds for src and tests. Byte scan finds PROJECT.md has 17 non-ASCII bytes (lines 1, 27, 53, 57, 60, 71 and 73: U+2014 and U+00A7), yet the guard still passes because its globs cover only ../src/**/* and ../tests/**/*. AC-8 as written (source and test files) holds; the contract constraint for source and document files does not."
+    },
+    {
+      "target": "contract digest",
+      "method": "Python: load state/contracts/T-003.json, set signatures to [], json.dumps(sort_keys=True, separators=(',',':')), sha256; also sha256 the raw file bytes",
+      "result": "canonical digest sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2 equals both signatures; raw file sha256:c6bf5c0d3009993cb2760ee6b4d293fe9abf699e8cece0f82aac87e2acbf35fe equals the report's contract_file_sha256. Signatures are valid; the two values measure different things under R7, so the report's risk framing is misleading."
+    },
+    {
+      "target": "artifact hashes",
+      "method": "recompute sha256 of all 12 artifact paths listed in the report",
+      "result": "11 of 12 match. PROJECT.md: report sha256:fa32e06bd5340ca38553bbdc2ab54b42e3a74f0cb496bca9dc232bb6af3d16bd, actual sha256:d4cc73e81e0e5cde0f64d48c3ca39f7aee46d834f0f573ae0116142bbb788d2d. The difference is consistent with the declared post-delivery Architect doc fix."
+    },
+    {
+      "target": "scope P4",
+      "method": "git status --porcelain -uall; compare every path with the 12 contract artifact paths",
+      "result": "app/code changes are exactly the contract paths: .gitignore and PROJECT.md modified, and the other 10 untracked. All other entries are state/ records or the state briefs. No app code outside artifact_paths. The PROJECT.md change is the declared Architect fix."
+    },
+    {
+      "target": "dependencies",
+      "method": "read package.json and the bun.lock workspaces section",
+      "result": "direct dependencies are exactly phaser 3.90.0, typescript 7.0.2, vite 8.4.2 and vitest 5.1.2. No extra direct dependency."
+    },
+    {
+      "target": "report schema",
+      "method": "compare report top-level and artifact keys with the orchestration section 8 template",
+      "result": "drift: artifacts vs artifacts_changed, sha256 vs digest, no lines field; criteria vs criteria_results; stop_condition vs stop_condition_hit; executor_instance plus top-level fresh_context vs an executor object. The data is present, but the names differ from the documented shape."
+    },
+    {
+      "target": "deviation 2",
+      "method": "byte-scan state/reports/T-003.v2.json",
+      "result": "0 bytes above 127, so the report ASCII claim holds. The AC-4-OK and AC-6-OK lines are not covered by this deviation."
+    },
+    {
+      "target": "missing command",
+      "method": "compare the PROJECT.md command table with the contract objective and the AC-6 and AC-8 commands",
+      "result": "install, dev, build, test and typecheck rows are present and match; no command is missing."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "AC-7",
+      "statement": "The NFR-001 guard is a fixed blocklist. src/core/probe.ts using new XMLHttpRequest() or navigator.userAgent made the AC-7 verify pass, so the check cannot enforce the no engine, DOM, storage or network rule. The delivered src/core is clean, but the guard would accept a violating file.",
+      "severity": "high"
+    },
+    {
+      "id": "F-002",
+      "target": "AC-7",
+      "statement": "The guard scans only the text of files under src/core. src/core/probe.ts containing import \"../main\" (and main.ts imports phaser) made the AC-7 verify pass, so a transitive engine dependency in core is not detected.",
+      "severity": "medium"
+    },
+    {
+      "id": "F-003",
+      "target": "AC-8 / NFR-005",
+      "statement": "The current PROJECT.md, a contract document artifact, contains 17 non-ASCII bytes: U+2014 on lines 1, 27 and 60 and U+00A7 on lines 53, 57, 71 and 73. The AC-8 guard scans only src and tests, so it passes. The report hash for PROJECT.md also no longer matches the file, so attribution to the Executor or to the declared Architect doc fix is uncertain; regardless, the current artifact violates the contract constraint.",
+      "severity": "high"
+    },
+    {
+      "id": "F-004",
+      "target": "AC-8",
+      "statement": "The ASCII guard globs cover only ../src/**/* and ../tests/**/*. Root-level source and config files in the contract (index.html, vite.config.ts, tsconfig.json) are not scanned, so a non-ASCII byte there would pass. They are ASCII today.",
+      "severity": "medium"
+    },
+    {
+      "id": "F-005",
+      "target": "AC-2",
+      "statement": "tsconfig include is [src, tests], so vite.config.ts is not typechecked. A type error in the Vite config would not fail AC-2.",
+      "severity": "low"
+    },
+    {
+      "id": "F-006",
+      "target": "report hash",
+      "statement": "The report artifact hash for PROJECT.md (fa32e06b...) does not match the working file (d4cc73e8...). This is consistent with the declared post-delivery Architect doc fix, but the report's digest binding for that artifact is stale.",
+      "severity": "low"
+    },
+    {
+      "id": "F-007",
+      "target": "AC-4 / AC-6 evidence",
+      "statement": "The report's recorded outputs for AC-4 and AC-6 contain AC-4-OK and AC-6-OK, which the stated verify commands do not print. The added sentinels are an undeclared evidence deviation; deviation 2 only declares ANSI stripping.",
+      "severity": "low"
+    },
+    {
+      "id": "F-008",
+      "target": "contract digest",
+      "statement": "The report lists the canonical digest vs raw-file hash difference as a risk. R7 defines signature digests over canonical JSON with signatures set to [], and that value equals both signatures, so the signatures are valid. The two hashes measure different things.",
+      "severity": "low"
+    },
+    {
+      "id": "F-009",
+      "target": "report schema",
+      "statement": "The report field names drift from the orchestration section 8 template (artifacts vs artifacts_changed, sha256 vs digest, missing lines, criteria vs criteria_results, stop_condition vs stop_condition_hit). The data is present but not in the documented shape.",
+      "severity": "low"
+    }
+  ]
+}

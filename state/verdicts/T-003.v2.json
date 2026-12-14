@@ -1,0 +1,79 @@
+{
+  "task_id": "T-003",
+  "contract_version": 1,
+  "attempt": 2,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bun install --frozen-lockfile",
+      "bunx tsc --noEmit",
+      "bunx vitest run",
+      "bunx vite build && test -f dist/index.html",
+      "bunx vitest run tests/dev-server.test.ts",
+      "grep -qF '| install | bun install |' PROJECT.md && grep -qF '| dev | bun run dev |' PROJECT.md && grep -qF '| build | bun run build |' PROJECT.md && grep -qF '| test | bun run test |' PROJECT.md",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-005"
+    ],
+    "result": "pass"
+  },
+  "audit": "isolated",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "The Auditor added a core file using XMLHttpRequest and navigator and the AC-7 check stayed green. The delivered core is clean, but the guard cannot enforce the criterion.",
+      "action": "correction: the core guard must forbid every import in src/core and test its matcher against inline violations"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "A relative import can hide a transitive engine dependency. The same zero-import rule fixes it.",
+      "action": "correction"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "PROJECT.md is a contract document artifact and still holds em dashes and section signs. The contract constraint is ASCII for source and document files.",
+      "action": "correction: convert PROJECT.md to ASCII and scan it in the guard"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "The ASCII guard skips root config files that are contract artifacts.",
+      "action": "correction: scan every text artifact path"
+    },
+    {
+      "finding_id": "F-005",
+      "valid": true,
+      "reason": "vite.config.ts is outside the typecheck set.",
+      "action": "correction: add vite.config.ts to the tsconfig include"
+    },
+    {
+      "finding_id": "F-006",
+      "valid": true,
+      "reason": "The PROJECT.md hash in the report no longer matches after the declared Architect doc fix. This is a declared change, not Executor drift.",
+      "action": "note only"
+    },
+    {
+      "finding_id": "F-007",
+      "valid": true,
+      "reason": "The recorded AC-4 and AC-6 outputs contain sentinel lines the verify commands do not print. The passes are real; the evidence text is impure.",
+      "action": "note only; reports are immutable, and the corrected report must keep raw output"
+    },
+    {
+      "finding_id": "F-008",
+      "valid": true,
+      "reason": "The canonical digest equals both signatures. The report compares it with the raw file hash, which R7 does not use for signatures.",
+      "action": "note only"
+    },
+    {
+      "finding_id": "F-009",
+      "valid": true,
+      "reason": "The report field names drift from the section 8 template. The data is present.",
+      "action": "note only; the corrected report follows the template"
+    }
+  ],
+  "status": "correction_required",
+  "next_step": 3,
+  "notes": "Gate passes, audit is isolated (OpenCode session ses_d8f701bbaf..., fresh context). Two high and two medium findings require one correction round; four low findings are note-only."
+}

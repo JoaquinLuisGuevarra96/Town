@@ -1,0 +1,127 @@
+{
+  "task_id": "T-003",
+  "contract_digest": "sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2",
+  "auditor": {
+    "agent": "ses_d8f58b4eeffe2I9HDyLeTUqSl8",
+    "authored": [],
+    "fresh_context": true
+  },
+  "attempts": [
+    {
+      "target": "AC-1",
+      "method": "bash: bun install --frozen-lockfile; sha256 package.json and bun.lock before and after; git status --porcelain -uall",
+      "result": "criterion holds: exit 0, 'Checked 40 installs across 86 packages (no changes)', both hashes unchanged. bun.lock is still untracked (?? bun.lock), so the word 'committed' in AC-1 is not literal; the report's gap declares this."
+    },
+    {
+      "target": "AC-2",
+      "method": "bunx tsc --noEmit; read tsconfig include",
+      "result": "criterion holds: exit 0, no output. include is [src, tests, vite.config.ts], so the corrected config is in the typecheck set."
+    },
+    {
+      "target": "AC-3",
+      "method": "bunx vitest run; then two more full-suite runs",
+      "result": "criterion holds: exit 0 each time; 3 test files and 4 tests passed in all three runs. No flakiness observed."
+    },
+    {
+      "target": "AC-4",
+      "method": "bash: bunx vite build && test -f dist/index.html; compare stdout with the report",
+      "result": "criterion holds: exit 0 and dist/index.html exists. The actual stdout matches the report's AC-4 text after ANSI escape removal and the declared glyph normalization (check marks removed, box separators written as '|'). Build time differs only because it is a different run."
+    },
+    {
+      "target": "AC-5",
+      "method": "bunx vitest run tests/dev-server.test.ts",
+      "result": "criterion holds: exit 0; 1 test file and 1 test passed."
+    },
+    {
+      "target": "AC-6",
+      "method": "bash: the exact four grep -qF checks from the contract",
+      "result": "criterion holds: exit 0, no output."
+    },
+    {
+      "target": "AC-7",
+      "method": "baseline bunx vitest run tests/core-guard.test.ts -t NFR-001; then for each probe write src/core/probe.ts, rerun the same command, and delete the probe. Probes: P1 side-effect import phaser; P2 relative import ../main; P3 new XMLHttpRequest(); P4 navigator.userAgent; P5 clean core; P6 export * from ../main; P7 Math['random'](); P8 comment containing fetch.",
+      "result": "baseline exit 0. P1-P4 exit 1 (caught). P5 exit 0 (clean core passes). P6 and P7 exit 0 (missed; see F-001 and F-002). P8 exit 1 (strictness, see the strictness attempt). The four required failure probes and the clean pass behave as specified; the re-export and computed-property cases remain uncovered."
+    },
+    {
+      "target": "AC-8",
+      "method": "baseline bunx vitest run tests/core-guard.test.ts -t NFR-005; P9 src/probe-nonascii.ts containing U+00E9, delete; P10 copy of the guard under src with an added fake required suffix, run it, delete; byte-scan all 12 artifacts",
+      "result": "baseline exit 0. P9 exit 1, so a non-ASCII character in a scanned src artifact fails. P10 exit 1 with DOES_NOT_EXIST.txt in the missing list, so the required-list check fails on an absent artifact. The P10 copy also listed src/main.ts and src/core/index.ts because moving the test under src changes the import.meta.glob key form; that is a probe artifact, not a delivered failure, since the delivered test passes. All 12 artifacts have 0 bytes above 127."
+    },
+    {
+      "target": "fix 1 / NFR-001 guard",
+      "method": "read tests/core-guard.test.ts; enumerate forbiddenPatterns and inline samples",
+      "result": "forbiddenPatterns has 17 entries: import, require, window, document, navigator, globalThis, XMLHttpRequest, fetch, WebSocket, localStorage, sessionStorage, indexedDB, Worker, Math.random, setTimeout, setInterval, requestAnimationFrame. The inline samples are exactly the five required strings. The stated matcher list is complete and the matcher is exercised by samples plus the real src/core files; P1-P5 hold. The zero-import rule is incomplete for export-from (F-001) and the Math.random pattern is incomplete for computed access (F-002)."
+    },
+    {
+      "target": "fix 2 / PROJECT.md",
+      "method": "byte-scan PROJECT.md; sha256; compare with the required digest and report v3; inspect the em dash and section sign replacements",
+      "result": "holds: 0 bytes above 127; sha256:ab036bd70323cbc0258eebf257f674e0d48a9ca9dd9b9acd98014799a6c38104 equals both the audit requirement and the report's digest. Em dashes are now '-', section signs are now 'section ', and the tables, commands and meaning are preserved."
+    },
+    {
+      "target": "fix 3 / NFR-005 guard",
+      "method": "read artifactSources and requiredSuffixes in tests/core-guard.test.ts; P9; P10; confirm the eight required categories are keys",
+      "result": "holds for the contract artifacts: package.json, tsconfig.json, vite.config.ts, index.html, .gitignore and PROJECT.md are explicit raw imports; src is an eager raw glob; the three test files are explicit raw imports. requiredSuffixes names all contract text artifacts and the check is non-vacuous (P10). A non-ASCII character in a scanned src artifact fails (P9). The tests side is an explicit list, not a glob, so a new file under tests would not be scanned until added (F-003)."
+    },
+    {
+      "target": "fix 4 / tsconfig",
+      "method": "read tsconfig include; bunx tsc --noEmit",
+      "result": "holds: include contains vite.config.ts, and tsc exits 0 with no output."
+    },
+    {
+      "target": "contract digest",
+      "method": "Python: load state/contracts/T-003.json, set signatures to [], json.dumps(sort_keys=True, separators=(',',':')), sha256; also sha256 the raw file bytes",
+      "result": "canonical digest sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2 equals both signatures and the report's contract_digest. The raw file digest is sha256:c6bf5c0d3009993cb2760ee6b4d293fe9abf699e8cece0f82aac87e2acbf35fe, which measures different bytes and is not the signature value."
+    },
+    {
+      "target": "artifact hashes",
+      "method": "recompute sha256 of all 12 contract artifact paths; compare the 3 that report v3 lists",
+      "result": "all 12 recomputed: package.json sha256:57b25853b7bd93f67e444210fcc4e3cbdbda478b76b945db193bf22056b1b9da; bun.lock sha256:bb0ea66f4cc952d011e2b22bb88ad3d330439cfa321cf4efbdc9fa9bb0a84c0f; tsconfig.json sha256:14a9840549ae3b0394dcbcc2032639f59255352243f0db90ae5b9b692abf6f47; vite.config.ts sha256:053b20923d92ca67fe33ca3e8c42287366f7b262327152324ce9ed417a862141; index.html sha256:88e6029b4117e4ff3cff04294d53dac3dcdce5487f5759529677a391f4cf5f52; .gitignore sha256:fc9b43f2b725a015616ae6342e13560c49cba2ae21c3733afe6b0abe2cd8c168; src/main.ts sha256:31ce4aee1642841a68f9d59abb3b8abd8f8cf7fbed7326181c85dec374065844; src/core/index.ts sha256:e8bf77803768a906e0e51e021de3b8784105492c7a30f311518bbcc484c020b0; tests/smoke.test.ts sha256:fa93e0980a99ea7357796f8074693c909a29d1a08481558c302f6c1631a6dc2b; tests/core-guard.test.ts sha256:ede373b2284967dc987d413d58066fe0c148786989fa8066feafc85e743ecfbd; tests/dev-server.test.ts sha256:cd1dabbc6da0e8ab511ec35e8b3e78edcc23e79fb13e8c64a4ef81ce16ef1bd7; PROJECT.md sha256:ab036bd70323cbc0258eebf257f674e0d48a9ca9dd9b9acd98014799a6c38104. The three v3-listed digests match. I could not compare the other nine with the earlier report because state/reports/T-003.v2.json is outside the audit allow-list; the values above are recorded for the next round."
+    },
+    {
+      "target": "scope",
+      "method": "git status --porcelain -uall before and after every probe; list src and tests",
+      "result": "only contract artifacts plus state/ records: modified .gitignore and PROJECT.md; untracked package.json, bun.lock, tsconfig.json, vite.config.ts, index.html, src/main.ts, src/core/index.ts and the three tests; the remaining entries are state/ records. No app code outside artifact_paths. No probe leftovers: src has only main.ts and core/index.ts, tests has only the three delivered files."
+    },
+    {
+      "target": "strictness risk",
+      "method": "P8 src/core/probe.ts with a comment containing fetch; inspect the regexes",
+      "result": "confirmed: the matcher is text-level and word-boundary based, so a comment or string containing a forbidden word fails (P8 exit 1). For a test guard this fails closed and is acceptable; the delivered core is clean and contains no such text. This is not a defect in the delivered core. The opposite direction is not covered: P6 and P7 show the matcher can miss real violations."
+    },
+    {
+      "target": "report deviations and gaps",
+      "method": "compare report v3 deviations, gap and risks with the reruns and probes",
+      "result": "deviation 1 (AC-4 ANSI and glyph normalization) matches the actual output; deviation 2 (AC-2 and AC-6 print nothing) matches; deviation 3 (two full-suite runs) is consistent with two fresh runs, both exit 0 with 3 files and 4 tests. The bun.lock gap is true (the file is untracked). Risk 1 is imprecise for tests (F-003). Risk 2's 'cannot let a real violation through' is false (F-002). No other false claim found."
+    },
+    {
+      "target": "report schema",
+      "method": "compare the report's top-level keys and artifacts_changed fields with docs/orchestration.md section 8",
+      "result": "the names match section 8: task_id, contract_version, contract_digest, executor, artifacts_changed, criteria_results, deviations, gaps, risks, stop_condition_hit, confidence; artifacts_changed entries use path, digest and lines. The lines values are total line counts (131, 84, 16), not the diff-stat form shown in the section 8 example (+42/-7); see F-004."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "AC-7 / NFR-001",
+      "statement": "The zero-import rule still accepts a core file that depends on an engine through a re-export. Probe src/core/probe.ts with 'export * from ../main' made AC-7 pass (exit 0); main.ts imports phaser and instantiates Phaser.Game. The guard matches the import keyword and require( only, so an export-from module specifier is a real transitive dependency that the rule does not catch. The delivered src/core is clean.",
+      "severity": "medium"
+    },
+    {
+      "id": "F-002",
+      "target": "report risk 2 / NFR-001",
+      "statement": "The v3 report's risk 2 says the matcher 'cannot let a real violation through'. Two probes show otherwise: 'export * from ../main' and Math['random']() both pass AC-7 (exit 0). The over-strict comment and string behavior is real (P8: a comment containing fetch fails), but the matcher also has false negatives for re-exports and computed property access. The risk should not claim completeness.",
+      "severity": "low"
+    },
+    {
+      "id": "F-003",
+      "target": "AC-8 / NFR-005 / report risk 1",
+      "statement": "The v3 report's risk 1 says the NFR-005 guard scans 'all of src and tests'. The code globs src dynamically but scans tests only through three explicit ?raw imports (smoke, core-guard, dev-server). Current coverage is complete because those are all files under tests, but a new file under tests would not be scanned until it is added to the explicit list. The risk names only new root-level artifacts.",
+      "severity": "low"
+    },
+    {
+      "id": "F-004",
+      "target": "report schema / artifacts_changed",
+      "statement": "The artifacts_changed lines values (131, 84, 16) are total file line counts, while the section 8 template example shows a diff stat (+42/-7). The field names now match the template, but the lines field has a different meaning. The values are accurate as totals, not as a diff.",
+      "severity": "low"
+    }
+  ]
+}
