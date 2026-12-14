@@ -1,0 +1,58 @@
+{
+  "id": "T-011",
+  "version": 1,
+  "route": "direct",
+  "phase": "development",
+  "objective": "Fix the two view defects the Director found in the M5 play pass: the key help was drawn below the canvas and hid the server step, and placement gave no preview of the top-left anchor.",
+  "refs": ["FR-001", "FR-007", "FR-010", "FR-012"],
+  "context_refs": ["docs/traceability.md", "src/main.ts", "docs/requirements-v1.md section 11.4"],
+  "constraints": [
+    "no change to src/core",
+    "no new dependency",
+    "no save or load control (NFR-004)",
+    "ASCII only (NFR-005)",
+    "all text inside the canvas"
+  ],
+  "artifact_paths": ["src/main.ts"],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "The canvas height is derived from the panel layout, so no text can be drawn below the bottom edge",
+      "verify": "grep -q 'const CANVAS_H = KEYS_Y' src/main.ts && grep -q 'height: CANVAS_H' src/main.ts"
+    },
+    {
+      "id": "AC-2",
+      "statement": "A placement preview follows the pointer and shows the accept and reject states from the core rule",
+      "verify": "grep -q 'updateGhost' src/main.ts && grep -q 'placeTavern(this.world' src/main.ts"
+    },
+    {
+      "id": "AC-3",
+      "statement": "A next-step prompt names the server when the counter is empty and no server is hired",
+      "verify": "grep -q 'press H to hire the server' src/main.ts"
+    },
+    {
+      "id": "AC-4",
+      "statement": "The suite, the type check and the build pass",
+      "verify": "bun run test && bunx tsc --noEmit && bun run build"
+    }
+  ],
+  "out_of_scope": [
+    "eight-direction walking and pathfinding",
+    "the isometric camera",
+    "art or audio",
+    "any tuning change to prices or thresholds"
+  ],
+  "stop_conditions": [
+    "the fix needs a change in src/core",
+    "the fix needs a new dependency",
+    "a check fails for a reason outside this task"
+  ],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session-10",
+      "at": "2026-12-14T06:30:00Z",
+      "digest": "sha256:5556007098850bb7bff786a2cc81763584056ab2921558ef2609cba805d9e5d1"
+    }
+  ]
+}
