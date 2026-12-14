@@ -1,0 +1,18 @@
+{
+  "task_id": "T-010",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx vitest run -t NFR-004",
+      "bun run test",
+      "bunx tsc --noEmit"
+    ],
+    "result": "pass"
+  },
+  "review": "none",
+  "adjudications": [],
+  "status": "accepted",
+  "next_step": 8,
+  "notes": "Direct route, Planner signature only. The first attempt failed its own positive control (camelCase compare) and was fixed before the gate passed; no contract change was needed, so it is the same attempt."
+}
