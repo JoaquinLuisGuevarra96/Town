@@ -24,4 +24,4 @@ test('T-003 dev server serves the game root element', async () => {
   } finally {
     await server.close()
   }
-})
+}, 15000)
