@@ -1,0 +1,114 @@
+{
+  "task_id": "T-004",
+  "contract_digest": "sha256:522d4c26929f115db7984f2939fd2ab8b4bbb21726e7caf56ca675a1252417c3",
+  "auditor": {
+    "agent": "opencode:big-pickle",
+    "authored": [],
+    "fresh_context": true
+  },
+  "attempts": [
+    {
+      "target": "AC-1",
+      "method": "Ran bunx tsc --noEmit. Then loaded a copy of the module in tmp and called createRngState with 1.5, 0.5, NaN, Infinity and 4294967296, comparing the first 20 draws with seeds 1 and 0.",
+      "result": "tsc exit 0, so AC-1 holds. Type hole found: number accepts non-integers, NaN, Infinity and values above 2^32, and >>> 0 silently coerces them. 1.5 gives the same sequence as 1; 0.5, NaN, Infinity and 4294967296 give the same sequence as 0. No runtime rejection."
+    },
+    {
+      "target": "AC-2",
+      "method": "Ran bunx vitest run tests/rng.test.ts. Read all six tests. Copied the test file to tmp and ran it against two mutants: one whose nextPerMille returns (next % 10) * 100, and one whose nextUint32 is a simple +1 counter.",
+      "result": "Delivered suite: 1 file, 6 tests passed. Per-mille mutant: 6 tests passed. Counter mutant: 6 tests passed. Test 6 bins rolls by 100 and checks only buckets 0..9, so a per-mille generator with 10 outcomes passes. The suite also passes a non-random +1 counter, so it proves determinism, bounds and advance, not PRNG quality. No literal tautology found, but test 6 is weaker than its name."
+    },
+    {
+      "target": "AC-3",
+      "method": "Ran bunx vitest run tests/rng.test.ts -t NFR-003. Ran the copied module with bun for the first 20 values of seed 12345 twice, 12345 vs 54321, and 0, 4294967296, -1 and 0x9e3779b9.",
+      "result": "2 passed, 4 skipped. Seed 12345 twice: first 20 equal. Seeds 12345 and 54321: first 20 differ. Seeds 0, 4294967296 and 0x9e3779b9 all produce state 2654435769 and identical first 20; seed -1 is distinct. Two valid 32-bit seeds (0 and 0x9e3779b9) give the same sequence. AC-3 only requires the same seed to give the same values, so it holds; the suite's different-seed property is weakened."
+    },
+    {
+      "target": "AC-4",
+      "method": "Ran bunx vitest run tests/core-guard.test.ts -t NFR-001. Grepped src/core/rng.ts for import and export-from.",
+      "result": "1 passed, 1 skipped. src/core/rng.ts has no import statement and no export-from clause; a byte scan found no import token. Criterion holds for the artifact. The guard test source was not read because it is outside the allow-list."
+    },
+    {
+      "target": "AC-5",
+      "method": "Ran bunx vitest run.",
+      "result": "4 files, 10 tests passed. Criterion holds. The report's first-run timeout was not reproduced in this sequential run."
+    },
+    {
+      "target": "AC-6",
+      "method": "Ran bunx vitest run tests/core-guard.test.ts -t NFR-005. Byte-scanned src/core/rng.ts with LC_ALL=C grep -nP '[^\\x00-\\x7F]'.",
+      "result": "1 passed, 1 skipped. The byte scan found no non-ASCII byte in src/core/rng.ts. Criterion holds for the artifact. The guard test source was not read because it is outside the allow-list."
+    },
+    {
+      "target": "AC-7",
+      "method": "Ran the three-grep verify command. Counted export declarations and top-level declarations in src/core/rng.ts and inspected for mutable module state.",
+      "result": "grep exit 0. Source has exactly three 'export function' declarations and one non-exported const; no mutable module state. Criterion holds by inspection. The grep alone cannot prove exclusivity: it would still pass if the module exported extra functions."
+    },
+    {
+      "target": "AC-8",
+      "method": "Ran bunx vite build && test -f dist/index.html.",
+      "result": "build exit 0; dist/index.html exists. Criterion holds."
+    },
+    {
+      "target": "State machine",
+      "method": "Copied rng.ts to tmp and ran nextUint32(0), nextUint32(0xffffffff), nextPerMille(0), and 1e6 draws from createRngState(1), stopping if the state became 0.",
+      "result": "nextUint32(0)=0 and nextPerMille(0)={state:0,roll:0}: 0 is a fixed point. nextUint32(0xffffffff)=253983. 1e6 draws from seed 1 never reached 0; final state 1719427203. Exhaustive 2^32 search not run."
+    },
+    {
+      "target": "Bias",
+      "method": "Copied rng.ts to tmp, took 1e6 nextPerMille draws from seed 12345, and counted the 1000 buckets.",
+      "result": "Expected 1000 per bucket. Observed min 898 (bucket 241) and max 1097 (bucket 715). Theoretical modulo bias: 296 buckets receive 4294968 values and 704 receive 4294967 out of 2^32, about 2.3e-7 relative. This is negligible for a per-mille roll; the observed spread is consistent with sampling noise."
+    },
+    {
+      "target": "Report",
+      "method": "Recomputed sha256 for both artifact paths. Recomputed the contract digest with Python: load JSON, signatures=[], json.dumps(sort_keys=True, separators=(',',':')), sha256. Compared every criterion output and every deviation, gap and risk claim with my runs.",
+      "result": "src/core/rng.ts 31e6c106fcec48ad4faea10cf9fc4efee894df341b6c94282de6e46926bf9122 and tests/rng.test.ts ff7a2d4bc282f2d45c4b280ccae81444603eee985e9bd623b1e50a16f1a287a9 match the report. Contract digest 522d4c26929f115db7984f2939fd2ab8b4bbb21726e7caf56ca675a1252417c3 matches the signatures. All eight criterion outputs match my runs. deviations [] is consistent with the artifacts. The gap about docs/orchestration.md section 8 cannot be checked under the allow-list. The risk about the first AC-5 timeout was not reproduced in one sequential run; the historical cause is unverified."
+    },
+    {
+      "target": "Scope",
+      "method": "After deleting my tmp probes, ran git status --porcelain -uall.",
+      "result": "Shows the two artifact paths, state/ records including this critique, and a modified TODO.md. TODO.md is outside the two artifact paths and state/ records; its origin was not determined under the read allow-list. No probe file created by this audit remains."
+    },
+    {
+      "target": "Limits",
+      "method": "Applied the read allow-list in the audit brief.",
+      "result": "Could not read tests/core-guard.test.ts or other src/core files, so guard coverage is trusted only through the passing commands. Could not read docs/orchestration.md section 8, so the report's schema gap is unverified. Could not inspect TODO.md contents or origin. Did not exhaust all 2^32 states or prove that xorshift32 has no fixed point other than 0."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "State machine",
+      "statement": "nextUint32(0) returns 0 and nextPerMille(0) returns {state:0, roll:0}; zero is a fixed point, so the state does not advance. createRngState(0) avoids this, but the exported functions accept 0 and document no nonzero precondition.",
+      "severity": "medium"
+    },
+    {
+      "id": "F-002",
+      "target": "AC-1, AC-3",
+      "statement": "createRngState accepts float, NaN, Infinity and values above 2^32 and silently coerces them with >>> 0. Seed 0, 4294967296, 0x9e3779b9, NaN, Infinity and 0.5 all yield the same state and sequence; 1.5 yields the same sequence as 1. AC-1's tsc command still exits 0, and AC-3 only requires same-seed determinism, so this is a type hole and a weakened different-seed property, not an AC failure.",
+      "severity": "low"
+    },
+    {
+      "id": "F-003",
+      "target": "AC-2",
+      "statement": "The test named 'nextPerMille covers every bucket' bins rolls by 100 and checks only 10 buckets. A mutant nextPerMille that returns (next % 10) * 100 passes all six tests, so the suite does not prove that all 1000 per-mille outcomes are reachable. AC-2 holds as stated because the tests pass, but the test is weaker than its name.",
+      "severity": "medium"
+    },
+    {
+      "id": "F-004",
+      "target": "AC-7",
+      "statement": "The AC-7 verify command is a presence check: it passes if the three strings appear, even with extra exports. Source inspection shows exactly three export function declarations and no mutable module state, so the criterion holds, but the command alone does not prove exclusivity.",
+      "severity": "low"
+    },
+    {
+      "id": "F-005",
+      "target": "Scope",
+      "statement": "git status --porcelain -uall shows a modified TODO.md outside the two artifact paths and state/ records. The audit did not modify it, and its origin was not determined under the read allow-list.",
+      "severity": "low"
+    },
+    {
+      "id": "F-006",
+      "target": "AC-2, AC-5",
+      "statement": "The suite passes a simple +1 counter that is not a PRNG. All six tests pass because they check determinism, bounds, state advance and 10 coarse per-mille buckets, not distribution or randomness. The delivered module is xorshift32, but the tests would not catch a regression to a counter.",
+      "severity": "medium"
+    }
+  ]
+}

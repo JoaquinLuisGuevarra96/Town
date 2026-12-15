@@ -1,0 +1,76 @@
+{
+  "task_id": "T-015",
+  "contract_digest": "sha256:435fd7fea0a810f1a95de35ede8ad68df8901e9f4c65cac8f4fdd931a8973969",
+  "reviewer": {
+    "agent": "opencode-reviewer",
+    "authored": [],
+    "fresh_context": true
+  },
+  "attempts": [
+    {
+      "target": "AC-1",
+      "method": "Read docs/design.md and searched for the V2 section heading.",
+      "result": "Pass. `## V2 Design` exists at docs/design.md line 1007."
+    },
+    {
+      "target": "AC-2",
+      "method": "Read docs/design.md section `## V2 Design` (V2.7 Traceability table) and checked for every required ID: FR-001..FR-012 and NFR-001..NFR-006.",
+      "result": "Pass. V2.7 contains a traceability table naming FR-001 through FR-012 and NFR-001 through NFR-006, each mapped to a design home."
+    },
+    {
+      "target": "AC-3",
+      "method": "Read V2.1 and V2.8 for D-024 references and compared against state/DECISIONS.md D-024.",
+      "result": "Pass. V2.1 records D-024 scope: eight-direction walking/pathfinding and 2.5D isometric look remain V2 backlog (not confirmed V2 scope); V2 keeps four-direction grid movement and current top-down 2D view. V2.8 lists D-024 as an open Director decision. This matches D-024."
+    },
+    {
+      "target": "AC-4",
+      "method": "Read V2.4 for storage choice and save/load rules.",
+      "result": "Pass. V2.4 records save storage decision as browser `localStorage` with key `town-management:v2:save`, versioned envelope `{ schemaVersion, savedAt, world }`, schemaVersion starting at 2, explicit save/load rules, and invalid/missing save rejection behavior."
+    },
+    {
+      "target": "AC-5",
+      "method": "Read V2.5 for art/sound provenance requirements.",
+      "result": "Pass. V2.5 records art and sound rules and a provenance rule requiring source, license, author, and date for every asset, and forbids use without recorded source and license."
+    },
+    {
+      "target": "AC-6",
+      "method": "Read V2.2 and V2.3 for grime and inn rules.",
+      "result": "Pass. V2.2 defines grime as a non-negative integer starting at 0, accumulation (+1 every 10 ticks when at least one sale completed in that window; no increase without trading activity), reduction (`clean` costs 5 wealth, reduces grime by 3 clamped at 0, refused when wealth < 5 or grime is 0), thresholds (high at 10, recovery at 5 or less), and penalty (passerby spawn chance halved, HUD visibility). V2.3 defines inn placement (one inn after tavern, valid empty footprint, no overlap with tavern/road), service (capacity 3, one visitor every 15 ticks while <3 present, 5-tick visit, +2 wealth on completion, no tavern stock units), and shared economy."
+    },
+    {
+      "target": "AC-7",
+      "method": "Read V2.8 for open decisions and owner assignments.",
+      "result": "Pass. V2.8 lists open decisions with owners/status: NFR-002 test machine (Director, Open), D-024 scope (Director, Open: not confirmed for V2), Art palette (Director and Planner, Open), Inn visitor cadence and price (Director, Tunable), High grime penalty strength (Director, Tunable), Balancing pass note (Director and Planner, Recorded before release)."
+    },
+    {
+      "target": "AC-2/Conflict check",
+      "method": "Cross-checked V2.7 mappings and V2 sections against docs/requirements-v2.md FR-001..FR-012 and NFR-001..NFR-006.",
+      "result": "Pass with notes. All required IDs are named. Mappings are generally consistent: FR-008/009/012/NFR-001/NFR-003/NFR-004 have explicit design homes; NFR-002 is covered by deterministic state/restore statements; NFR-005 is covered by V2.6 open test-machine note; NFR-006 is mapped to V2.8 balancing pass note (process evidence home). No direct conflict with V2 requirements found."
+    },
+    {
+      "target": "Conflict check (V1 design)",
+      "method": "Compared V2 Design section against V1 design constraints/hooks (sections 2.8, 3.2, 10.2) and V2.1 scope statement.",
+      "result": "No conflict found. V2 preserves V1 design (V1 sections remain intact above) and evolves the V2 pressure hook by defining grime as the concrete pressure scalar/rule. V2 keeps desktop-only and explicitly defers D-024 camera/movement changes, consistent with V1/D-024."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "AC-6",
+      "statement": "The grime accumulation rule says '+1 grime every 10 ticks when at least one sale completed in that window' but does not define the window boundary (rolling vs fixed tick block) or whether multiple sales in a window add more than 1. This is small but could cause implementation/test divergence for FR-002.",
+      "severity": "low"
+    },
+    {
+      "id": "F-002",
+      "target": "AC-6",
+      "statement": "The inn service rule states capacity 3 and one visitor arrival every 15 ticks while fewer than 3 are present, but does not specify behavior when capacity is full (arrival paused is implied) or how simultaneous completions/arrivals are ordered. This is minor but leaves FR-006 edge behavior underspecified.",
+      "severity": "low"
+    },
+    {
+      "id": "F-003",
+      "target": "AC-2",
+      "statement": "NFR-006 is mapped to 'V2.8 open decisions and balancing pass note', which names an owner/timing but does not describe the balancing-pass method or artifact location beyond 'recorded before release'. This satisfies traceability naming but gives little implementation/evidence guidance.",
+      "severity": "low"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Reject commit messages that contain AI attribution trailers or violate
+# the Conventional Commits spec (commitlint).
+set -euo pipefail
+msg_file="$1"
+
+if grep -iE 'co-authored-by:.*(codebuff|claude|gpt|copilot|openai)|generated with.*(codebuff|claude|gpt|copilot|openai)' "$msg_file"; then
+  echo "FAIL: AI attribution trailer found in commit message." >&2
+  exit 1
+fi
+
+# commitlint (if installed)
+if command -v commitlint >/dev/null 2>&1 || [ -x node_modules/.bin/commitlint ]; then
+  COMMITLINT_BIN="${COMMITLINT_BIN:-node_modules/.bin/commitlint}"
+  if [ ! -x "$COMMITLINT_BIN" ]; then
+    COMMITLINT_BIN="$(command -v commitlint)"
+  fi
+  "$COMMITLINT_BIN" --edit "$msg_file" || exit 1
+fi
+
+exit 0

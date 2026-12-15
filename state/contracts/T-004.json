@@ -1,0 +1,97 @@
+{
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "tsc reports no type error",
+      "verify": "bunx tsc --noEmit"
+    },
+    {
+      "id": "AC-2",
+      "statement": "the PRNG unit tests pass",
+      "verify": "bunx vitest run tests/rng.test.ts"
+    },
+    {
+      "id": "AC-3",
+      "statement": "the same seed and the same draw count give the same values",
+      "verify": "bunx vitest run tests/rng.test.ts -t NFR-003"
+    },
+    {
+      "id": "AC-4",
+      "statement": "src/core still imports no engine, DOM, storage or network API",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-001"
+    },
+    {
+      "id": "AC-5",
+      "statement": "the full test suite passes",
+      "verify": "bunx vitest run"
+    },
+    {
+      "id": "AC-6",
+      "statement": "every source and test file is ASCII only",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-005"
+    },
+    {
+      "id": "AC-7",
+      "statement": "the module exports exactly the three named pure functions",
+      "verify": "grep -qF 'export function createRngState' src/core/rng.ts && grep -qF 'export function nextUint32' src/core/rng.ts && grep -qF 'export function nextPerMille' src/core/rng.ts"
+    },
+    {
+      "id": "AC-8",
+      "statement": "the production build still exits 0 and writes dist/index.html",
+      "verify": "bunx vite build && test -f dist/index.html"
+    }
+  ],
+  "artifact_paths": [
+    "src/core/rng.ts",
+    "tests/rng.test.ts"
+  ],
+  "constraints": [
+    "Bun 1.4.5 only: no node, npm or npx command",
+    "no new dependency",
+    "no game rules: this module only draws pseudo-random numbers",
+    "ASCII only in every source and test file (NFR-005)",
+    "src/core/rng.ts has no import statement and no export-from clause (NFR-001)",
+    "integer math only: no Math.random and no floating point in the module",
+    "do not edit src/core/index.ts, tests/core-guard.test.ts, PROJECT.md or any config"
+  ],
+  "context_refs": [
+    "docs/design.md#25-determinism-by-construction",
+    "docs/design.md#8-test-strategy",
+    "PROJECT.md#commands"
+  ],
+  "id": "T-004",
+  "objective": "Add one pure, engine-free core module: a seeded 32-bit PRNG for the simulation, with unit tests that prove repeatability from a seed, output bounds and state advance.",
+  "out_of_scope": [
+    "world state, commands and the tick pipeline",
+    "passerby spawn and any game rule",
+    "the state hash",
+    "content tuning data",
+    "renderer and UI",
+    "docs other than the report"
+  ],
+  "refs": [
+    "NFR-001",
+    "NFR-003"
+  ],
+  "route": "controlled",
+  "signatures": [
+    {
+      "agent": "architect-session",
+      "at": "2026-12-14T00:15:00Z",
+      "digest": "sha256:522d4c26929f115db7984f2939fd2ab8b4bbb21726e7caf56ca675a1252417c3",
+      "role": "architect"
+    },
+    {
+      "agent": "Director",
+      "at": "2026-12-14T00:35:00Z",
+      "digest": "sha256:522d4c26929f115db7984f2939fd2ab8b4bbb21726e7caf56ca675a1252417c3",
+      "role": "director"
+    }
+  ],
+  "stop_conditions": [
+    "a new dependency is needed",
+    "a config file or the core guard must change",
+    "a test cannot pass without an edit outside artifact_paths"
+  ],
+  "version": 1
+}

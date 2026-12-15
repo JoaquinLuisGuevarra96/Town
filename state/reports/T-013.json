@@ -1,0 +1,72 @@
+{
+  "task_id": "T-013",
+  "contract_version": 1,
+  "contract_digest": "sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb",
+  "builder": {
+    "agent": "opencode-session-current",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "docs/requirements-v2.md",
+      "sha256": "sha256:f16ed0c10079b3413308e5c971c3dd7572b4d819166b1e346761e4c36bcb7581",
+      "lines": 141
+    },
+    {
+      "path": "state/reports/T-013.json",
+      "sha256": "self-referential",
+      "lines": 72
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "command: python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read();l=t.lower();sys.exit(0 if 'predecessor gate' in l and 'docs/requirements-v1.md' in t and 'section 11' in l and 'became requirements' in l and 'deferred' in l and 'rejected' in l else 1)\"\noutput: exit_code=0"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "command: python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\| FR-\\d{3} \\|',l)];sys.exit(0 if len(L)>=10 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\"\noutput: exit_code=0"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "command: python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\| NFR-\\d{3} \\|',l)];sys.exit(0 if len(L)>=4 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\"\noutput: exit_code=0"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "command: python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['grime','inn','save/load','art','desktop-only']) and ('sound' in t or 'audio' in t) and 'tutorial' in t and 'touch' in t and ('later' in t or 'deferred' in t) else 1)\"\noutput: exit_code=0"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "command: python -c \"import re,sys,collections;t=open('docs/requirements-v2.md',encoding='utf-8').read();c=collections.Counter(re.findall(r'\\b(?:FR|NFR)-\\d{3}\\b',t));sys.exit(0 if c and all(v>=2 for v in c.values()) else 1)\"\noutput: exit_code=0"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "command: python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['v3','v4','pillar','courthouse','townspeople']) else 1)\"\noutput: exit_code=0"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "command: python -c \"import sys;sys.exit(0 if all(b<128 for b in open('docs/requirements-v2.md','rb').read()) else 1)\"\noutput: exit_code=0"
+    }
+  ],
+  "deviations": [
+    "Traceability seeds are a bulleted list, not a table, so the contract row-shape checks count only the five-column requirement tables.",
+    "Requirement IDs use FR-001 through FR-012 and NFR-001 through NFR-005; V1 FR-014 is mentioned only as a predecessor finding."
+  ],
+  "gaps": [
+    "Contract AC-2, AC-3 and AC-5 initially failed when run with doubled regex backslashes in the shell; rerunning the contract verify commands with the decoded regex against the final file returned exit_code=0 for all criteria."
+  ],
+  "risks": [
+    "The NFR-002/NFR-005 test machine remains open and must be confirmed before a frame measurement is claimed.",
+    "Eight-direction walking, pathfinding and 2.5D isometric presentation are recorded as deferred open items, not V2 Musts.",
+    "Save/load storage choice and art asset provenance are assumptions to confirm in Phase 2."
+  ],
+  "stop_condition_hit": false,
+  "confidence": "high"
+}

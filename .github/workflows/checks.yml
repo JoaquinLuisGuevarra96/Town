@@ -1,0 +1,62 @@
+name: Commit and branch checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check commit messages for AI attribution
+        run: |
+          if git log --format='%B' origin/main..HEAD 2>/dev/null | grep -iE 'co-authored-by:.*(codebuff|claude|gpt|copilot)|generated with.*(codebuff|claude|gpt|copilot)'; then
+            echo "AI attribution trailer found in a commit message."
+            exit 1
+          fi
+          echo "No AI attribution trailers found."
+      - name: Commit-message lint (commitlint)
+        run: |
+          bun install --frozen-lockfile
+          bunx commitlint --from origin/main --to HEAD --verbose
+      - name: Check branch name
+        if: github.event_name == 'pull_request'
+        run: |
+          branch="${{ github.head_ref }}"
+          if ! echo "$branch" | grep -qE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|spike)/[a-z0-9-]+$'; then
+            echo "Branch name '$branch' does not match <type>/<kebab-description>."
+            exit 1
+          fi
+          echo "Branch name OK: $branch"
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Dependency vulnerability scan
+        run: bun audit
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx tsc --noEmit
+      - run: bun run test
+      - name: Code coverage (threshold)
+        run: bun run test:coverage
+      - name: Validate state records
+        run: python scripts/validate-state.py
+      - name: Mutation check
+        run: bash scripts/mutation-check.sh

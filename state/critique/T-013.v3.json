@@ -1,0 +1,76 @@
+{
+  "task_id": "T-013",
+  "contract_digest": "sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb",
+  "reviewer": {
+    "agent": "opencode (big-pickle)",
+    "fresh_context": true,
+    "authored": []
+  },
+  "attempts": [
+    {
+      "target": "contract-and-evidence",
+      "method": "Compared the contract signature digest to state/reports/T-013.v3.json contract_digest. Recomputed docs/requirements-v2.md sha256 and line count with Python and compared them to artifacts_changed. Re-ran AC-1 through AC-7 exactly as listed in state/contracts/T-013.json.",
+      "result": "pass. Contract digest matches sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb. Artifact sha256 is sha256:6efb362eacdab3115fcadf0795bf6d5670c3c8013e88bf138e15fa01b6e20921 and lines=141, matching report v3. AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 and AC-7 all exited 0."
+    },
+    {
+      "target": "verdict-v2-F-001",
+      "method": "Read docs/requirements-v2.md line 12 and section 7 lines 112-121; checked the section 8 heading at line 123.",
+      "result": "pass. Line 12 points deferred items to section 7. Section 7 line 121 holds the deferred-items list; section 8 line 123 is Traceability seeds."
+    },
+    {
+      "target": "verdict-v2-F-002",
+      "method": "Read the V1 lesson 1 row at docs/requirements-v2.md line 33; grepped the artifact for NFR-006; checked the NFR rows and seeds in sections 5 and 8.",
+      "result": "pass. Line 33 carries the process lesson into V2 verification discipline with a verify cell and traceability seed and no NFR-006 reference. NFR-006 does not occur in the artifact; NFR rows and seeds are NFR-001 through NFR-005 only."
+    },
+    {
+      "target": "verdict-v2-F-003",
+      "method": "Read the V1 deviation 7 row at docs/requirements-v2.md line 29; compared it to the Should balancing item at line 51 and docs/requirements-v1.md section 11.4 note 4 lines 221-234; grepped the row for NFR-005 and section 7.",
+      "result": "pass. Line 29 cites the section 3 Should balancing pass and the V1 baseline in docs/requirements-v1.md section 11.4 note 4, and keeps No silent tuning change. It does not cite NFR-005 or a section 7 tuning baseline."
+    },
+    {
+      "target": "verdict-v2-F-004",
+      "method": "Grepped state/reports/T-013.v3.json for the v2 no-incorrect-section-references claim and read corrections_made lines 61-67.",
+      "result": "pass. Report v3 does not assert that no incorrect section references remain. Line 65 explicitly states that it does not repeat that v2 claim and records only the four corrections run in this attempt."
+    },
+    {
+      "target": "earlier-corrections",
+      "method": "Searched docs/requirements-v2.md for eight-direction walking/pathfinding and 2.5D isometric across the Predecessor gate, MoSCoW, assumptions and deferred list. Searched all test-machine references and all NFR-002/NFR-005 labels.",
+      "result": "pass. Lines 27-28, 57-58, 110 and 121 classify both D-024 items as V2 backlog, open and not confirmed V2 scope, with no V3+ target and no confirmed Must. Lines 22 and 88 point the test machine to section 6. Lines 22 and 103 name V1 NFR-002 and V2 NFR-005 clearly; V2 NFR-002 at line 85 remains determinism."
+    },
+    {
+      "target": "requirements-and-traceability",
+      "method": "Counted FR and NFR rows and checked ID, statement, priority, acceptance criteria and verify cell fields. Compared table IDs to section 8 traceability seeds and checked that cited V2 IDs exist.",
+      "result": "pass with low notes. There are 12 FR rows and 5 NFR rows, all with the five required fields. FR-001 through FR-012 and NFR-001 through NFR-005 appear in the seeds. V1 FR-014 appears only as labeled V1 context and twice in total. The three low wording/classification notes are listed below."
+    },
+    {
+      "target": "scope",
+      "method": "Compared state/reports/T-013.v3.json artifacts_changed to the single write path allowed by state/contracts/T-013.correction-brief2.md. Did not inspect files outside the audit3 allow-list.",
+      "result": "pass within available evidence. The report declares only docs/requirements-v2.md as changed. No out-of-scope artifact is declared. git status was not run because the brief limits this review to the listed files."
+    },
+    {
+      "target": "new-medium-high-defects",
+      "method": "Checked every section reference, cited ID and classification statement in docs/requirements-v2.md against the artifact structure and the cited V1/D-024/D-027 sources for contradictions, unconfirmed scope presented as confirmed, or unsupported evidence claims.",
+      "result": "No new medium or high defect found. The remaining notes are low wording/classification issues only."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "docs/requirements-v2.md line 12",
+      "statement": "Section 1 says each deferred item has a named later version in section 7, but section 7 line 121 classifies eight-direction walking/pathfinding and 2.5D isometric presentation as V2 backlog, open and not confirmed V2 scope. Section 7 itself says named later version or backlog, so the line 12 wording is imprecise for those two D-024 items.",
+      "severity": "low"
+    },
+    {
+      "id": "F-002",
+      "target": "docs/requirements-v2.md line 37",
+      "statement": "The Predecessor gate says items marked Deferred name a later version or phase, but rows for V1 note 3 / Dev 6 at lines 27-28 are Deferred with target V2 backlog (open, not confirmed V2 scope; design question), which is neither a later version nor a phase.",
+      "severity": "low"
+    },
+    {
+      "id": "F-003",
+      "target": "docs/requirements-v2.md lines 29 and 37",
+      "statement": "The V1 deviation 7 row is classified Became requirements, but its corrected target is only the Should balancing item at line 51 with no FR or NFR ID. Line 37 says Became requirements items are carried by FR/NFR rows or verification rules, so the classification wording does not match the corrected target.",
+      "severity": "low"
+    }
+  ]
+}

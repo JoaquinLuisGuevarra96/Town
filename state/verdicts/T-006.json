@@ -1,0 +1,56 @@
+{
+  "task_id": "T-006",
+  "contract_version": 1,
+  "attempt": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx tsc --noEmit",
+      "bunx vitest run",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "bunx vite build && test -f dist/index.html",
+      "bunx vitest run tests/first-sale.test.ts -t FR-006",
+      "bunx vitest run tests/first-sale.test.ts -t FR-007",
+      "bunx vitest run tests/first-sale.test.ts -t FR-010",
+      "bunx vitest run tests/first-sale.test.ts -t FR-011"
+    ],
+    "result": "pass"
+  },
+  "audit": "isolated",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "The report lists sha256:unknown for both artifacts instead of the real digests. The recomputed digests (world.ts 72518053..., first-sale.test.ts 529d5593...) match the delivered bytes. This is a report-quality defect, not a code defect.",
+      "action": "correct in the superseding report v2 with real digests and line counts"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "step() clamps wealth to 0 but leaves staff.hired true, so the server keeps auto-moving stock unpaid. Design section 4.3 phase 6 requires the server to quit when unpaid. The report's gaps mention clamping but not the missing quit.",
+      "action": "correction: set staff.hired to false when the wage cannot be paid; add a regression test"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "The suite lacks rejection-path tests for FR-007 and FR-010, and no capacity test. Mutation M2 (removing both capacity guards) survives the full suite. The implementation enforces capacity, but the tests do not pin it.",
+      "action": "correction: add tests for NO_STOCK, SAME_PLACE, SHELF_FULL, COUNTER_FULL, INSUFFICIENT_WEALTH, ALREADY_HIRED, NOT_HIRED, and a multi-tick capacity assertion"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "moveStock does not validate the runtime value of from/to. A cast can move a unit to an unknown place. Normal typed callers cannot express this, so impact is low.",
+      "action": "note only; optional runtime guard"
+    },
+    {
+      "finding_id": "F-005",
+      "valid": true,
+      "reason": "serverAct drains storage into the counter before using shelf stock, while design 5.6 says to fill the counter from the shelf first. Contract AC-9 still passes.",
+      "action": "note only; align source priority with design or record the divergence"
+    }
+  ],
+  "status": "correction_required",
+  "next_step": 3,
+  "notes": "First cold audit in a fresh instance (auditor label cold-auditor, fresh_context true, authored []). Critique file state/critique/T-006.json, verdict issues_found, one blocking finding F-002. All 9 acceptance criteria pass. Gate rerun passed all 9 commands; full suite 5 files / 24 tests. Report v1 digests are sha256:unknown (F-001). Correction scope: F-002 (server unpaid quit) and F-003 (rejection and capacity tests). F-004 and F-005 are low notes. Awaiting correction at step [3]."
+}

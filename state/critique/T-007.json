@@ -1,0 +1,56 @@
+{
+  "task_id": "T-007",
+  "contract_version": 1,
+  "contract_digest": "sha256:8d3757286bd13df94de56afa4005e0e84e6c889708b64ca272d28a1caefbd962",
+  "reviewer": {
+    "agent": "buffy-same-context",
+    "authored": [],
+    "fresh_context": false,
+    "received": [
+      "state/contracts/T-007.json",
+      "state/reports/T-007.json",
+      "src/core/world.ts",
+      "tests/first-sale.test.ts",
+      "tests/core-guard.test.ts",
+      "PROJECT.md",
+      "docs/design.md",
+      "docs/orchestration.md"
+    ]
+  },
+  "verdict": "pass",
+  "blocking_findings": [],
+  "digests": {
+    "contract_recomputed": "sha256:8d3757286bd13df94de56afa4005e0e84e6c889708b64ca272d28a1caefbd962",
+    "artifacts": [
+      {
+        "path": "src/core/world.ts",
+        "recomputed": "sha256:501fb71ddf2015b8eca2a77d7c67328f3bb0b92abe223c980fc4abc86bca498b",
+        "matches_report": true
+      },
+      {
+        "path": "tests/first-sale.test.ts",
+        "recomputed": "sha256:08694102f8dd1c7c6748fc05cd0c1107886c125a5c783408d664902b8eab36dc",
+        "matches_report": true
+      }
+    ]
+  },
+  "verify_commands": [
+    { "id": "AC-1", "command": "bunx tsc --noEmit", "exit_code": 0, "result": "pass", "output": "no output" },
+    { "id": "AC-2", "command": "bunx vitest run", "exit_code": 0, "result": "pass", "output": "5 files passed, 30 tests passed" },
+    { "id": "AC-3", "command": "bunx vitest run tests/core-guard.test.ts -t NFR-001", "exit_code": 0, "result": "pass", "output": "1 passed | 1 skipped" },
+    { "id": "AC-4", "command": "bunx vitest run tests/core-guard.test.ts -t NFR-005", "exit_code": 0, "result": "pass", "output": "1 passed | 1 skipped" },
+    { "id": "AC-5", "command": "bunx vite build && test -f dist/index.html", "exit_code": 0, "result": "pass", "output": "build ok" },
+    { "id": "AC-6", "command": "bunx vitest run tests/first-sale.test.ts -t FR-008", "exit_code": 0, "result": "pass", "output": "1 passed | 15 skipped" },
+    { "id": "AC-7", "command": "bunx vitest run tests/first-sale.test.ts -t FR-009", "exit_code": 0, "result": "pass", "output": "1 passed | 15 skipped" }
+  ],
+  "scope": {
+    "allowed_artifact_paths": ["src/core/world.ts", "tests/first-sale.test.ts"],
+    "changed_source_or_test_paths": ["src/core/world.ts", "tests/first-sale.test.ts"],
+    "outside_artifact_paths": []
+  },
+  "findings": [],
+  "notes": [
+    "Review ran same-context (fresh_context false) because the opencode CLI is not available.",
+    "Delivery is implemented before server, per the design note in 4.3. The numbered list in 4.3 shows server then delivery; Director should confirm which order is intended."
+  ]
+}

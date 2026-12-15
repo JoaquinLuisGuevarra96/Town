@@ -1,0 +1,33 @@
+{
+  "task_id": "T-010",
+  "contract_version": 1,
+  "contract_digest": "sha256:2a9c2a28a089e94369fc5bd09be5acc98d3bec60f1acbff7417eec73313cfa44",
+  "builder": {"agent": "planner-session-10", "fresh_context": false},
+  "artifacts_changed": [
+    {
+      "path": "tests/core-guard.test.ts",
+      "digest": "sha256:bbddbe4c023b279c7f74f6d86d79b04c0820fbd3687b2be8aa9bc3b6a5ce92dc",
+      "lines": "+43/-0"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "bunx vitest run -t NFR-004: 1 test passed. Mutation probe: a planted localStorage.getItem call in src/main.ts made the same command exit 1 (log tmp/nfr004-probe.log)."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bun run test: 5 files, 32 tests passed. bunx tsc --noEmit: exit 0."
+    }
+  ],
+  "deviations": [],
+  "gaps": [
+    "The check is static. It cannot prove that a future save feature has no runtime storage write, only that no storage API appears in src or the page today.",
+    "The UI pattern is a word match on save and load. A label in another language or a symbol button would not be caught."
+  ],
+  "risks": ["A future V2 save feature will fail this guard until the guard and the requirement are both revised, as designed."],
+  "stop_condition_hit": null,
+  "confidence": "high"
+}

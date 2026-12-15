@@ -1,0 +1,182 @@
+{
+  "task_id": "T-006",
+  "contract_version": 1,
+  "contract_digest": "sha256:cde8afc31953dd199059d7a3f488a80b22b8340f3a714a7668211e983f2a6b24",
+  "reviewer": {
+    "agent": "buffy-same-context",
+    "authored": [],
+    "fresh_context": false,
+    "received": [
+      "state/contracts/T-006.json",
+      "state/reports/T-006.json",
+      "state/reports/T-006.v2.json",
+      "state/critique/T-006.json",
+      "state/verdicts/T-006.json",
+      "src/core/world.ts",
+      "tests/first-sale.test.ts",
+      "tests/core-guard.test.ts",
+      "PROJECT.md",
+      "docs/design.md",
+      "docs/orchestration.md"
+    ]
+  },
+  "verdict": "pass",
+  "blocking_findings": [],
+  "digests": {
+    "method": "sha256 over the contract JSON with signatures set to [] and all object keys sorted lexicographically, UTF-8 compact serialization with no trailing newline",
+    "contract_recomputed": "sha256:cde8afc31953dd199059d7a3f488a80b22b8340f3a714a7668211e983f2a6b24",
+    "contract_matches_signatures": true,
+    "artifacts": [
+      {
+        "path": "src/core/world.ts",
+        "recomputed": "sha256:1269072827bdc9229647543b6b08baacd2f9cec0c65b274ba67881e94789053c",
+        "bytes": 14768,
+        "report_v2": "sha256:1269072827bdc9229647543b6b08baacd2f9cec0c65b274ba67881e94789053c",
+        "matches_report_v2": true
+      },
+      {
+        "path": "tests/first-sale.test.ts",
+        "recomputed": "sha256:cfd25c381b70e814a275b6619328718e7c85a60f17d622f4298097ca1e90d34b",
+        "bytes": 11340,
+        "report_v2": "sha256:cfd25c381b70e814a275b6619328718e7c85a60f17d622f4298097ca1e90d34b",
+        "matches_report_v2": true
+      }
+    ]
+  },
+  "verify_commands": [
+    {
+      "id": "AC-1",
+      "command": "bunx tsc --noEmit",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "no output"
+    },
+    {
+      "id": "AC-2",
+      "command": "bunx vitest run",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "5 files passed, 27 tests passed"
+    },
+    {
+      "id": "AC-3",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-4",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-5",
+      "command": "bunx vite build && test -f dist/index.html",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "vite build exited 0 and dist/index.html exists"
+    },
+    {
+      "id": "AC-6",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-006",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "1 passed | 12 skipped"
+    },
+    {
+      "id": "AC-7",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-007",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "2 passed | 11 skipped"
+    },
+    {
+      "id": "AC-8",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-010",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "2 passed | 11 skipped"
+    },
+    {
+      "id": "AC-9",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-011",
+      "exit_code": 0,
+      "result": "pass",
+      "output": "2 passed | 11 skipped"
+    }
+  ],
+  "scope": {
+    "allowed_artifact_paths": [
+      "src/core/world.ts",
+      "tests/first-sale.test.ts"
+    ],
+    "changed_source_or_test_paths": [
+      "src/core/world.ts",
+      "tests/first-sale.test.ts"
+    ],
+    "outside_artifact_paths": [],
+    "note": "Only the two artifact paths changed as source/test. State records (PLAN.md, SESSION_LOG.md, TASKS.md) are SCO process files, not Executor artifacts."
+  },
+  "f002_closure": {
+    "check": "world with wealth 0 and staff.hired true, one step => wealth 0 and staff.hired false; subsequent ticks do not run serverAct",
+    "result": "pass",
+    "evidence": "FR-010 unpaid-quit test passes; manual probe confirms staff.hired false after step and no auto-move on following ticks"
+  },
+  "f003_closure": {
+    "check": "rejection tests exist and pass (NO_STOCK, SAME_PLACE, SHELF_FULL, COUNTER_FULL, INSUFFICIENT_WEALTH, ALREADY_HIRED, NOT_HIRED) and a multi-tick capacity assertion",
+    "result": "pass",
+    "evidence": "FR-007 test now 2 passed (includes rejection paths); FR-010 test now 2 passed (includes rejection paths); FR-011 capacity test passes over 300 ticks with 100 storage units"
+  },
+  "f001_closure": {
+    "check": "report v2 lists real digests and line counts, not sha256:unknown",
+    "result": "pass",
+    "evidence": "state/reports/T-006.v2.json artifacts_changed digests match recomputed hashes; lines +163/-2 and +162/-1"
+  },
+  "findings": [
+    {
+      "id": "F-004",
+      "target": "FR-006 / I5",
+      "statement": "moveStock does not validate the runtime value of the target place. A caller that casts an invalid string to Place can move a unit to an unknown place. Normal typed callers cannot express this, so impact is low.",
+      "severity": "low",
+      "blocking": false,
+      "evidence": "src/core/world.ts moveStock uses from/to as Place without a runtime guard; probe with a cast can set place to an arbitrary string.",
+      "action": "note only; optional runtime guard. Carried as a low note."
+    },
+    {
+      "id": "F-005",
+      "target": "FR-011 / design 5.6 ordering",
+      "statement": "serverAct drains storage into the counter before using shelf stock, while design 5.6 says to fill the counter from the shelf first and then the shelf from storage. Contract AC-9 still passes.",
+      "severity": "low",
+      "blocking": false,
+      "evidence": "src/core/world.ts serverAct checks storage before shelf when filling the counter.",
+      "action": "note only; align source priority with design or record the divergence. Carried as a low note."
+    }
+  ],
+  "mutation_probes": [
+    {
+      "id": "M3",
+      "mutation": "Revert F-002 fix: clamp wealth to 0 without un-hiring the server.",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-010",
+      "result": "caught: 1 failed (FR-010 unpaid-quit assertion), 1 passed; exit 1",
+      "restored": true,
+      "restored_world_sha256": "sha256:1269072827bdc9229647543b6b08baacd2f9cec0c65b274ba67881e94789053c"
+    },
+    {
+      "id": "M4",
+      "mutation": "Remove both serverAct capacity guards (always-true bounds).",
+      "command": "bunx vitest run tests/first-sale.test.ts -t FR-011",
+      "result": "caught: 1 failed (FR-011 capacity assertion), 1 passed; exit 1",
+      "restored": true,
+      "restored_world_sha256": "sha256:1269072827bdc9229647543b6b08baacd2f9cec0c65b274ba67881e94789053c"
+    }
+  ],
+  "notes": [
+    "This review ran same-context (fresh_context false) because the opencode CLI is not available in this environment; the critique is weaker evidence than an isolated review and is recorded as such.",
+    "F-002, F-003 and F-001 from audit 1 are closed. F-004 and F-005 remain low, non-blocking notes, carried forward.",
+    "All 9 acceptance criteria pass. Full suite: 5 files, 27 tests passed.",
+    "Temporary mutation backups were removed from tmp/."
+  ]
+}

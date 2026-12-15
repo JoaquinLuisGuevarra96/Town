@@ -1,0 +1,56 @@
+{
+  "task_id": "T-008",
+  "contract_version": 1,
+  "contract_digest": "sha256:2f6466c28d798fd8fb4c43070d0e7fb91fd799d5981e3b446e19d23dbbe7bc1f",
+  "reviewer": {
+    "agent": "buffy-same-context",
+    "authored": [],
+    "fresh_context": false,
+    "received": [
+      "state/contracts/T-008.json",
+      "state/reports/T-008.json",
+      "src/core/world.ts",
+      "tests/first-sale.test.ts",
+      "tests/core-guard.test.ts",
+      "PROJECT.md",
+      "docs/design.md",
+      "docs/orchestration.md"
+    ]
+  },
+  "verdict": "pass",
+  "blocking_findings": [],
+  "digests": {
+    "contract_recomputed": "sha256:2f6466c28d798fd8fb4c43070d0e7fb91fd799d5981e3b446e19d23dbbe7bc1f",
+    "artifacts": [
+      {
+        "path": "src/core/world.ts",
+        "recomputed": "sha256:49064aaea58e398f8d63794c24d71c641fcb4e787bff7387afb326c8fa824544",
+        "matches_report": true
+      },
+      {
+        "path": "tests/first-sale.test.ts",
+        "recomputed": "sha256:77464b4e0ec7857806adbf067ad6907c6f9e4668027720400f70470a235c8e4c",
+        "matches_report": true
+      }
+    ]
+  },
+  "verify_commands": [
+    { "id": "AC-1", "command": "bunx tsc --noEmit", "exit_code": 0, "result": "pass", "output": "no output" },
+    { "id": "AC-2", "command": "bunx vitest run", "exit_code": 0, "result": "pass", "output": "5 files passed, 32 tests passed" },
+    { "id": "AC-3", "command": "bunx vitest run tests/core-guard.test.ts -t NFR-001", "exit_code": 0, "result": "pass", "output": "1 passed | 1 skipped" },
+    { "id": "AC-4", "command": "bunx vitest run tests/core-guard.test.ts -t NFR-005", "exit_code": 0, "result": "pass", "output": "1 passed | 1 skipped" },
+    { "id": "AC-5", "command": "bunx vite build && test -f dist/index.html", "exit_code": 0, "result": "pass", "output": "build ok" },
+    { "id": "AC-6", "command": "bunx vitest run tests/first-sale.test.ts -t FR-013", "exit_code": 0, "result": "pass", "output": "1 passed | 17 skipped" },
+    { "id": "AC-7", "command": "bunx vitest run tests/first-sale.test.ts -t FR-014", "exit_code": 0, "result": "pass", "output": "1 passed | 17 skipped" }
+  ],
+  "scope": {
+    "allowed_artifact_paths": ["src/core/world.ts", "tests/first-sale.test.ts"],
+    "changed_source_or_test_paths": ["src/core/world.ts", "tests/first-sale.test.ts"],
+    "outside_artifact_paths": []
+  },
+  "findings": [],
+  "notes": [
+    "Review ran same-context (fresh_context false) because the opencode CLI is not available.",
+    "OpenCode CLI binary saved at /c/Users/joaqu/.bun/install/global/node_modules/@opencode/cli-windows-x64/bin/opencode.exe (276 MB)."
+  ]
+}

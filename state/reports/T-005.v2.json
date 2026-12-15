@@ -1,0 +1,91 @@
+{
+  "task_id": "T-005",
+  "contract_version": 1,
+  "contract_digest": "sha256:b8f7cd1297b5c7047f801aa94c008c2ef48e0837cfc1b899416a9fee1ea3a5ea",
+  "correction_of_finding": "F-002",
+  "executor": {
+    "instance_label": "not-provided",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "tests/first-sale.test.ts",
+      "digest": "sha256:BDE2D0A30B861E58BDF29AF36C01589AC3663B47FF245A057871E6D2CE8D5BA5",
+      "lines": 141
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "Ran `bunx tsc --noEmit` (exit 0, no type errors)."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run` (exit 0, 5 test files passed, 20 tests passed)."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/core-guard.test.ts -t NFR-001` (exit 0, 1 passed, 1 skipped)."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/core-guard.test.ts -t NFR-005` (exit 0, 1 passed, 1 skipped)."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "Ran `bunx vite build; if ($LASTEXITCODE -eq 0) { Test-Path dist/index.html }` in PowerShell (build exited 0, Test-Path returned True)."
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-001` (exit 0, 1 passed, 5 skipped)."
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-002` (exit 0, 1 passed, 5 skipped)."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-003` (exit 0, 1 passed, 5 skipped). The road-spawn assertion in tests/first-sale.test.ts:54 was changed from the tautological `p.tile.y === world.grid.roadRow || p.path.length > 0` to `p.path.length > 0 && p.path[0].y === world.grid.roadRow`, so it now requires the first path step to sit on the road row."
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-004` (exit 0, 1 passed, 5 skipped)."
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-005` (exit 0, 1 passed, 5 skipped)."
+    },
+    {
+      "id": "AC-11",
+      "status": "pass",
+      "evidence": "Ran `bunx vitest run tests/first-sale.test.ts -t FR-012` (exit 0, 1 passed, 5 skipped)."
+    },
+    {
+      "id": "AC-12",
+      "status": "not_run",
+      "evidence": "Director-judgement criterion; not verifiable by automated command in this run. Requires a Director session note confirming placement."
+    }
+  ],
+  "deviations": [
+    "AC-5 verify command used PowerShell-equivalent sequencing (`bunx vite build; if ($LASTEXITCODE -eq 0) { Test-Path dist/index.html }`) because `&&` is not a valid statement separator in the available PowerShell. The build exited 0 and dist/index.html exists.",
+    "Scope narrowed to the single F-002 correction required by the brief: only tests/first-sale.test.ts changed, so artifacts_changed lists that file alone. src/core/world.ts was not edited and its SHA256 remains ABD2AA8A87FF00252D78E0F22AB2567AAE899880470D0B23B929E9385D9F9588."
+  ],
+  "gaps": [
+    "AC-12 (director judgement on placement) not verified."
+  ],
+  "risks": [
+    "The FR-003 assertion now depends on the first element of the passerby path being the first movement step from the road spawn; if path construction order changes, this test will need review.",
+    "F-001 (contract digest vs on-disk bytes) is outside this correction scope and remains as recorded in state/critique/T-005.json."
+  ],
+  "stop_condition_hit": null
+}

@@ -1,0 +1,72 @@
+{
+  "task_id": "T-013",
+  "contract_digest": "sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb",
+  "reviewer": {
+    "agent": "opencode (big-pickle)",
+    "fresh_context": true,
+    "authored": []
+  },
+  "attempts": [
+    {
+      "target": "contract-and-evidence",
+      "method": "Compared state/contracts/T-013.json digest/signatures to report contract_digest (sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb). Recomputed docs/requirements-v2.md sha256 and line count; compared to state/reports/T-013.v2.json. Re-ran AC-1..AC-7 verify commands from the contract.",
+      "result": "pass. Digests match (contract/report/artifact sha256:787245539b8b72b571c3f4b645aed05f885b3162d7415ad6015dd555317bfe13, 141 lines). AC-1..AC-7 all exit 0."
+    },
+    {
+      "target": "F-001-correction",
+      "method": "Searched docs/requirements-v2.md for D-024 items (8-direction walking/pathfinding, 2.5D isometric). Checked Predecessor gate rows (lines 27-28), MoSCoW rows (lines 57-58), assumption (line 110), and deferred list (line 121) for V3+/confirmed V2 scope wording.",
+      "result": "pass. All four locations classify both items as V2 backlog (open, not confirmed V2 scope) with no V3+ target and no confirmed V2 Must."
+    },
+    {
+      "target": "F-002-correction",
+      "method": "Searched for 'see section' references and for 'test machine' mentions. Verified NFR-005 (line 88) and Predecessor gate Dev 1 (line 22) point to section 6; confirmed section 7 is Roadmap and deferred items and section 6 contains the open test-machine assumption.",
+      "result": "pass for the prior F-002 test-machine references. Lines 22 and 88 reference section 6; no test-machine reference points to section 7. (A different wrong section reference is reported as F-001.)"
+    },
+    {
+      "target": "F-004-correction",
+      "method": "Inspected all NFR-002 and test-machine mentions. Confirmed V2 NFR-002 is determinism (line 85) while test-machine label uses 'V1 NFR-002 / V2 NFR-005' (lines 22, 103).",
+      "result": "pass. No conflated 'NFR-002 / NFR-005 test machine' label remains; V2 NFR-002 determinism is distinct."
+    },
+    {
+      "target": "residual-cross-references",
+      "method": "Enumerated all 'section N' references (lines 4,12,16,22,29,88). Checked each target section exists/matches content. Cross-checked V1 Dev 7 and V1 lesson 1 against docs/requirements-v1.md section 11 (11.8 row 7, 11.6 lesson 1, 11.4 notes). Checked cited IDs exist in V2 rows/seeds.",
+      "result": "issues found. Line 12 points deferred items to section 8 but section 8 is Traceability seeds (deferred list is section 7/section 3). Line 29 claims 'tuning baseline in section 7' but section 7 contains no tuning baseline. Line 33 cites NFR-006 as a carried V2 requirement but V2 defines no NFR-006 row/seed."
+    },
+    {
+      "target": "requirements-traceability",
+      "method": "Counted FR/NFR rows (12 FR, 5 NFR) and checked field completeness. Counted FR/NFR ID occurrences and compared table IDs vs traceability seeds. Checked for vague/contradictory/unconfirmed-as-confirmed scope.",
+      "result": "structure pass for defined V2 rows. FR-001..FR-012 and NFR-001..NFR-005 appear in table and traceability seeds with binary-ish acceptance criteria and verify cells. FR-014 appears twice only as explicitly labeled V1 FR-014 (acceptable context). Residual issue: NFR-006 appears twice (lines 23,33) but has no V2 table row/seed (F-002)."
+    },
+    {
+      "target": "scope",
+      "method": "Reviewed report artifacts_changed (only docs/requirements-v2.md) and git status for task files. Confirmed no non-allowed artifact was reported as changed by Builder.",
+      "result": "pass. Report declares only docs/requirements-v2.md changed. Visible task files are untracked T-013 records/requirements doc; no Builder change outside artifact path evidenced."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "residual-cross-reference",
+      "statement": "docs/requirements-v2.md line 12 says 'Each deferred item has a named later version in section 8.' Section 8 (line 123) is 'Traceability seeds'; the deferred-items list is in section 7 (line 121) and Won't items are also in section 3. The section reference is wrong.",
+      "severity": "low"
+    },
+    {
+      "id": "F-002",
+      "target": "predecessor-gate / traceability",
+      "statement": "Predecessor gate row for V1 lesson 1 (line 33) says 'Became requirements ... NFR-006 and traceability seeds require named evidence.' V2 defines no NFR-006 requirement row and no NFR-006 traceability seed (NFR rows/seeds are NFR-001..NFR-005 only). NFR-006 appears only at line 23 (V1 Dev 2, deferred browser smoke) and line 33, so the line-33 mapping is dangling/misleading as a V2 carried requirement. The cited V1 lesson exists (docs/requirements-v1.md section 11.6 lesson 1), but the V2 requirement/traceability mapping is not concrete.",
+      "severity": "medium"
+    },
+    {
+      "id": "F-003",
+      "target": "residual-cross-reference",
+      "statement": "Predecessor gate row for V1 Dev 7 (line 29) says 'V2 balancing pass tracked as NFR-005 and the tuning baseline in section 7; no silent tuning change.' Section 7 (Roadmap and deferred items, lines 112-122) contains no tuning baseline; it lists versions and deferred items. The balancing pass is tracked by NFR-005/section 3, but the 'tuning baseline in section 7' reference is not supported by section 7 content.",
+      "severity": "low"
+    },
+    {
+      "id": "F-004",
+      "target": "evidence",
+      "statement": "state/reports/T-013.v2.json corrections_made claims 'Verified no remaining incorrect \"see section N\" references; the only \"section 7\" mention is the valid roadmap/tuning-baseline reference in the Dev 7 row.' This is inaccurate: line 12 contains an incorrect section reference ('section 8' for deferred items) and the Dev 7 row's 'section 7' tuning-baseline reference is not supported by section 7 content (F-003).",
+      "severity": "low"
+    }
+  ]
+}

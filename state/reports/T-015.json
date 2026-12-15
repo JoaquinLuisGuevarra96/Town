@@ -1,0 +1,37 @@
+{
+  "task_id": "T-015",
+  "contract_version": 1,
+  "contract_digest": "sha256:435fd7fea0a810f1a95de35ede8ad68df8901e9f4c65cac8f4fdd931a8973969",
+  "builder": {
+    "agent": "planner-session",
+    "fresh_context": false
+  },
+  "artifacts_changed": [
+    {
+      "path": "docs/design.md",
+      "digest": "sha256:06f9f8b43c6e1563127dd25194b34d1eeab7f92fa474495dbff40176c0fbe299",
+      "lines": "V2 Design section added"
+    }
+  ],
+  "criteria_results": [
+    {"id": "AC-1", "status": "pass", "evidence": "python check for '## V2 Design': exit 0"},
+    {"id": "AC-2", "status": "pass", "evidence": "python check for FR-001 to FR-012 and NFR-001 to NFR-006 in the V2 section: exit 0"},
+    {"id": "AC-3", "status": "pass", "evidence": "python check for D-024 in the V2 section: exit 0"},
+    {"id": "AC-4", "status": "pass", "evidence": "python check for save storage, localStorage, or IndexedDB in the V2 section: exit 0"},
+    {"id": "AC-5", "status": "pass", "evidence": "python check for provenance in the V2 section: exit 0"},
+    {"id": "AC-6", "status": "pass", "evidence": "python check for grime and inn in the V2 section: exit 0"},
+    {"id": "AC-7", "status": "pass", "evidence": "python check for open decisions in the V2 section: exit 0"}
+  ],
+  "deviations": [],
+  "gaps": [
+    "NFR-002 test machine remains open.",
+    "D-024 scope remains open and is recorded as not confirmed for V2.",
+    "Cold review did not complete; opencode timed out."
+  ],
+  "risks": [
+    "Art palette and tuning values are not final.",
+    "Save storage choice is recorded but not implemented."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "medium"
+}

@@ -1,0 +1,48 @@
+{
+  "task_id": "T-011",
+  "contract_version": 1,
+  "contract_digest": "sha256:5556007098850bb7bff786a2cc81763584056ab2921558ef2609cba805d9e5d1",
+  "builder": { "agent": "planner-session-10", "fresh_context": false },
+  "artifacts_changed": [
+    {
+      "path": "src/main.ts",
+      "digest": "sha256:d25b0abd0f47411123c47a38d359898ef12fa25a59f11a77048522f495cb5382",
+      "lines": "+105/-15"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "The canvas height is now CANVAS_H = KEYS_Y + KEYS_LINES * KEYS_LINE_H + 14 and the game config uses height: CANVAS_H. With GRID_H 9: HUD_Y 300, KEYS_Y 450, CANVAS_H 534. The old build drew the key help at y=560 on a 408 pixel canvas, so the line was outside the canvas and invisible."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "updateGhost runs on pointermove and calls placeTavern(this.world, { x, y }) as the probe, so the preview uses the core rule and cannot drift from it. The ghost is green (0x3fa34d) when the core accepts and red (0xc0392b) when it rejects, and it hides after placement."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "nextStep() returns 'next: press H to hire the server (25) so the counter refills' when the phase is trading, no server is hired and the counter is empty. This is the exact stall the Director hit: wealth 47 is one sale (40 start + 7), and with no server the counter never refills."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "bunx tsc --noEmit exit 0. bun run test: 5 files, 32 tests pass. bun run build exit 0; dist/assets/index-DZAyKzw5.js 1206.41 kB, gzip 322.54 kB."
+    }
+  ],
+  "deviations": [
+    "The task was authored after the play pass reported the defect, not before it. Direct route, as with T-009 and T-010."
+  ],
+  "gaps": [
+    "The Planner has not seen the rendered result. The layout numbers fit inside the canvas by construction, but the Director is the check for how it looks.",
+    "The placement preview shows the footprint only. It does not show which tiles are blocked by something else, because nothing else is placed in V1.",
+    "The stall prompt names the server but does not hire it. The player still makes the choice, which is intended."
+  ],
+  "risks": [
+    "A taller canvas changes the page layout. index.html centres the game, so the panel moves down by 126 pixels on a 720 pixel window. It still fits."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "high for the code change, unverified for the look"
+}

@@ -1,0 +1,62 @@
+{
+  "task_id": "T-004",
+  "contract_version": 1,
+  "attempt": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx tsc --noEmit",
+      "bunx vitest run tests/rng.test.ts",
+      "bunx vitest run tests/rng.test.ts -t NFR-003",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "bunx vitest run",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "grep -qF 'export function createRngState' src/core/rng.ts && grep -qF 'export function nextUint32' src/core/rng.ts && grep -qF 'export function nextPerMille' src/core/rng.ts",
+      "bunx vite build && test -f dist/index.html"
+    ],
+    "result": "pass"
+  },
+  "audit": "isolated",
+  "admiral": "none",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "Architect probe confirms nextUint32(0) returns 0 and nextPerMille(0) returns {state:0, roll:0}, so the state does not advance. The module states that the state is never 0, but nothing enforces it. A silent all-zero stream is a determinism hazard.",
+      "action": "correction"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "Seed coercion with >>> 0 is intended by the contract ('take any integer seed'), and tsc cannot reject a number at runtime in JavaScript. Seeds 0 and 0x9e3779b9 collide because of the zero-seed map. The weak point is the documented contract of the function, not a bug in the draws.",
+      "action": "note; the module comment must state the accepted seed forms, and a range check belongs to a later task"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "The test named 'nextPerMille covers every bucket' bins by 100 and checks 10 coarse buckets, so a generator with 10 outcomes passes. The Architect measured 1000 distinct rolls in 100000 draws from seed 7, so the stronger check is cheap and stable.",
+      "action": "correction"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "The AC-7 command is a presence check. Inspection of the delivered file shows exactly three export functions and one const, so the criterion holds, but the command alone cannot prove it.",
+      "action": "note; AC-7 is not changed, because a changed criterion is a re-plan"
+    },
+    {
+      "finding_id": "F-005",
+      "valid": false,
+      "reason": "TODO.md was modified by the Architect at session open (SESSION_LOG row 51) before T-004 became active. The Executor wrote only the two artifact paths. This is not a scope violation by the delivery.",
+      "action": "none"
+    },
+    {
+      "finding_id": "F-006",
+      "valid": true,
+      "reason": "The Auditor showed that a non-random +1 counter passes all six tests. The tests prove determinism, bounds and advance, but not that the draws come from the named algorithm. A wrong algorithm would ship green.",
+      "action": "correction"
+    }
+  ],
+  "status": "correction_required",
+  "next_step": 3,
+  "notes": "Cold audit ran in a fresh OpenCode instance (auditor filed 'opencode:big-pickle', fresh_context true, authored []). Critique file state/critique/T-004.json, sha256 6685a4381b462bf8ed634236bfa63966deb9d8a6947e3af50316982321784174. All six findings are adjudicated: three corrections (F-001, F-003, F-006) inside the existing artifact paths, two notes (F-002, F-004), one invalid (F-005). No acceptance criterion changes, no artifact path changes and no decomposition change, so this is a correction and not a re-plan. The correction round is attempt 2. Remaining gap after the correction: seed range is not validated at runtime."
+}

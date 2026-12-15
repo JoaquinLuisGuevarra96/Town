@@ -1,0 +1,42 @@
+{
+  "task_id": "T-013",
+  "contract_version": 1,
+  "attempt": 3,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read();l=t.lower();sys.exit(0 if 'predecessor gate' in l and 'docs/requirements-v1.md' in t and 'section 11' in l and 'became requirements' in l and 'deferred' in l and 'rejected' in l else 1)\"",
+      "python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\\\| FR-\\\\d{3} \\\\|',l)];sys.exit(0 if len(L)>=10 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\"",
+      "python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\\\| NFR-\\\\d{3} \\\\|',l)];sys.exit(0 if len(L)>=4 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\"",
+      "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['grime','inn','save/load','art','desktop-only']) and ('sound' in t or 'audio' in t) and 'tutorial' in t and 'touch' in t and ('later' in t or 'deferred' in t) else 1)\"",
+      "python -c \"import re,sys,collections;t=open('docs/requirements-v2.md',encoding='utf-8').read();c=collections.Counter(re.findall(r'\\\\b(?:FR|NFR)-\\\\d{3}\\\\b',t));sys.exit(0 if c and all(v>=2 for v in c.values()) else 1)\"",
+      "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['v3','v4','pillar','courthouse','townspeople']) else 1)\"",
+      "python -c \"import sys;sys.exit(0 if all(b<128 for b in open('docs/requirements-v2.md','rb').read()) else 1)\""
+    ],
+    "result": "pass"
+  },
+  "review": "isolated",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "Section 1 says each deferred item has a named later version in section 7. The section 7 list does name each target, but two D-024 items are V2 backlog rather than a later version. The wording is imprecise, not missing.",
+      "action": "note only (low); section 7 gives the exact classification"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "The Predecessor gate summary says Deferred items name a later version or phase. Two rows name the V2 backlog instead. The row-level classification is clear and matches D-024.",
+      "action": "note only (low)"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "The V1 deviation 7 row is marked Became requirements, but its target is the section 3 Should balancing item, which has no FR or NFR ID. The summary line says became requirements are carried by FR/NFR rows or verification rules. The target is still named as a section 3 requirement.",
+      "action": "note only (low); the Should item is visible in section 3"
+    }
+  ],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "Third cold review ran in a fresh OpenCode instance (opencode (big-pickle), fresh_context true, authored []). Critique state/critique/T-013.v3.json. No medium or high defect found. Earlier corrections are verified: F-001/F-002/F-004 from review 1 and F-001/F-002/F-003/F-004 from review 2. Low notes F-001, F-002 and F-003 above are non-blocking per orchestration section 10 N3. Gate rerun 7/7 pass. Artifact docs/requirements-v2.md sha256 6efb362eacdab3115fcadf0795bf6d5670c3c8013e88bf138e15fa01b6e20921, report state/reports/T-013.v3.json. Awaiting Director acceptance at step [7]."
+}

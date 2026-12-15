@@ -1,0 +1,18 @@
+{
+  "task_id": "T-014",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read();sys.exit(0 if 'Each deferred item has a named target in section 7: a later version or the V2 backlog.' in t else 1)\"",
+      "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read();sys.exit(0 if 'Items marked \\\"Deferred\\\" name where the item is handled: a later version, a later phase or pass, the V2 backlog, or standing audit practice.' in t else 1)\"",
+      "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read();sys.exit(0 if '| NFR-006 |' in t and 'NFR-006: Director review of the balancing pass note against the V1 baseline measurement' in t else 1)\""
+    ],
+    "result": "pass"
+  },
+  "review": "none",
+  "adjudications": [],
+  "status": "accepted",
+  "next_step": 8,
+  "notes": "Direct route. The Planner signature alone completes co-signing (S2), and a passing gate with an accepted verdict auto-accepts the delivery (section 5). The accepted T-013 records were not edited; T-014 records this later wording and traceability fix."
+}

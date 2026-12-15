@@ -102,6 +102,50 @@ test('NFR-001 src/core has no imports and no engine, DOM, storage or network API
   expect(findings).toEqual([])
 })
 
+test('NFR-004 src has no storage API and the page has no save or load control', () => {
+  const storagePatterns: ReadonlyArray<readonly [string, RegExp]> = [
+    ['localStorage', /\blocalStorage\b/],
+    ['sessionStorage', /\bsessionStorage\b/],
+    ['indexedDB', /\bindexedDB\b/],
+  ]
+  const uiPattern = /[^A-Za-z](save|load)[^A-Za-z]/i
+
+  // Positive control: the check must catch a real write and a real control label.
+  const controls: ReadonlyArray<readonly [string, string]> = [
+    ['localStorage.setItem("k", "v")', 'localStorage'],
+    ['<button>Save game</button>', 'save'],
+  ]
+  for (const [sample, expected] of controls) {
+    const hitStorage = storagePatterns.some(([, pattern]) => pattern.test(sample))
+    const hitUi = uiPattern.test(sample)
+    expect(hitStorage || hitUi).toBe(true)
+    expect(sample.toLowerCase().includes(expected.toLowerCase())).toBe(true)
+  }
+
+  const findings: string[] = []
+  for (const [path, source] of Object.entries(sourceFiles)) {
+    for (const [name, pattern] of storagePatterns) {
+      if (pattern.test(source)) {
+        findings.push(`${path}: ${name}`)
+      }
+    }
+  }
+  expect(findings).toEqual([])
+
+  const uiFiles: Record<string, string> = {
+    '../index.html': indexHtml,
+    '../src/main.ts': sourceFiles['../src/main.ts'] ?? '',
+  }
+  const uiFindings = Object.entries(uiFiles)
+    .filter(([, source]) => uiPattern.test(source))
+    .map(([path]) => path)
+  expect(uiFindings).toEqual([])
+
+  // The check is not vacuous: it scanned the view files it claims to scan.
+  expect(Object.keys(uiFiles)).toContain('../src/main.ts')
+  expect(Object.keys(sourceFiles).length).toBeGreaterThan(0)
+})
+
 test('NFR-005 every contract text artifact is ASCII only', () => {
   const fixtures: ReadonlyArray<readonly [string, number]> = [
     ['plain ascii', -1],

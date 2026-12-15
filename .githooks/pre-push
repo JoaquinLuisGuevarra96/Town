@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Pre-push checks: full test suite + typecheck.
+set -euo pipefail
+
+echo "[pre-push] typecheck..."
+bunx tsc --noEmit
+
+echo "[pre-push] running full test suite..."
+bun run test
+
+echo "[pre-push] OK"

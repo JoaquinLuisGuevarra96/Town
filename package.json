@@ -7,12 +7,19 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "mutation-check": "bash scripts/mutation-check.sh",
+    "validate-state": "python scripts/validate-state.py",
+    "lint:commits": "commitlint --from origin/main --to HEAD"
   },
   "dependencies": {
     "phaser": "3.90.0"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2"

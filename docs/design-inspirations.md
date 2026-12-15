@@ -1,7 +1,7 @@
 # Design inspirations
 
 **Status:** Design input, not canon. Feeds `docs/requirements-v1.md`.
-**Scope:** The two games the Director named, plus a short genre comparison.
+**Scope:** The three games the Director named, plus a short genre comparison.
 **Sources:** Game wikis, guides and developer interviews. Links inline.
 
 ## 1. Retail Tycoon 2 (Roblox) — the shop loop
@@ -96,3 +96,27 @@ No accumulating pressure, no second building, no pillar beyond wealth, no save/l
 - Rating and pressure must be readable from the map, not only from a panel.
 - Stock has a place. A unit of stock is an entity with a location, so the player can find the chain on the map.
 - No state ends the game. Every shut-down state (0 residents, no money) must keep a way back.
+
+## 7. Don't Starve Together - the 2.5D isometric look
+
+Added 2026-12-14 at the Director's request, after the M5 play pass. This is a presentation input, not a V1 scope change.
+
+Klei's Don't Starve Together draws a 3D-looking world from 2D art. The ground is a fixed isometric grid, every object is a flat sprite with a footprint and a height, and the camera never rotates. Depth comes from draw order and from a small vertical offset per tile ([wiki](https://dontstarve.fandom.com/wiki/Don%27t_Starve_Together)).
+
+**Mechanics that carry the look:**
+
+- **One fixed isometric angle.** A tile is a diamond, and the world is drawn from one direction only. No camera rotation, so tile math stays simple.
+- **Flat sprites with a height.** A building is a flat image with a footprint. The sprite is taller than the footprint, so it reads as a solid object.
+- **Draw order sets depth.** Objects further down the screen draw in front. One sort key, no depth buffer.
+- **Silhouette first.** Every object reads by its outline at a glance, so the player finds the building, the road and the stock without a label.
+- **Free walking on the ground.** Characters walk on the ground plane at any angle, not on four grid directions.
+
+**What we take:**
+
+1. A 2.5D isometric view for the town: flat art, one fixed angle, a diamond grid. It gives depth without a 3D engine, so the low-spec target survives.
+2. A silhouette-first drawing rule. The player must read the bottleneck from the map, not from the panel.
+3. Eight-direction movement on the ground plane, with basic pathfinding around buildings. The current four-direction tile walk is a V1 shortcut.
+
+**What we leave:** hand-drawn art, permadeath, the survival meters and the seasonal clock. Art stays out of V1 (D-006), and the survival needs belong to the V4 townsperson model.
+
+**When it applies:** V2 at the earliest, after the Director confirms the V2 boundary (PR-006). The camera change touches the view only, because the simulation core already works in grid tiles and has no engine import.

@@ -1,0 +1,40 @@
+{
+  "task_id": "T-014",
+  "contract_version": 1,
+  "contract_digest": "sha256:8fba86879fa072f669b24057aa9fcd30ff872ac96bab265655da8a0f6cd0f0c7",
+  "builder": {
+    "agent": "planner-session",
+    "fresh_context": false
+  },
+  "artifacts_changed": [
+    {
+      "path": "docs/requirements-v2.md",
+      "digest": "sha256:67813c700dbe1e8d300abb3205bf389fe65641254329bb5da96b5e7ce2759a6b",
+      "lines": "wording and traceability edits"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "python -c deferred wording check: exit 0"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "python -c predecessor-gate summary check: exit 0"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "python -c NFR-006 check: exit 0"
+    }
+  ],
+  "deviations": [
+    "The accepted T-013 records were not edited; this task records the later wording and traceability fix."
+  ],
+  "gaps": [],
+  "risks": [],
+  "stop_condition_hit": null,
+  "confidence": "high"
+}

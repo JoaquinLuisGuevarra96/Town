@@ -1,0 +1,81 @@
+{
+  "task_id": "T-006",
+  "contract_version": 1,
+  "contract_digest": "sha256:cde8afc31953dd199059d7a3f488a80b22b8340f3a714a7668211e983f2a6b24",
+  "executor": {
+    "agent": "buffy-same-context",
+    "fresh_context": false
+  },
+  "artifacts_changed": [
+    {
+      "path": "src/core/world.ts",
+      "digest": "sha256:a9e5afd8c64dfebd2f2de14a697445b3cde5e74f0163c0d58a199341a7e13e58",
+      "lines": "+167/-2"
+    },
+    {
+      "path": "tests/first-sale.test.ts",
+      "digest": "sha256:cfd25c381b70e814a275b6619328718e7c85a60f17d622f4298097ca1e90d34b",
+      "lines": "+171/-1"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "bunx tsc --noEmit (no output; exit 0)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bunx vitest run => 5 files passed, 28 tests passed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-001 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/core-guard.test.ts -t NFR-005 => 1 file passed, 1 passed | 1 skipped"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "bunx vite build => built; dist/index.html exists"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-006 => 1 passed | 13 skipped"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-007 => 3 passed | 11 skipped"
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-010 => 2 passed | 12 skipped"
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/first-sale.test.ts -t FR-011 => 2 passed | 12 skipped"
+    }
+  ],
+  "deviations": [
+    "F-002 behavior change (carried): unpaid server quits (staff.hired false) instead of clamping wealth.",
+    "Raised START_WEALTH from 0 to 40 (carried).",
+    "Added initial storage stock units ids 3-5 (carried).",
+    "F-004 (low note) addressed: moveStock now returns INVALID_PLACE when from/to is not a valid Place at runtime.",
+    "F-005 (low note) addressed: serverAct now fills the counter from shelf before storage, matching design 5.6."
+  ],
+  "gaps": [],
+  "risks": [
+    "Changing initial wealth may affect future tests that assume 0 start; current tests use relative assertions and pass."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "high"
+}

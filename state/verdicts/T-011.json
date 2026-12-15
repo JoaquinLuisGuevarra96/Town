@@ -1,0 +1,20 @@
+{
+  "task_id": "T-011",
+  "contract_version": 1,
+  "contract_digest": "sha256:5556007098850bb7bff786a2cc81763584056ab2921558ef2609cba805d9e5d1",
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "grep -q 'const CANVAS_H = KEYS_Y' src/main.ts && grep -q 'height: CANVAS_H' src/main.ts",
+      "grep -q 'updateGhost' src/main.ts && grep -q 'placeTavern(this.world' src/main.ts",
+      "grep -q 'press H to hire the server' src/main.ts",
+      "bun run test && bunx tsc --noEmit && bun run build"
+    ],
+    "result": "pass"
+  },
+  "review": "none",
+  "adjudications": [],
+  "status": "accepted",
+  "next_step": 8,
+  "notes": "Direct route, Planner signature only. The defect came from the Director's M5 play pass, not from a gate: the key help was drawn at y=560 on a 408 pixel canvas, so the only instruction that names the server was invisible and wealth stalled at 47 after one sale. The visual result has not been seen by the Planner; the Director is the check for AC-2 and the layout."
+}

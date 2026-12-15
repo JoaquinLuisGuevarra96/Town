@@ -1,0 +1,66 @@
+{
+  "task_id": "T-013",
+  "contract_version": 1,
+  "contract_digest": "sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb",
+  "builder": {
+    "agent": "opencode (big-pickle)",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "docs/requirements-v2.md",
+      "sha256": "sha256:787245539b8b72b571c3f4b645aed05f885b3162d7415ad6015dd555317bfe13",
+      "lines": 141
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "command: python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read();l=t.lower();sys.exit(0 if 'predecessor gate' in l and 'docs/requirements-v1.md' in t and 'section 11' in l and 'became requirements' in l and 'deferred' in l and 'rejected' in l else 1)\"; exit_code=0"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "command: python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\| FR-\\d{3} \\|',l)];sys.exit(0 if len(L)>=10 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\"; exit_code=0"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "command: python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\| NFR-\\d{3} \\|',l)];sys.exit(0 if len(L)>=4 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\"; exit_code=0"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "command: python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['grime','inn','save/load','art','desktop-only']) and ('sound' in t or 'audio' in t) and 'tutorial' in t and 'touch' in t and ('later' in t or 'deferred' in t) else 1)\"; exit_code=0"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "command: python -c \"import re,sys,collections;t=open('docs/requirements-v2.md',encoding='utf-8').read();c=collections.Counter(re.findall(r'\\b(?:FR|NFR)-\\d{3}\\b',t));sys.exit(0 if c and all(v>=2 for v in c.values()) else 1)\"; exit_code=0"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "command: python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['v3','v4','pillar','courthouse','townspeople']) else 1)\"; exit_code=0"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "command: python -c \"import sys;sys.exit(0 if all(b<128 for b in open('docs/requirements-v2.md','rb').read()) else 1)\"; exit_code=0"
+    }
+  ],
+  "deviations": [],
+  "gaps": [],
+  "risks": [
+    "The V1 NFR-002 / V2 NFR-005 test machine remains open and must be confirmed before a frame measurement is claimed (section 6).",
+    "Eight-direction walking/pathfinding and 2.5D isometric presentation remain V2 backlog items (open, not confirmed V2 scope) pending Director decision."
+  ],
+  "stop_condition_hit": false,
+  "confidence": "high",
+  "corrections_made": [
+    "F-001: Reclassified eight-direction walking/pathfinding and 2.5D isometric presentation as 'V2 backlog (open, not confirmed V2 scope; design question)' in Predecessor gate rows, as 'V2 backlog (open, not confirmed V2 scope)' in MoSCoW, and updated deferred-items list to match. Removed V3+ target wording.",
+    "F-002: Changed 'see section 7' to 'see section 6' for the test-machine reference in Predecessor gate Dev 1 row and in NFR-005 acceptance criteria. Verified no remaining incorrect 'see section N' references; the only 'section 7' mention is the valid roadmap/tuning-baseline reference in the Dev 7 row.",
+    "F-004: Rewrote section 6 assumption to name 'V1 NFR-002 / V2 NFR-005 test machine' (was 'NFR-002 / NFR-005 test machine') so V2 NFR-002 determinism is not conflated with the frame/performance test machine."
+  ]
+}

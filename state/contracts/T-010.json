@@ -1,0 +1,33 @@
+{
+  "id": "T-010",
+  "version": 1,
+  "route": "direct",
+  "phase": "testing",
+  "objective": "Add the missing NFR-004 check: no storage API in src and no save or load control in the page.",
+  "refs": ["NFR-004"],
+  "context_refs": ["docs/requirements-v1.md", "tests/core-guard.test.ts"],
+  "constraints": ["no new dependency", "no change to src", "the check carries a positive control"],
+  "artifact_paths": ["tests/core-guard.test.ts"],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "The NFR-004 test passes and its positive control is detected",
+      "verify": "bunx vitest run -t NFR-004"
+    },
+    {
+      "id": "AC-2",
+      "statement": "The full test suite passes",
+      "verify": "bun run test"
+    }
+  ],
+  "out_of_scope": ["a save or load feature", "any change to src or index.html", "runtime storage checks"],
+  "stop_conditions": ["needs a new dependency", "the check cannot avoid false positives on the current source"],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session-10",
+      "at": "2026-12-14T05:22:00Z",
+      "digest": "sha256:2a9c2a28a089e94369fc5bd09be5acc98d3bec60f1acbff7417eec73313cfa44"
+    }
+  ]
+}
