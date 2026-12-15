@@ -86,6 +86,9 @@ export interface World {
     salesCount: number;
     coinsEarned: number;
   };
+  grime: number;
+  highGrime: boolean;
+  salesInCurrentBlock: boolean;
 }
 
 export interface PlaceTavernResult {
@@ -118,6 +121,12 @@ export interface BuyStockResult {
   world: World;
 }
 
+export interface CleanResult {
+  ok: boolean;
+  code?: "NOT_TRADING" | "INSUFFICIENT_WEALTH" | "NO_GRIME";
+  world: World;
+}
+
 const ZERO_SEED_STATE = 0x9e3779b9;
 const START_WEALTH = 40;
 const DEFAULT_WIDTH = 12;
@@ -141,6 +150,10 @@ const MAX_ORDER_QTY = 20;
 const RESIDENT_ARRIVE_WEALTH = 100;
 const RESIDENT_STAY_BELOW = 70;
 const RESIDENT_LEAVE_DELAY = 40;
+const GRIME_HIGH_THRESHOLD = 10;
+const GRIME_RECOVERY_THRESHOLD = 5;
+const GRIME_CLEAN_COST = 5;
+const GRIME_CLEAN_REDUCTION = 3;
 
 function nextUint32(state: number): number {
   let x = state >>> 0;
@@ -210,6 +223,9 @@ export function createWorld(seed: number): World {
       salesCount: 0,
       coinsEarned: 0,
     },
+    grime: 0,
+    highGrime: false,
+    salesInCurrentBlock: false,
   };
 }
 
@@ -289,9 +305,12 @@ function spawnPasserby(world: World): void {
   if (world.passersby.length >= MAX_PASSERSBY) {
     return;
   }
+  const spawnThreshold = world.highGrime
+    ? Math.floor(SPAWN_CHANCE_PER_MILLE / 2)
+    : SPAWN_CHANCE_PER_MILLE;
   const rollResult = nextPerMille(world.rngState);
   world.rngState = rollResult.state;
-  if (rollResult.roll >= SPAWN_CHANCE_PER_MILLE) {
+  if (rollResult.roll >= spawnThreshold) {
     return;
   }
   const sideRoll = nextPerMille(world.rngState);
@@ -400,6 +419,7 @@ function processPasserby(world: World, passerby: Passerby): void {
     world.wealth += SELL_PRICE;
     world.stats.salesCount += 1;
     world.stats.coinsEarned += SELL_PRICE;
+    world.salesInCurrentBlock = true;
     passerby.stage = "leaving";
     return;
   }
@@ -557,6 +577,31 @@ export function buyStock(world: World, itemId: string, quantity: number): BuySto
   return { ok: true, world: next };
 }
 
+function updateHighGrime(world: World): void {
+  if (world.grime >= GRIME_HIGH_THRESHOLD) {
+    world.highGrime = true;
+  } else if (world.grime <= GRIME_RECOVERY_THRESHOLD) {
+    world.highGrime = false;
+  }
+}
+
+export function clean(world: World): CleanResult {
+  const next = structuredClone(world);
+  if (next.phase !== "trading") {
+    return { ok: false, code: "NOT_TRADING", world: next };
+  }
+  if (next.wealth < GRIME_CLEAN_COST) {
+    return { ok: false, code: "INSUFFICIENT_WEALTH", world: next };
+  }
+  if (next.grime === 0) {
+    return { ok: false, code: "NO_GRIME", world: next };
+  }
+  next.wealth -= GRIME_CLEAN_COST;
+  next.grime = Math.max(0, next.grime - GRIME_CLEAN_REDUCTION);
+  updateHighGrime(next);
+  return { ok: true, world: next };
+}
+
 export function step(world: World): World {
   const next = structuredClone(world);
   next.tick += 1;
@@ -610,6 +655,14 @@ export function step(world: World): World {
     }
   }
 
+    // grime: accumulate 1 per 10-tick block if any sale occurred
+    if (next.tick % 10 === 0) {
+      if (next.salesInCurrentBlock) {
+        next.grime += 1;
+        updateHighGrime(next);
+      }
+      next.salesInCurrentBlock = false;
+    }
   return next;
 }
 

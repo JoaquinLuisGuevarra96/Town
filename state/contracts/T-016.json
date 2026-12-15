@@ -1,0 +1,69 @@
+{
+  "id": "T-016",
+  "version": 1,
+  "route": "controlled",
+  "phase": "development",
+  "objective": "Implement V2 grime in the pure core: non-negative grime integer, +1 per 10-tick block with a sale, clean command costing 5 wealth and reducing grime by 3 clamped at 0, high-grime threshold at 10 with recovery at 5, and halved passerby spawn chance while high grime is active.",
+  "refs": ["NFR-001", "NFR-003", "NFR-005"],
+  "context_refs": ["docs/design.md", "state/PLAN.md"],
+  "constraints": ["no engine import in core", "preserve existing public API", "no change to trade loop except spawn chance"],
+  "artifact_paths": ["src/core/world.ts", "tests/grime.test.ts"],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "Grime starts at 0 in a new world.",
+      "verify": "bunx vitest run tests/grime.test.ts -t \"grime starts at 0\""
+    },
+    {
+      "id": "AC-2",
+      "statement": "Grime increases by 1 per 10-tick block when at least one sale occurred.",
+      "verify": "bunx vitest run tests/grime.test.ts -t \"accumulates\""
+    },
+    {
+      "id": "AC-3",
+      "statement": "No grime accumulates without sales.",
+      "verify": "bunx vitest run tests/grime.test.ts -t \"without sales\""
+    },
+    {
+      "id": "AC-4",
+      "statement": "clean reduces grime by 3 and costs 5 wealth.",
+      "verify": "bunx vitest run tests/grime.test.ts -t \"reduces grime by 3\""
+    },
+    {
+      "id": "AC-5",
+      "statement": "clean is refused when wealth < 5 or grime is 0.",
+      "verify": "bunx vitest run tests/grime.test.ts -t \"refused\""
+    },
+    {
+      "id": "AC-6",
+      "statement": "Grime never goes negative.",
+      "verify": "bunx vitest run tests/grime.test.ts -t \"never goes negative\""
+    },
+    {
+      "id": "AC-7",
+      "statement": "High grime activates at 10 and recovers at 5 or less.",
+      "verify": "bunx vitest run tests/grime.test.ts -t \"recovery\""
+    },
+    {
+      "id": "AC-8",
+      "statement": "TypeScript compiles without errors.",
+      "verify": "bunx tsc --noEmit"
+    }
+  ],
+  "out_of_scope": ["inn", "save/load", "art", "audio", "HUD view changes", "tutorial", "touch input"],
+  "stop_conditions": ["needs a schema change", "needs a new dependency"],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session",
+      "at": "2026-12-15T14:05:00Z",
+      "digest": "sha256:64530d9a43a76325f579f56bf1aa8800da3a9850a16443bdab9eb9e9c38d004e"
+    },
+    {
+      "role": "director",
+      "agent": "director",
+      "at": "2026-12-15T14:05:00Z",
+      "digest": "sha256:64530d9a43a76325f579f56bf1aa8800da3a9850a16443bdab9eb9e9c38d004e"
+    }
+  ]
+}

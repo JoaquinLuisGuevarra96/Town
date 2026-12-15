@@ -1,0 +1,52 @@
+{
+  "task_id": "T-016",
+  "contract_digest": "sha256:64530d9a43a76325f579f56bf1aa8800da3a9850a16443bdab9eb9e9c38d004e",
+  "reviewer": {
+    "agent": "planner-session",
+    "authored": [],
+    "fresh_context": false
+  },
+  "attempts": [
+    {
+      "target": "AC-2",
+      "method": "Check grime accumulation logic: salesInCurrentBlock boolean set true on sale, grime += 1 at 10-tick boundary, flag reset",
+      "result": "criterion holds; multiple sales in one block add only 1 (boolean flag)"
+    },
+    {
+      "target": "AC-4",
+      "method": "Check clean reduces grime by 3, costs 5 wealth, clamps at 0 via Math.max",
+      "result": "criterion holds"
+    },
+    {
+      "target": "AC-5",
+      "method": "Check clean returns INSUFFICIENT_WEALTH when wealth < 5, NO_GRIME when grime === 0",
+      "result": "criterion holds; wealth checked first, then grime"
+    },
+    {
+      "target": "AC-7",
+      "method": "Check high-grime hysteresis: updateHighGrime sets true at >= 10, false at <= 5, unchanged between 6-9",
+      "result": "criterion holds; recovery works via clean reducing below threshold"
+    },
+    {
+      "target": "spawn chance",
+      "method": "Check spawnPasserby uses floor(350/2)=175 threshold when highGrime, 350 otherwise",
+      "result": "criterion holds"
+    },
+    {
+      "target": "edge case",
+      "method": "Check grime accumulation only in trading phase; placing phase skips grime logic",
+      "result": "criterion holds; no sales possible in placing phase"
+    },
+    {
+      "target": "edge case",
+      "method": "Check grime never negative: clean uses Math.max(0, grime - 3)",
+      "result": "criterion holds"
+    },
+    {
+      "target": "edge case",
+      "method": "Check highGrime stays true between 6-9 after being activated (hysteresis not prematurely lifted)",
+      "result": "criterion holds; updateHighGrime keeps current value in 6-9 range"
+    }
+  ],
+  "findings": []
+}
