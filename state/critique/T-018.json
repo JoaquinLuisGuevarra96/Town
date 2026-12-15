@@ -1,0 +1,47 @@
+{
+  "task_id": "T-018",
+  "contract_digest": "sha256:ee7f178f45bf89d12527ab643813310a0ea5e82f5936e234347f4477c8afc9ee",
+  "reviewer": {
+    "agent": "planner-session",
+    "authored": [],
+    "fresh_context": false
+  },
+  "attempts": [
+    {
+      "target": "AC-1",
+      "method": "Check save writes envelope to storage with schemaVersion 2",
+      "result": "criterion holds"
+    },
+    {
+      "target": "AC-2",
+      "method": "Check load restores world with matching seed, tick, wealth",
+      "result": "criterion holds"
+    },
+    {
+      "target": "AC-3",
+      "method": "Check round-trip after 10 ticks preserves tick, wealth, rngState",
+      "result": "criterion holds"
+    },
+    {
+      "target": "AC-4",
+      "method": "Check load returns NO_SAVE when storage is empty",
+      "result": "criterion holds"
+    },
+    {
+      "target": "AC-5",
+      "method": "Check load returns INVALID_SCHEMA for wrong version",
+      "result": "criterion holds"
+    },
+    {
+      "target": "AC-6",
+      "method": "Check load returns CORRUPT_DATA for bad JSON and missing fields",
+      "result": "criterion holds"
+    },
+    {
+      "target": "edge case",
+      "method": "Check core has no imports (guard test) and no storage API in src (NFR-004)",
+      "result": "criterion holds"
+    }
+  ],
+  "findings": []
+}

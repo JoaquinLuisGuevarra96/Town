@@ -1,0 +1,64 @@
+{
+  "id": "T-018",
+  "version": 1,
+  "route": "controlled",
+  "phase": "development",
+  "objective": "Implement V2 save/load in the pure core: explicit save to storage, load with version validation, round-trip state restore.",
+  "refs": ["NFR-001", "NFR-003", "NFR-004", "NFR-005"],
+  "context_refs": ["docs/design.md", "state/PLAN.md"],
+  "constraints": ["no engine import in core", "no browser API in core", "preserve existing public API"],
+  "artifact_paths": ["src/core/world.ts", "src/core/storage.ts", "tests/save-load.test.ts"],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "Save writes to storage.",
+      "verify": "bunx vitest run tests/save-load.test.ts -t \"save writes\""
+    },
+    {
+      "id": "AC-2",
+      "statement": "Load restores exact world state.",
+      "verify": "bunx vitest run tests/save-load.test.ts -t \"load restores\""
+    },
+    {
+      "id": "AC-3",
+      "statement": "Round-trip preserves state after ticks.",
+      "verify": "bunx vitest run tests/save-load.test.ts -t \"round-trip\""
+    },
+    {
+      "id": "AC-4",
+      "statement": "Load rejects missing save.",
+      "verify": "bunx vitest run tests/save-load.test.ts -t \"rejects missing\""
+    },
+    {
+      "id": "AC-5",
+      "statement": "Load rejects invalid schema version.",
+      "verify": "bunx vitest run tests/save-load.test.ts -t \"rejects invalid schema\""
+    },
+    {
+      "id": "AC-6",
+      "statement": "Load rejects corrupt data.",
+      "verify": "bunx vitest run tests/save-load.test.ts -t \"rejects corrupt\""
+    },
+    {
+      "id": "AC-7",
+      "statement": "TypeScript compiles without errors.",
+      "verify": "bunx tsc --noEmit"
+    }
+  ],
+  "out_of_scope": ["auto-save", "UI wiring", "network", "account service", "V1 migration"],
+  "stop_conditions": ["needs a schema change", "needs a new dependency"],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session",
+      "at": "2026-12-15T15:15:00Z",
+      "digest": "sha256:ee7f178f45bf89d12527ab643813310a0ea5e82f5936e234347f4477c8afc9ee"
+    },
+    {
+      "role": "director",
+      "agent": "director",
+      "at": "2026-12-15T15:15:00Z",
+      "digest": "sha256:ee7f178f45bf89d12527ab643813310a0ea5e82f5936e234347f4477c8afc9ee"
+    }
+  ]
+}

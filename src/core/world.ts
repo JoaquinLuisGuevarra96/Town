@@ -143,6 +143,23 @@ export interface InnResult {
   world: World;
 }
 
+export interface SaveResult {
+  ok: boolean;
+  code?: "STORAGE_ERROR";
+  world: World;
+}
+
+export interface LoadResult {
+  ok: boolean;
+  code?: "NO_SAVE" | "INVALID_SCHEMA" | "CORRUPT_DATA" | "STORAGE_ERROR";
+  world: World | null;
+}
+
+export type StorageLike = {
+  save(key: string, value: string): boolean;
+  load(key: string): string | null;
+};
+
 const ZERO_SEED_STATE = 0x9e3779b9;
 const START_WEALTH = 40;
 const DEFAULT_WIDTH = 12;
@@ -176,6 +193,8 @@ const INN_CAPACITY = 3;
 const INN_ARRIVAL_INTERVAL = 15;
 const INN_VISIT_DURATION = 5;
 const INN_VISIT_REWARD = 2;
+const SAVE_KEY = "town-management:v2:save";
+const SAVE_SCHEMA_VERSION = 2;
 
 function nextUint32(state: number): number {
   let x = state >>> 0;
@@ -296,7 +315,6 @@ export function placeTavern(world: World, anchor: Tile): PlaceTavernResult {
   next.phase = "trading";
   return { ok: true, world: next };
 }
-
 
 function rectsOverlap(ax: number, ay: number, aw: number, ah: number, bx: number, by: number, bw: number, bh: number): boolean {
   return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
@@ -658,6 +676,52 @@ export function clean(world: World): CleanResult {
   return { ok: true, world: next };
 }
 
+export function saveWorld(world: World, storage: StorageLike, savedAt: number = 0): SaveResult {
+  const json = JSON.stringify({
+    schemaVersion: SAVE_SCHEMA_VERSION,
+    savedAt: savedAt,
+    world: world,
+  });
+  if (!storage.save(SAVE_KEY, json)) {
+    return { ok: false, code: "STORAGE_ERROR", world };
+  }
+  return { ok: true, world };
+}
+
+export function loadWorld(storage: StorageLike): LoadResult {
+  const raw = storage.load(SAVE_KEY);
+  if (raw === null) {
+    return { ok: false, code: "NO_SAVE", world: null };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, code: "CORRUPT_DATA", world: null };
+  }
+  if (typeof parsed !== "object" || parsed === null) {
+    return { ok: false, code: "CORRUPT_DATA", world: null };
+  }
+  const envelope = parsed as Record<string, unknown>;
+  if (envelope.schemaVersion !== SAVE_SCHEMA_VERSION) {
+    return { ok: false, code: "INVALID_SCHEMA", world: null };
+  }
+  if (typeof envelope.world !== "object" || envelope.world === null) {
+    return { ok: false, code: "CORRUPT_DATA", world: null };
+  }
+  const world = envelope.world as World;
+  if (
+    typeof world.tick !== "number" ||
+    typeof world.wealth !== "number" ||
+    (world.phase !== "placing" && world.phase !== "trading") ||
+    typeof world.grid !== "object" ||
+    world.grid === null
+  ) {
+    return { ok: false, code: "CORRUPT_DATA", world: null };
+  }
+  return { ok: true, world };
+}
+
 export function step(world: World): World {
   const next = structuredClone(world);
   next.tick += 1;
@@ -709,30 +773,29 @@ export function step(world: World): World {
         res.belowStaySinceTick = null;
       }
     }
-  }
 
     // inn: process visitors (completions before arrivals)
     if (next.inn !== null) {
-      const innState = next.inn;
+      const inn = next.inn;
       const remaining: number[] = [];
-      for (let i = 0; i < innState.visits.length; i += 1) {
-        const left = innState.visits[i] - 1;
+      for (let i = 0; i < inn.visits.length; i += 1) {
+        const left = inn.visits[i] - 1;
         if (left <= 0) {
           next.wealth += INN_VISIT_REWARD;
-          innState.visitors -= 1;
+          inn.visitors -= 1;
         } else {
           remaining.push(left);
         }
       }
-      innState.visits = remaining;
+      inn.visits = remaining;
 
-      innState.arrivalTimer += 1;
-      if (innState.arrivalTimer >= INN_ARRIVAL_INTERVAL) {
-        if (innState.visitors < INN_CAPACITY) {
-          innState.visitors += 1;
-          innState.visits.push(INN_VISIT_DURATION);
+      inn.arrivalTimer += 1;
+      if (inn.arrivalTimer >= INN_ARRIVAL_INTERVAL) {
+        if (inn.visitors < INN_CAPACITY) {
+          inn.visitors += 1;
+          inn.visits.push(INN_VISIT_DURATION);
         }
-        innState.arrivalTimer = 0;
+        inn.arrivalTimer = 0;
       }
     }
 
@@ -744,6 +807,8 @@ export function step(world: World): World {
       }
       next.salesInCurrentBlock = false;
     }
+  }
+
   return next;
 }
 
