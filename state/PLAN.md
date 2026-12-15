@@ -339,3 +339,26 @@ Accepted by the Director: Option A. Implement V2 grime as T-016 (controlled rout
 ### Locked goal (session 13)
 
 Implement the V2 grime pressure system as one controlled task (T-016): a non-negative grime integer in the world state, accumulation of 1 per 10-tick block when at least one sale occurred, a `clean` command that costs 5 wealth and reduces grime by 3 (clamped at 0), high-grime threshold at 10 with recovery at 5 or less, halved passerby spawn chance while high grime is active, and HUD display of grime value, threshold, and penalty status. No change to the trade loop. Pure core, no engine import.
+
+## Carry-forward (session 13 close)
+
+### Accepted this session
+
+- T-016 grime accepted: accumulation, clean command, high-grime threshold and recovery, spawn-chance penalty. `tests/grime.test.ts`.
+- T-017 inn accepted: second building, capacity 3, arrival every 15 ticks, 5-tick visits, +2 wealth. `tests/inn.test.ts`.
+- T-018 save/load accepted: storage adapter, envelope with schemaVersion 2, load validation, round-trip. `tests/save-load.test.ts`.
+- View follow-up committed on `feat/v2-view`: clean key, confirm dialogs, clickable Save and Load buttons, toast-only feedback, exported `SAVE_KEY`, stricter load validation. Commits: `1a3b668`, `744705f`, `d67cfa2`, `8cbdaf3`, `bfb0d0f`, `ea38af7`, `4b0064b`. No push.
+- Gate: `bunx tsc --noEmit` clean; `bun run test` 9 files / 63 tests pass; `validate-state.py` OK; `check-refs.py` OK.
+
+### Open tasks and blockers
+
+- V2 Development is in progress. Simple art and simple sound effects remain in V2 scope.
+- V2 Testing and Evaluation are not started. A short play pass is needed before Evaluation (PR-016).
+- NFR-002 frame rate and NFR-006 Chrome/Firefox checks need the Director's machine.
+- Open proposals: PR-002, PR-005, PR-012, PR-016, PR-018, PR-019. PR-019 (multi-source grime and cleaning tiers) is a future design item.
+- Brainstormed follow-ups and the benchmarking/research task are recorded in `TODO.md`.
+
+### Next smallest coherent step
+
+- Pick the next V2 development task (simple art or simple sound effects), or run the V2 play pass and write Testing evidence.
+- No active tasks remain. Stop code: CONSENSUS.

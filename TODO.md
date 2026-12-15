@@ -142,14 +142,14 @@ Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`do
 
 ## Brainstormed follow-ups (2026-12-15)
 
-1. Bind the `clean` command to a key in the UI. The core implements `clean` but the view never calls it. Players cannot reduce grime. High value, low cost.
-2. Confirm before overwrite and before load. Saving silently overwrites the previous save. Loading silently replaces the running world. Both can destroy unsaved progress. A simple confirm prompt prevents this. High value, low cost.
-3. Add clickable save/load buttons. The view uses S and L keys only. Buttons improve discoverability for new players. Medium value, low cost.
+1. Bind the `clean` command to a key in the UI. Done (session 13, key C).
+2. Confirm before overwrite and before load. Done (session 13).
+3. Add clickable save/load buttons. Done (session 13).
 4. Auto-save on key events. Save after tavern placement, inn placement, and every N ticks. Prevents data loss from crashes or closing the tab. Medium-high value, medium cost.
-5. Toast notification for save/load feedback. The HUD line is easy to miss. A short-lived toast would make success and error messages more visible. Medium value, low cost.
+5. Toast notification for save/load feedback. Done (session 13, single channel).
 6. Simple art (sprites). V2 scope includes "simple art." The game uses colored rectangles. Replacing them with sprites would improve visual appeal. Medium value, medium cost.
 7. Simple sound effects. V2 scope includes "simple sound effects." No audio exists. Sales, deliveries, and errors would feel more responsive. Medium value, medium cost.
-8. Stricter load validation. The loader checks only `tick` and `wealth` are numbers. A malformed save could crash the game or produce NaN wealth. Validating the full world shape would improve robustness. Medium value, medium cost.
+8. Stricter load validation. Done (session 13: phase and grid checked).
 9. Inn visitor reward visibility. The inn adds wealth on completed visits, but the player sees only the wealth number change. A small visual cue would make the reward feel earned. Low-medium value, low cost.
 10. Save slot system. One save slot limits experimentation. Multiple slots let players try different strategies. Medium value, medium cost.
 11. Export and import save data. Let players copy the save JSON to the clipboard or download it as a file. Useful for backup and sharing. Low-medium value, medium cost.
@@ -162,3 +162,5 @@ Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`do
 ## Research task
 
 - Benchmark and research existing town management sims, medieval life, culture, science, and arts. Study comparable products for mechanics, presentation, and tone. Record findings in a benchmark document for future design decisions.
+
+- 2026-12-15: Session 13 closed (stop code CONSENSUS). T-016 grime, T-017 inn and T-018 save/load accepted. View has clean key, confirm dialogs, clickable Save/Load buttons and toast-only feedback. Seven commits on `feat/v2-view`, no push. V2 Development in progress; simple art and simple sound effects remain.

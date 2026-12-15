@@ -184,3 +184,4 @@
 | 181 | 2026-12-15T15:00:00Z | T-017 | [8] | TASK_ACCEPTED | T-017 accepted. Gate passed (tsc + 54 tests). Review same-context, no findings. Inn placement, visitor capacity, tick-based service, wealth reward implemented in src/core/world.ts. |
 | 182 | 2026-12-15T15:15:00Z | T-018 | [2] | CO_SIGN | Director co-signed T-018: V2 save/load in pure core. |
 | 183 | 2026-12-15T15:30:00Z | T-018 | [8] | TASK_ACCEPTED | T-018 accepted. Gate passed (tsc + 63 tests). Review same-context, no findings. Storage adapter, save envelope, load validation, round-trip implemented. |
+| 184 | 2026-12-16T02:30:00Z | - | [8] | SESSION_CLOSED | Stop code: CONSENSUS. T-016, T-017 and T-018 accepted. View follow-up changes committed on `feat/v2-view` (`1a3b668`, `744705f`, `d67cfa2`, `8cbdaf3`, `bfb0d0f`, `ea38af7`, `4b0064b`). No push. Carry-forward written in `state/PLAN.md`. |
