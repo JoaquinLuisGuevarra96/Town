@@ -2,12 +2,16 @@ import Phaser from 'phaser'
 
 import {
   buyStock,
+  clean,
   createWorld,
   fireServer,
   getWealth,
   hireServer,
+  loadWorld,
   moveStock,
+  placeInn,
   placeTavern,
+  saveWorld,
   step,
   type World,
 } from './core/world'
@@ -32,18 +36,43 @@ const KEYS = [
   'B  order 3 ale (3 each, 8 ticks)',
   '1  storage > shelf    2  shelf > counter',
   '3  counter > shelf    4  shelf > storage',
+  'I  place inn         C  clean grime',
+  'S  save              L  load',
 ]
 
 type ActionResult = { ok: boolean; code?: string; world: World }
 
+class LocalStorageAdapter {
+  save(key: string, value: string): boolean {
+    try {
+      window.localStorage.setItem(key, value)
+      return true
+    } catch {
+      return false
+    }
+  }
+  load(key: string): string | null {
+    try {
+      return window.localStorage.getItem(key)
+    } catch {
+      return null
+    }
+  }
+}
+
 class TownScene extends Phaser.Scene {
   private world = createWorld(1)
+  private storage = new LocalStorageAdapter()
   private tavernSprite: Phaser.GameObjects.Rectangle | null = null
+  private innSprite: Phaser.GameObjects.Rectangle | null = null
   private ghost: Phaser.GameObjects.Rectangle | null = null
+  private placingInn = false
   private tokenSprites: Phaser.GameObjects.Arc[] = []
   private passerbySprites: Phaser.GameObjects.Arc[] = []
   private hudText: Phaser.GameObjects.Text | null = null
   private hint: Phaser.GameObjects.Text | null = null
+  private toast: Phaser.GameObjects.Text | null = null
+  private toastTimer: Phaser.Time.TimerEvent | null = null
   private lastRejection = ''
 
   constructor() {
@@ -82,6 +111,16 @@ class TownScene extends Phaser.Scene {
       fontFamily: 'monospace',
     })
 
+    this.toast = this.add.text(GRID_W * TILE / 2, 40, '', {
+      color: '#ffffff',
+      fontSize: '14px',
+      fontFamily: 'monospace',
+      backgroundColor: '#000000cc',
+      padding: { x: 8, y: 4 },
+    })
+    this.toast.setOrigin(0.5, 0.5)
+    this.toast.setVisible(false)
+
     this.add.text(8, KEYS_Y, KEYS.join('\n'), {
       color: '#9aa0ad',
       fontSize: '11px',
@@ -95,6 +134,13 @@ class TownScene extends Phaser.Scene {
       this.ghost?.setVisible(false)
     })
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.placingInn) {
+        this.apply(placeInn(this.world, { x: this.tileX(pointer), y: this.tileY(pointer) }))
+        this.placingInn = false
+        this.ghost?.setVisible(false)
+        this.renderWorld()
+        return
+      }
       if (this.world.phase !== 'placing') {
         return
       }
@@ -119,6 +165,49 @@ class TownScene extends Phaser.Scene {
     })
     this.input.keyboard?.on('keydown-FOUR', () => {
       this.apply(moveStock(this.world, 'ale', 'shelf', 'storage'))
+    })
+    this.input.keyboard?.on('keydown-I', () => {
+      if (this.world.tavern !== null && this.world.inn === null) {
+        this.placingInn = true
+        this.renderWorld()
+      }
+    })
+    this.input.keyboard?.on('keydown-C', () => {
+      const result = clean(this.world)
+      this.apply(result)
+      this.showToast(result.ok ? 'grime cleaned' : (result.code ?? 'ERROR'))
+    })
+    this.input.keyboard?.on('keydown-S', () => {
+      if (this.storage.load('town-management:v2:save') !== null) {
+        if (!window.confirm('Overwrite the existing save?')) {
+          return
+        }
+      }
+      const result = saveWorld(this.world, this.storage, Date.now())
+      this.lastRejection = result.ok ? 'saved' : (result.code ?? 'ERROR')
+      this.showToast(result.ok ? 'saved' : (result.code ?? 'ERROR'))
+      this.renderWorld()
+    })
+    this.input.keyboard?.on('keydown-L', () => {
+      if (this.storage.load('town-management:v2:save') === null) {
+        this.lastRejection = 'NO_SAVE'
+        this.showToast('NO_SAVE')
+        this.renderWorld()
+        return
+      }
+      if (!window.confirm('Load saved game? Unsaved progress will be lost.')) {
+        return
+      }
+      const result = loadWorld(this.storage)
+      if (result.ok && result.world) {
+        this.world = result.world
+        this.lastRejection = 'loaded'
+        this.showToast('loaded')
+      } else {
+        this.lastRejection = result.code ?? 'ERROR'
+        this.showToast(result.code ?? 'ERROR')
+      }
+      this.renderWorld()
     })
 
     this.time.addEvent({
@@ -147,19 +236,36 @@ class TownScene extends Phaser.Scene {
     this.renderWorld()
   }
 
+  private showToast(message: string): void {
+    if (!this.toast) {
+      return
+    }
+    this.toast.setText(message)
+    this.toast.setVisible(true)
+    if (this.toastTimer) {
+      this.toastTimer.remove()
+    }
+    this.toastTimer = this.time.delayedCall(2000, () => {
+      this.toast?.setVisible(false)
+    })
+  }
+
   private updateGhost(pointer: Phaser.Input.Pointer): void {
     const ghost = this.ghost
     if (!ghost) {
       return
     }
-    if (this.world.phase !== 'placing') {
-      ghost.setVisible(false)
-      return
-    }
     const x = this.tileX(pointer)
     const y = this.tileY(pointer)
     ghost.setPosition(x * TILE + TILE, y * TILE + TILE)
-    ghost.setFillStyle(placeTavern(this.world, { x, y }).ok ? GREEN : RED, 0.4)
+    if (this.placingInn) {
+      ghost.setFillStyle(placeInn(this.world, { x, y }).ok ? GREEN : RED, 0.4)
+    } else if (this.world.phase === 'placing') {
+      ghost.setFillStyle(placeTavern(this.world, { x, y }).ok ? GREEN : RED, 0.4)
+    } else {
+      ghost.setVisible(false)
+      return
+    }
     ghost.setVisible(true)
   }
 
@@ -197,6 +303,10 @@ class TownScene extends Phaser.Scene {
       this.tavernSprite.destroy()
       this.tavernSprite = null
     }
+    if (this.innSprite) {
+      this.innSprite.destroy()
+      this.innSprite = null
+    }
     for (const s of this.tokenSprites) s.destroy()
     this.tokenSprites = []
     for (const s of this.passerbySprites) s.destroy()
@@ -224,6 +334,17 @@ class TownScene extends Phaser.Scene {
       drawTokens('counter', t.anchor.x * TILE + 4, t.anchor.y * TILE + TILE * TAVERN_TILES + 4)
     }
 
+    const inn = this.world.inn
+    if (inn) {
+      this.innSprite = this.add.rectangle(
+        inn.anchor.x * TILE + TILE,
+        inn.anchor.y * TILE + TILE,
+        TILE * TAVERN_TILES,
+        TILE * TAVERN_TILES,
+        0x6d8f7a,
+      )
+    }
+
     for (const p of this.world.passersby) {
       this.passerbySprites.push(
         this.add.circle(p.tile.x * TILE + TILE / 2, p.tile.y * TILE + TILE / 2, 5, 0x7fc7d9),
@@ -237,11 +358,14 @@ class TownScene extends Phaser.Scene {
       `server: ${this.world.staff.hired ? 'hired' : 'none'}`,
       order ? `order: ${Math.max(0, order.arriveAtTick - this.world.tick)} ticks` : '',
       `stock: storage ${this.countPlace('storage')} / shelf ${this.countPlace('shelf')} / counter ${this.countPlace('counter')}`,
+      `grime: ${this.world.grime}/10${this.world.highGrime ? ' (penalty active)' : ''}`,
+      this.world.inn ? `inn: ${this.world.inn.visitors}/3 visitors` : 'inn: not placed (press I)',
       this.nextStep(),
       this.lastRejection ? `rejected: ${this.lastRejection}` : '',
     ]
     if (this.hudText) this.hudText.setText(lines.filter((l) => l !== '').join('\n'))
-    if (this.hint) this.hint.setText(this.world.phase === 'placing' ? PLACING_HINT : '')
+    if (this.hint) this.hint.setText(this.placingInn ? 'Click a 2x2 spot to place the inn.' : (this.world.phase === 'placing' ? PLACING_HINT : ''))
+    if (!this.placingInn && this.world.phase !== 'placing') this.ghost?.setVisible(false)
   }
 }
 
