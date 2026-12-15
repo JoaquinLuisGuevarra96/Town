@@ -66,6 +66,7 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 | PR-017 | Move the view layout numbers (canvas height, panel positions) into a small Phaser-free module, and add a test that every text block ends above the canvas edge. | The T-011 defect was arithmetic: text drawn at y=560 on a 408 pixel canvas. No test could see it. | A layout regression fails the suite instead of the play pass. | One small module and a test; the scene imports it. |
 | PR-012 | Update `docs/orchestration.md` C7 to C9: the Planner, not the Director, starts the Builder and the Reviewer, with the exact command `opencode run --auto --archived --format json "<handoff line>"` under a PTY. | The Planner can already do this; the spec still describes a handoff the Director performs by pasting text. | Hands-off relay for the Director; the command is written down once. | One spec change and a version bump; the isolation record must stay accurate. |
 | PR-018 | Add a document check for cross-references and cited IDs: every "section N" pointer resolves to the right section, and every cited FR/NFR ID exists in the current version table. | The T-013 gate passed while the prose had wrong section references and a dangling NFR-006 ID; three cold reviews were needed to find them. | Wrong links fail a check instead of a review round. | One small script and contract rule; must allow V1 IDs cited as predecessor context. |
+| PR-019 | Extend grime to multiple sources (dirty passerbys, residents, livestock, pets, resource processing like smelting, bartering, services) and add two cleaning tiers: water removes grime down to a threshold, soap removes it completely. | The Director wants grime to reflect realistic, scientific, and factual causes and cleaning methods, not a single abstract counter. | Makes the pressure system richer and more believable; supports the realism goal. | Larger state model, more tuning, new commands and tests; may need a data table for grime sources. |
 
 Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`docs/traceability.md`); PR-014 **done** (`scripts/mutation-check.sh`, adopted as a standing audit step); PR-002 **adopted in V2** (this session found stale `PLAN.md`, `TODO.md` and `lifecycle.md` text); PR-006 **open and blocking the V2 boundary**; PR-005 and PR-012 deferred to the next spec version. Status 2026-12-15: PR-006 boundary resolved in D-027; the NFR-002 test machine question stays open.
 
@@ -138,3 +139,26 @@ Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`do
 10. Define a V2 play-pass checklist for art, sound, desktop, and grime visibility before acceptance.
 
 - 2026-12-15: T-014 accepted (direct route). `docs/requirements-v2.md` wording and balancing-pass traceability fixed; accepted T-013 records unchanged. Gate passed 3/3. Next: V2 Design (Phase 2).
+
+## Brainstormed follow-ups (2026-12-15)
+
+1. Bind the `clean` command to a key in the UI. The core implements `clean` but the view never calls it. Players cannot reduce grime. High value, low cost.
+2. Confirm before overwrite and before load. Saving silently overwrites the previous save. Loading silently replaces the running world. Both can destroy unsaved progress. A simple confirm prompt prevents this. High value, low cost.
+3. Add clickable save/load buttons. The view uses S and L keys only. Buttons improve discoverability for new players. Medium value, low cost.
+4. Auto-save on key events. Save after tavern placement, inn placement, and every N ticks. Prevents data loss from crashes or closing the tab. Medium-high value, medium cost.
+5. Toast notification for save/load feedback. The HUD line is easy to miss. A short-lived toast would make success and error messages more visible. Medium value, low cost.
+6. Simple art (sprites). V2 scope includes "simple art." The game uses colored rectangles. Replacing them with sprites would improve visual appeal. Medium value, medium cost.
+7. Simple sound effects. V2 scope includes "simple sound effects." No audio exists. Sales, deliveries, and errors would feel more responsive. Medium value, medium cost.
+8. Stricter load validation. The loader checks only `tick` and `wealth` are numbers. A malformed save could crash the game or produce NaN wealth. Validating the full world shape would improve robustness. Medium value, medium cost.
+9. Inn visitor reward visibility. The inn adds wealth on completed visits, but the player sees only the wealth number change. A small visual cue would make the reward feel earned. Low-medium value, low cost.
+10. Save slot system. One save slot limits experimentation. Multiple slots let players try different strategies. Medium value, medium cost.
+11. Export and import save data. Let players copy the save JSON to the clipboard or download it as a file. Useful for backup and sharing. Low-medium value, medium cost.
+12. Save data migration for V3. When the world shape changes in V3, old V2 saves need migration. A version-aware loader with migration hooks would handle this. Low value now, high value later.
+13. Tutorial. Deferred in V2 scope. A short guided first run would help new players. Low-medium value, medium cost.
+14. Touch input. Deferred in V2 scope. Needed for mobile or tablet play. Low-medium value, high cost.
+15. Multi-source grime (PR-019). Already proposed. Dirty passerbys, residents, livestock, pets, and processing would make grime meaningful. Medium value, high cost.
+16. Background music. Deferred in V2 scope. Adds atmosphere. Low value, medium cost.
+
+## Research task
+
+- Benchmark and research existing town management sims, medieval life, culture, science, and arts. Study comparable products for mechanics, presentation, and tone. Record findings in a benchmark document for future design decisions.

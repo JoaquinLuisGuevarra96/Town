@@ -324,3 +324,18 @@ Accepted by the Director: Option A. Write the V2 design (Phase 2) as T-015. Sett
 4. **Open decisions:** NFR-002 test machine; D-024 scope; save storage; art and sound provenance; grime and inn rules.
 5. **Open proposals:** PR-002, PR-005, PR-012, PR-016, PR-017, PR-018.
 6. **Not this session:** no V2 code, art, audio, camera work, tuning, commit or push unless asked.
+
+## Agenda (session 13, accepted 2026-12-15)
+
+Accepted by the Director: Option A. Implement V2 grime as T-016 (controlled route, Phase 3 development).
+
+1. **Ready:** T-016, V2 grime implementation, controlled route, phase development.
+2. **Blocked:** none.
+3. **Deferred:** inn (T-017), save/load (T-018), art, audio, tutorial, touch input, D-024 items, V3/V4 work.
+4. **Open decisions:** none blocking. Tunable items (grime penalty strength) settled during implementation.
+5. **Open proposals:** PR-002, PR-005, PR-012, PR-016, PR-018.
+6. **Not this session:** no inn, save/load, art, audio, camera work, tuning, commit or push unless asked.
+
+### Locked goal (session 13)
+
+Implement the V2 grime pressure system as one controlled task (T-016): a non-negative grime integer in the world state, accumulation of 1 per 10-tick block when at least one sale occurred, a `clean` command that costs 5 wealth and reduces grime by 3 (clamped at 0), high-grime threshold at 10 with recovery at 5 or less, halved passerby spawn chance while high grime is active, and HUD display of grime value, threshold, and penalty status. No change to the trade loop. Pure core, no engine import.

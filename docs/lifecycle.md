@@ -13,6 +13,7 @@ Phase status per version. Phases follow `AGENTS.md` section 12.1. The predecesso
 | V1 | Monitoring | accepted | The M5 play session findings are in `docs/requirements-v1.md` section 11.4 and the V2 backlog. Two follow-ups from the play pass are backlog items: eight-direction walking with basic pathfinding, and the 2.5D isometric look (`docs/design-inspirations.md` section 7). The economy measurement (start 40, hire 25, wage 1) is kept as the baseline for the V2 balancing pass. No analytics data is collected. |
 
 | V2 | Requirements | accepted | `docs/requirements-v2.md` accepted (T-013), 2026-12-15. Predecessor gate cites V1 Evaluation section 11. V2 scope per D-027: grime, inn, save/load, simple art, simple sound effects; desktop-only. |
+| V2 | Design | accepted | `docs/design.md` V2 Design section (T-015), 2026-12-15. Grime, inn, save storage, art/sound provenance, NFR-002 test machine (D-028). D-024 deferred to V3. |
 
 Rows for V2 to V4 are added as phases complete.
 

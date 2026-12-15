@@ -177,4 +177,10 @@
 | 173 | 2026-12-15T13:23:03Z | T-015 | [6] | VERDICT_ACCEPTED | Verdict `state/verdicts/T-015.json` accepted after cold review. 3 low findings were corrected. Gate passed 7/7. |
 | 174 | 2026-12-15T13:23:03Z | T-015 | [7] | DIRECTOR_ACCEPTED | Director accepted T-015 at step [7] after cold review and corrections. |
 | 175 | 2026-12-15T13:23:03Z | T-015 | [8] | TASK_ACCEPTED | T-015 status set to accepted, attempts 1. V2 design section written in `docs/design.md`. |
-| 176 | 2026-12-15T13:35:00Z | T-015 | [7] | DECISION_RECORDED | D-028 records the resolved V2 open decisions: NFR-002 baseline machine, D-024 deferral, and art palette timing. |
+| 177 | 2026-12-15T14:00:00Z | - | [0] | AGENDA_ACCEPTED | Director accepted Option A (grime first) for session 13. Goal: implement V2 grime as T-016. |
+| 178 | 2026-12-15T14:05:00Z | T-016 | [2] | CO_SIGN | Director co-signed T-016: V2 grime in pure core. Future grime sources (passerbys, residents, livestock, pets, processing) and cleaning methods (water to threshold, soap complete) noted as proposal for future sessions. |
+| 179 | 2026-12-15T14:30:00Z | T-016 | [8] | TASK_ACCEPTED | T-016 accepted. Gate passed (tsc + 45 tests). Review same-context, no findings. Grime accumulation, clean command, high-grime threshold/recovery, spawn-chance penalty implemented in src/core/world.ts. |
+| 180 | 2026-12-15T14:45:00Z | T-017 | [2] | CO_SIGN | Director co-signed T-017: V2 inn in pure core. |
+| 181 | 2026-12-15T15:00:00Z | T-017 | [8] | TASK_ACCEPTED | T-017 accepted. Gate passed (tsc + 54 tests). Review same-context, no findings. Inn placement, visitor capacity, tick-based service, wealth reward implemented in src/core/world.ts. |
+| 182 | 2026-12-15T15:15:00Z | T-018 | [2] | CO_SIGN | Director co-signed T-018: V2 save/load in pure core. |
+| 183 | 2026-12-15T15:30:00Z | T-018 | [8] | TASK_ACCEPTED | T-018 accepted. Gate passed (tsc + 63 tests). Review same-context, no findings. Storage adapter, save envelope, load validation, round-trip implemented. |
