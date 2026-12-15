@@ -13,15 +13,13 @@ import {
 } from './core/world'
 
 import {
-  TILE,
-  GRID_W,
+  CANVAS_H,
   GRID_H,
-  TAVERN_TILES,
+  GRID_W,
   HUD_Y,
   KEYS_Y,
-  KEYS_LINES,
-  KEYS_LINE_H,
-  CANVAS_H,
+  TAVERN_TILES,
+  TILE,
 } from './layout'
 
 const PLACING_HINT = 'Click a 2x2 spot to place the tavern. The spot is the top-left corner.'

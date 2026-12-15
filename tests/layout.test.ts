@@ -1,5 +1,6 @@
-import { CANVAS_H, HUD_Y, HUD_LINES, HUD_LINE_H, KEYS_Y, KEYS_LINES, KEYS_LINE_H, textFitsCanvas } from '../src/layout'
 import { expect, test } from 'vitest'
+
+import { CANVAS_H, HUD_LINE_H, HUD_LINES, HUD_Y, KEYS_LINE_H, KEYS_LINES, KEYS_Y, textFitsCanvas } from '../src/layout'
 
 test('layout: HUD block ends above the canvas edge', () => {
   const hudBottom = HUD_Y + HUD_LINES * HUD_LINE_H
