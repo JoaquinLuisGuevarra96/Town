@@ -193,7 +193,7 @@ const INN_CAPACITY = 3;
 const INN_ARRIVAL_INTERVAL = 15;
 const INN_VISIT_DURATION = 5;
 const INN_VISIT_REWARD = 2;
-const SAVE_KEY = "town-management:v2:save";
+export const SAVE_KEY = "town-management:v2:save";
 const SAVE_SCHEMA_VERSION = 2;
 
 function nextUint32(state: number): number {

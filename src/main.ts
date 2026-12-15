@@ -11,6 +11,7 @@ import {
   moveStock,
   placeInn,
   placeTavern,
+  SAVE_KEY,
   saveWorld,
   step,
   type World,
@@ -174,23 +175,22 @@ class TownScene extends Phaser.Scene {
     })
     this.input.keyboard?.on('keydown-C', () => {
       const result = clean(this.world)
-      this.apply(result)
+      this.world = result.world
       this.showToast(result.ok ? 'grime cleaned' : (result.code ?? 'ERROR'))
+      this.renderWorld()
     })
     this.input.keyboard?.on('keydown-S', () => {
-      if (this.storage.load('town-management:v2:save') !== null) {
+      if (this.storage.load(SAVE_KEY) !== null) {
         if (!window.confirm('Overwrite the existing save?')) {
           return
         }
       }
       const result = saveWorld(this.world, this.storage, Date.now())
-      this.lastRejection = result.ok ? 'saved' : (result.code ?? 'ERROR')
       this.showToast(result.ok ? 'saved' : (result.code ?? 'ERROR'))
       this.renderWorld()
     })
     this.input.keyboard?.on('keydown-L', () => {
-      if (this.storage.load('town-management:v2:save') === null) {
-        this.lastRejection = 'NO_SAVE'
+      if (this.storage.load(SAVE_KEY) === null) {
         this.showToast('NO_SAVE')
         this.renderWorld()
         return
@@ -201,10 +201,8 @@ class TownScene extends Phaser.Scene {
       const result = loadWorld(this.storage)
       if (result.ok && result.world) {
         this.world = result.world
-        this.lastRejection = 'loaded'
         this.showToast('loaded')
       } else {
-        this.lastRejection = result.code ?? 'ERROR'
         this.showToast(result.code ?? 'ERROR')
       }
       this.renderWorld()
