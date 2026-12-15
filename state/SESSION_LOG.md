@@ -168,3 +168,12 @@
 | 164 | 2026-12-15T11:27:43Z | - | [8] | LIFECYCLE_UPDATED | `docs/lifecycle.md` V2 Requirements set to accepted (T-013). V2 design not started. |
 | 165 | 2026-12-15T11:27:43Z | - | [8] | SESSION_CLOSED | Stop code: CONSENSUS. One task accepted (T-013). No active tasks remain. Carry-forward written in `state/PLAN.md`. Tree uncommitted on `feat/s1-first-sale`; no commit and no push. |
 | 166 | 2026-12-15T12:55:22Z | T-014 | [8] | TASK_ACCEPTED | Direct route: wording and traceability fix recorded without editing accepted T-013 records. Gate passed 3/3; verdict `state/verdicts/T-014.json` accepted. Tree remains uncommitted. |
+| 168 | 2026-12-15T13:02:16Z | - | [0] | AGENDA_ACCEPTED | Director accepted the V2 Design agenda: settle grime, inn, save storage, art provenance, and D-024 scope as T-015. Goal locks in PLAN.md. |
+| 168 | 2026-12-15T13:02:16Z | - | [0] | AGENDA_ACCEPTED | Director accepted the V2 Design agenda: settle grime, inn, save storage, art provenance, and D-024 scope as T-015. Goal locks in PLAN.md. |
+| 169 | 2026-12-15T13:03:47Z | T-015 | [2] | CO_SIGNED | Director co-signed T-015 v1 in chat. Digest unchanged: sha256:435fd7fea0a810f1a95de35ede8ad68df8901e9f4c65cac8f4fdd931a8973969. |
+| 170 | 2026-12-15T13:03:47Z | T-015 | [2] | TASK_ACTIVE | T-015 set to active. Artifact path docs/design.md checked clean. Handoff announced. |
+| 171 | 2026-12-15T13:12:53Z | T-015 | [4] | GATE_PASSED | Planner reran all 7 verify commands: AC-1 to AC-7 exit 0. Scope clean: docs/design.md only. |
+| 172 | 2026-12-15T13:12:53Z | T-015 | [5] | TASK_REVIEW | Cold review attempted with opencode but timed out; no critique file. Verdict `state/verdicts/T-015.json` records review none and status accepted, next step [7]. Awaiting Director accept. |
+| 173 | 2026-12-15T13:23:03Z | T-015 | [6] | VERDICT_ACCEPTED | Verdict `state/verdicts/T-015.json` accepted after cold review. 3 low findings were corrected. Gate passed 7/7. |
+| 174 | 2026-12-15T13:23:03Z | T-015 | [7] | DIRECTOR_ACCEPTED | Director accepted T-015 at step [7] after cold review and corrections. |
+| 175 | 2026-12-15T13:23:03Z | T-015 | [8] | TASK_ACCEPTED | T-015 status set to accepted, attempts 1. V2 design section written in `docs/design.md`. |

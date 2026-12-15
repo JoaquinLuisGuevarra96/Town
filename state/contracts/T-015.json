@@ -1,0 +1,103 @@
+{
+  "id": "T-015",
+  "version": 1,
+  "route": "controlled",
+  "phase": "design",
+  "objective": "Write the V2 design section for grime, inn, save storage, art provenance, and D-024 scope.",
+  "refs": [
+    "FR-001",
+    "FR-002",
+    "FR-003",
+    "FR-004",
+    "FR-005",
+    "FR-006",
+    "FR-007",
+    "FR-008",
+    "FR-009",
+    "FR-010",
+    "FR-011",
+    "FR-012",
+    "NFR-001",
+    "NFR-002",
+    "NFR-003",
+    "NFR-004",
+    "NFR-005",
+    "NFR-006"
+  ],
+  "context_refs": [
+    "docs/requirements-v2.md",
+    "state/DECISIONS.md#D-024",
+    "state/DECISIONS.md#D-027",
+    "docs/design.md"
+  ],
+  "constraints": [
+    "preserve the V1 design",
+    "no code, art, audio, or tuning changes",
+    "record open decisions with owners"
+  ],
+  "artifact_paths": [
+    "docs/design.md"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "docs/design.md contains a V2 design section.",
+      "verify": "python -c \"import sys;t=open('docs/design.md',encoding='utf-8').read();sys.exit(0 if '## V2 Design' in t else 1)\""
+    },
+    {
+      "id": "AC-2",
+      "statement": "The V2 design section has a traceability table naming every V2 FR and NFR.",
+      "verify": "python -c \"import re,sys;t=open('docs/design.md',encoding='utf-8').read();s=t[t.index('## V2 Design'):];ids=['FR-%03d'%i for i in range(1,13)]+['NFR-%03d'%i for i in range(1,7)];sys.exit(0 if all(i in s for i in ids) else 1)\""
+    },
+    {
+      "id": "AC-3",
+      "statement": "The V2 design section records the D-024 scope decision.",
+      "verify": "python -c \"import sys;t=open('docs/design.md',encoding='utf-8').read();s=t[t.index('## V2 Design'):];sys.exit(0 if 'D-024' in s else 1)\""
+    },
+    {
+      "id": "AC-4",
+      "statement": "The V2 design section records a save storage decision.",
+      "verify": "python -c \"import sys;t=open('docs/design.md',encoding='utf-8').read();s=t[t.index('## V2 Design'):].lower();sys.exit(0 if 'save storage' in s or 'localstorage' in s or 'indexeddb' in s else 1)\""
+    },
+    {
+      "id": "AC-5",
+      "statement": "The V2 design section records an art and sound provenance rule.",
+      "verify": "python -c \"import sys;t=open('docs/design.md',encoding='utf-8').read();s=t[t.index('## V2 Design'):].lower();sys.exit(0 if 'provenance' in s else 1)\""
+    },
+    {
+      "id": "AC-6",
+      "statement": "The V2 design section records grime and inn rules.",
+      "verify": "python -c \"import sys;t=open('docs/design.md',encoding='utf-8').read();s=t[t.index('## V2 Design'):].lower();sys.exit(0 if 'grime' in s and 'inn' in s else 1)\""
+    },
+    {
+      "id": "AC-7",
+      "statement": "The V2 design section lists open decisions with owners.",
+      "verify": "python -c \"import sys;t=open('docs/design.md',encoding='utf-8').read();s=t[t.index('## V2 Design'):].lower();sys.exit(0 if 'open decisions' in s else 1)\""
+    }
+  ],
+  "out_of_scope": [
+    "V2 code",
+    "art or audio assets",
+    "tuning changes",
+    "editing accepted T-013 records"
+  ],
+  "stop_conditions": [
+    "needs a V2 scope change",
+    "needs a new dependency",
+    "needs editing accepted T-013 records"
+  ],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session",
+      "at": "2026-12-15T13:02:16Z",
+      "digest": "sha256:435fd7fea0a810f1a95de35ede8ad68df8901e9f4c65cac8f4fdd931a8973969"
+    },
+    {
+      "role": "director",
+      "agent": "director",
+      "at": "2026-12-15T13:03:47Z",
+      "digest": "sha256:435fd7fea0a810f1a95de35ede8ad68df8901e9f4c65cac8f4fdd931a8973969"
+    }
+  ]
+}

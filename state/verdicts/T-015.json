@@ -1,0 +1,26 @@
+{
+  "task_id": "T-015",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "python check for '## V2 Design': exit 0",
+      "python check for FR-001 to FR-012 and NFR-001 to NFR-006 in the V2 section: exit 0",
+      "python check for D-024 in the V2 section: exit 0",
+      "python check for save storage, localStorage, or IndexedDB in the V2 section: exit 0",
+      "python check for provenance in the V2 section: exit 0",
+      "python check for grime and inn in the V2 section: exit 0",
+      "python check for open decisions in the V2 section: exit 0"
+    ],
+    "result": "pass"
+  },
+  "review": "isolated",
+  "adjudications": [
+    {"finding_id": "F-001", "valid": true, "reason": "the accumulation window was underspecified", "action": "correction"},
+    {"finding_id": "F-002", "valid": true, "reason": "inn capacity and ordering were underspecified", "action": "correction"},
+    {"finding_id": "F-003", "valid": true, "reason": "NFR-006 evidence location was vague", "action": "correction"}
+  ],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "Controlled route. Gate passed 7/7. Cold review completed and found 3 low findings; all were corrected. Awaiting Director accept at step [7]."
+}

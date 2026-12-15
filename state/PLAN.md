@@ -313,3 +313,14 @@ Accepted by the Director: Option A. PR-006 boundary and choices are in D-027. Th
 - T-014 accepted: direct route. `docs/requirements-v2.md` wording and balancing-pass traceability aligned with the V2 backlog items. Gate passed 3/3; verdict `state/verdicts/T-014.json`.
 - Accepted T-013 records were not edited. The updated requirements artifact digest is `sha256:67813c700dbe1e8d300abb3205bf389fe65641254329bb5da96b5e7ce2759a6b`.
 - Next smallest coherent step remains V2 Design (Phase 2).
+
+## Agenda (session 12, accepted 2026-12-15)
+
+Accepted by the Director: Option A. Write the V2 design (Phase 2) as T-015. Settle grime, inn, save storage, art provenance, and D-024 scope.
+
+1. **Ready:** T-015, V2 design, controlled route, phase design.
+2. **Blocked:** none.
+3. **Deferred:** tutorial, touch input, background music; four pillars and courthouse (V3); townspeople (V4); D-024 items unless confirmed.
+4. **Open decisions:** NFR-002 test machine; D-024 scope; save storage; art and sound provenance; grime and inn rules.
+5. **Open proposals:** PR-002, PR-005, PR-012, PR-016, PR-017, PR-018.
+6. **Not this session:** no V2 code, art, audio, camera work, tuning, commit or push unless asked.

@@ -1003,3 +1003,148 @@ one nullable field plus one named phase is the cheapest place that does not chan
 ---
 
 **End of design.**
+
+## V2 Design
+
+### V2.1 Scope and D-024
+
+V2 adds grime, the inn, save/load, simple art, and simple sound effects. V2 stays desktop-only.
+
+D-024 scope for V2: eight-direction walking with basic pathfinding and the 2.5D isometric look stay in the V2 backlog. They are not confirmed V2 scope. V2 keeps four-direction grid movement and the current top-down 2D view. If the Director confirms either item later, it becomes a separate design pass.
+
+### V2.2 Grime
+
+Grime is one non-negative integer in the shared world state. It starts at 0.
+
+Accumulation:
+- Add 1 grime per fixed 10-tick block when at least one sale completed in that block. Multiple sales in the same block add no more than 1 grime.
+- If there is no trading activity, grime does not increase.
+- Grime never becomes negative.
+
+Reduction:
+- The `clean` command costs 5 wealth and reduces grime by 3, clamped at 0.
+- The command is refused when wealth is less than 5 or grime is 0.
+
+Thresholds and penalty:
+- High grime starts at 10.
+- Recovery happens at 5 or less.
+- While high grime is active, passerby spawn chance is halved.
+- The HUD shows the grime value, the high threshold, and whether the penalty is active.
+
+### V2.3 Inn
+
+The inn is the second placeable building.
+
+Placement:
+- The player may place one inn after the tavern.
+- The footprint must be empty and must not overlap the tavern or road.
+- Invalid placement is refused.
+
+Service:
+- The inn has a capacity of 3 visitors.
+- One visitor arrives every 15 ticks while fewer than 3 visitors are present. At capacity, arrivals pause. Completions are applied before arrivals in the same tick.
+- Each visit lasts 5 ticks.
+- A completed visit adds 2 wealth to the shared world state.
+- The inn does not use tavern stock units.
+
+Shared economy:
+- Wealth, grime, resident count, and save/load state reflect both buildings in one world state.
+- There is no separate economy per building.
+
+### V2.4 Save storage
+
+Storage choice: browser `localStorage`.
+
+Reason: V2 is desktop-only, saves are small, and explicit save/load is synchronous and simple. IndexedDB is rejected for V2 because it adds complexity without a V2 need.
+
+Save envelope:
+- Key: `town-management:v2:save`
+- Value: `{ schemaVersion, savedAt, world }`
+- `schemaVersion` starts at 2.
+
+Rules:
+- Save only happens on an explicit player action.
+- Load restores the saved world state and continues from it.
+- Load rejects unknown or incompatible schema versions.
+- An invalid or missing save shows an error and leaves the current session unchanged.
+- A successful save shows a UI confirmation.
+- Save and load confirmation or error feedback follows FR-011.
+- V1 has no saves, so the first V2 save creates version 2 data.
+- No network or account service is used.
+
+Determinism:
+- Save and load restore the exact world state.
+- The same seed and command sequence produce the same state hash after 1000 ticks, including grime, inn, and save/load restore paths.
+
+### V2.5 Art and sound provenance
+
+V2 uses simple art and short local sound effects.
+
+Art rule:
+- Use simple original shapes or clearly licensed assets.
+- Keep a small and consistent palette.
+- Keep the map readable at 1280 by 720.
+
+Sound rule:
+- Use short local audio cues for key actions.
+- Provide a visible mute control.
+- Mute defaults to unmuted in a new session.
+- Sound playback failure does not block simulation.
+
+Provenance rule:
+- Every asset records source, license, author, and date.
+- No asset is used without a recorded source and license.
+- Provenance is recorded in this design section or in `docs/art-provenance.md` when assets are chosen.
+
+ASCII:
+- All V2 source files remain ASCII only (byte value 127 or lower).
+
+### V2.6 NFR-002 test machine
+
+The stated test machine remains open. The Director must confirm Chrome on Windows 11, Intel Core i5-8250U, 8 GB RAM, and 1920 by 1080 before performance claims are locked.
+
+### V2.7 Traceability
+
+| Requirement | Design home |
+|---|---|
+| FR-001 | V2.2 grime scalar |
+| FR-002 | V2.2 accumulation |
+| FR-003 | V2.2 reduction |
+| FR-004 | V2.2 thresholds and penalty |
+| FR-005 | V2.3 inn placement |
+| FR-006 | V2.3 inn service |
+| FR-007 | V2.3 shared economy |
+| FR-008 | V2.4 save |
+| FR-009 | V2.4 load |
+| FR-010 | V2.5 art |
+| FR-011 | V2.5 sound |
+| FR-012 | V2.5 mute control |
+| NFR-001 | V2.1 desktop-only scope |
+| NFR-002 | V2.2, V2.3, and V2.4 deterministic state and restore |
+| NFR-003 | V2.5 ASCII source constraint |
+| NFR-004 | V2.4 schema version and rejection |
+| NFR-005 | V2.6 performance baseline |
+| NFR-006 | V2.8 open decisions and balancing pass note |
+
+### V2.8 Open decisions
+
+| Decision | Owner | Status |
+|---|---|---|
+| NFR-002 test machine | Director | Open |
+| D-024 scope | Director | Open: not confirmed for V2 |
+| Art palette | Director and Planner | Open |
+| Inn visitor cadence and price | Director | Tunable |
+| High grime penalty strength | Director | Tunable |
+| Balancing pass note | Director and Planner | Recorded before release |
+
+The balancing pass note records the seed, tavern placement, ale per order, tick count, start wealth, hire price, sales, wealth, and each tuning change with its reason.
+
+### V2.9 Risks
+
+| Risk | Mitigation |
+|---|---|
+| Grime rules are unclear before tuning | Define accumulation, reduction, threshold, and penalty as data |
+| Inn overlaps tavern role | Inn has a distinct service and no stock dependency |
+| Save/load corrupts state | Versioned schema, invalid-load rejection, round-trip tests |
+| Art and sound add asset clutter | Use simple self-made or licensed assets and record provenance |
+| Performance regresses | Keep NFR-005 baseline and avoid per-frame allocations |
