@@ -12,24 +12,19 @@ import {
   type World,
 } from './core/world'
 
-const TILE = 32
-const GRID_W = 12
-const GRID_H = 9
-const TAVERN_TILES = 2
+import {
+  CANVAS_H,
+  GRID_H,
+  GRID_W,
+  HUD_Y,
+  KEYS_Y,
+  TAVERN_TILES,
+  TILE,
+} from './layout'
 
 const PLACING_HINT = 'Click a 2x2 spot to place the tavern. The spot is the top-left corner.'
 const GREEN = 0x3fa34d
 const RED = 0xc0392b
-
-// The canvas height follows the panel layout, so no text can sit below the edge.
-const BOARD_H = GRID_H * TILE
-const HUD_Y = BOARD_H + 12
-const HUD_LINES = 7
-const HUD_LINE_H = 16
-const KEYS_Y = HUD_Y + HUD_LINES * HUD_LINE_H + 6
-const KEYS_LINES = 5
-const KEYS_LINE_H = 14
-const CANVAS_H = KEYS_Y + KEYS_LINES * KEYS_LINE_H + 14
 
 const KEYS = [
   'Keys:',
