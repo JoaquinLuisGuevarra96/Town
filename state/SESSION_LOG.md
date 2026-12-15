@@ -177,3 +177,4 @@
 | 173 | 2026-12-15T13:23:03Z | T-015 | [6] | VERDICT_ACCEPTED | Verdict `state/verdicts/T-015.json` accepted after cold review. 3 low findings were corrected. Gate passed 7/7. |
 | 174 | 2026-12-15T13:23:03Z | T-015 | [7] | DIRECTOR_ACCEPTED | Director accepted T-015 at step [7] after cold review and corrections. |
 | 175 | 2026-12-15T13:23:03Z | T-015 | [8] | TASK_ACCEPTED | T-015 status set to accepted, attempts 1. V2 design section written in `docs/design.md`. |
+| 176 | 2026-12-15T13:35:00Z | T-015 | [7] | DECISION_RECORDED | D-028 records the resolved V2 open decisions: NFR-002 baseline machine, D-024 deferral, and art palette timing. |

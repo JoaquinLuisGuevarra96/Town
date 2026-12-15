@@ -1010,7 +1010,7 @@ one nullable field plus one named phase is the cheapest place that does not chan
 
 V2 adds grime, the inn, save/load, simple art, and simple sound effects. V2 stays desktop-only.
 
-D-024 scope for V2: eight-direction walking with basic pathfinding and the 2.5D isometric look stay in the V2 backlog. They are not confirmed V2 scope. V2 keeps four-direction grid movement and the current top-down 2D view. If the Director confirms either item later, it becomes a separate design pass.
+D-024 scope for V2: resolved. V2 keeps four-direction grid movement and the current top-down 2D view. Eight-direction walking with basic pathfinding and the 2.5D isometric look stay deferred to V3 or a later design pass.
 
 ### V2.2 Grime
 
@@ -1101,7 +1101,7 @@ ASCII:
 
 ### V2.6 NFR-002 test machine
 
-The stated test machine remains open. The Director must confirm Chrome on Windows 11, Intel Core i5-8250U, 8 GB RAM, and 1920 by 1080 before performance claims are locked.
+Resolved: the V2 performance baseline uses Chrome on Windows 11, Intel Core i5-8250U, 8 GB RAM, and 1920 by 1080. Performance claims are locked to that machine.
 
 ### V2.7 Traceability
 
@@ -1130,9 +1130,9 @@ The stated test machine remains open. The Director must confirm Chrome on Window
 
 | Decision | Owner | Status |
 |---|---|---|
-| NFR-002 test machine | Director | Open |
-| D-024 scope | Director | Open: not confirmed for V2 |
-| Art palette | Director and Planner | Open |
+| NFR-002 test machine | Director | Resolved: Chrome on Windows 11, Intel Core i5-8250U, 8 GB RAM, 1920 by 1080 |
+| D-024 scope | Director | Resolved: deferred to V3 or a later design pass |
+| Art palette | Director and Planner | Resolved: chosen during asset selection and recorded in provenance |
 | Inn visitor cadence and price | Director | Tunable |
 | High grime penalty strength | Director | Tunable |
 | Balancing pass note | Director and Planner | Recorded before release |
