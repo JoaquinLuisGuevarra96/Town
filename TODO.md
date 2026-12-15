@@ -124,4 +124,17 @@ Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`do
 15. Eight-direction walking with basic pathfinding for passersby (Director note, D-024). The tile walk today is four-directional. V2.
 16. 2.5D isometric presentation, in the manner of Don't Starve Together (`docs/design-inspirations.md` section 7, D-024). Changes the view only; the core already works in grid tiles. V2 at the earliest, after PR-006.
 
+## V2 next steps (ranked by value)
+
+1. V2 Design (Phase 2) for grime and inn: settle accumulation, reduction, threshold, penalty, inn service, and shared economy. Unblocks all later V2 work.
+2. Confirm the NFR-002 test machine before performance claims are locked.
+3. Settle D-024 scope: eight-direction walking/pathfinding and 2.5D isometric are V2 scope or V2 backlog.
+4. Define the save schema, version, and invalid-load rejection rules before save/load code.
+5. Set an art and sound provenance rule: which assets are self-made or licensed, and where provenance is recorded.
+6. Add the requirements reference check (PR-018) for section links and cited requirement IDs.
+7. Write the V2 traceability matrix early, with a test or manual evidence note for each FR and NFR.
+8. Put grime and inn rules in data tables so the balancing pass can use the V1 baseline.
+9. Build a small V2 walking skeleton: tavern, grime, inn, and save/load together.
+10. Define a V2 play-pass checklist for art, sound, desktop, and grime visibility before acceptance.
+
 - 2026-12-15: T-014 accepted (direct route). `docs/requirements-v2.md` wording and balancing-pass traceability fixed; accepted T-013 records unchanged. Gate passed 3/3. Next: V2 Design (Phase 2).
