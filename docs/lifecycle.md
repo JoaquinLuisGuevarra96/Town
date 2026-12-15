@@ -15,3 +15,5 @@ Phase status per version. Phases follow `AGENTS.md` section 12.1. The predecesso
 | V2 | Requirements | accepted | `docs/requirements-v2.md` accepted (T-013), 2026-12-15. Predecessor gate cites V1 Evaluation section 11. V2 scope per D-027: grime, inn, save/load, simple art, simple sound effects; desktop-only. |
 
 Rows for V2 to V4 are added as phases complete.
+
+**Play pass (PR-016).** Phase 4 (Testing) exit includes a short play pass: start the dev server, play one loop, and write the notes before Evaluation. A gate that is green while the game cannot be played is not a pass.

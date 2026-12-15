@@ -121,7 +121,15 @@ V2 scope is confirmed by D-027: first pressure is grime, second building is inn,
 
 Deferred items (named later version or backlog): tutorial (later version), touch input (later version), background music (later version), eight-direction walking and basic pathfinding (V2 backlog, open, not confirmed V2 scope), 2.5D isometric presentation (V2 backlog, open, not confirmed V2 scope), four pillars and courthouse (V3), townspeople with needs, goals and traits (V4), any network or account feature (not planned; a new Director decision is required).
 
-## 8. Traceability seeds
+## 8. Process and verification notes
+
+- **Save schema (PR-018 related):** define the save schema, version, and invalid-load rejection rules before save/load code (V2 next step 4). Save data must include a schema version; load rejects unknown or incompatible versions (NFR-004).
+- **Art and sound provenance (V2 next step 5):** record which assets are self-made or licensed and where provenance is recorded, before implementation.
+- **Traceability matrix (V2 next step 7):** write the V2 traceability matrix early, with a test or manual evidence note for each FR and NFR.
+- **Requirements reference check (PR-018):** every cited FR/NFR ID must exist in the requirements docs; run `bun run check-refs`.
+- **Play pass (PR-016):** Phase 4 exit includes a short play pass before Evaluation.
+
+## 9. Traceability seeds
 
 - FR-001: `npx vitest run -t FR-001`
 - FR-002: `npx vitest run -t FR-002`
