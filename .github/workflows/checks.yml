@@ -72,6 +72,8 @@ jobs:
           json-summary-path: ./coverage/coverage-summary.json
           json-final-path: ./coverage/coverage-final.json
       - name: Validate state records
-        run: python scripts/validate-state.py
+        run: python3 scripts/validate-state.py
+      - name: Check references
+        run: python3 scripts/check-refs.py
       - name: Mutation check
         run: bash scripts/mutation-check.sh
