@@ -128,6 +128,23 @@ class TownScene extends Phaser.Scene {
       fontFamily: 'monospace',
     })
 
+    const makeButton = (label: string, y: number, onClick: () => void) => {
+      const button = this.add.text(GRID_W * TILE - 56, y, label, {
+        color: '#ffffff',
+        fontSize: '12px',
+        fontFamily: 'monospace',
+        backgroundColor: '#333a45',
+        padding: { x: 10, y: 4 },
+      })
+      button.setInteractive({ useHandCursor: true })
+      button.on('pointerdown', (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+        event.stopPropagation()
+        onClick()
+      })
+    }
+    makeButton('Save', KEYS_Y, () => this.saveGame())
+    makeButton('Load', KEYS_Y + 26, () => this.loadGame())
+
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
       this.updateGhost(pointer)
     })
@@ -179,34 +196,8 @@ class TownScene extends Phaser.Scene {
       this.showToast(result.ok ? 'grime cleaned' : (result.code ?? 'ERROR'))
       this.renderWorld()
     })
-    this.input.keyboard?.on('keydown-S', () => {
-      if (this.storage.load(SAVE_KEY) !== null) {
-        if (!window.confirm('Overwrite the existing save?')) {
-          return
-        }
-      }
-      const result = saveWorld(this.world, this.storage, Date.now())
-      this.showToast(result.ok ? 'saved' : (result.code ?? 'ERROR'))
-      this.renderWorld()
-    })
-    this.input.keyboard?.on('keydown-L', () => {
-      if (this.storage.load(SAVE_KEY) === null) {
-        this.showToast('NO_SAVE')
-        this.renderWorld()
-        return
-      }
-      if (!window.confirm('Load saved game? Unsaved progress will be lost.')) {
-        return
-      }
-      const result = loadWorld(this.storage)
-      if (result.ok && result.world) {
-        this.world = result.world
-        this.showToast('loaded')
-      } else {
-        this.showToast(result.code ?? 'ERROR')
-      }
-      this.renderWorld()
-    })
+    this.input.keyboard?.on('keydown-S', () => this.saveGame())
+    this.input.keyboard?.on('keydown-L', () => this.loadGame())
 
     this.time.addEvent({
       delay: 1000,
@@ -231,6 +222,36 @@ class TownScene extends Phaser.Scene {
   private apply(result: ActionResult): void {
     this.world = result.world
     this.lastRejection = result.ok ? '' : (result.code ?? 'REJECTED')
+    this.renderWorld()
+  }
+
+  private saveGame(): void {
+    if (this.storage.load(SAVE_KEY) !== null) {
+      if (!window.confirm('Overwrite the existing save?')) {
+        return
+      }
+    }
+    const result = saveWorld(this.world, this.storage, Date.now())
+    this.showToast(result.ok ? 'saved' : (result.code ?? 'ERROR'))
+    this.renderWorld()
+  }
+
+  private loadGame(): void {
+    if (this.storage.load(SAVE_KEY) === null) {
+      this.showToast('NO_SAVE')
+      this.renderWorld()
+      return
+    }
+    if (!window.confirm('Load saved game? Unsaved progress will be lost.')) {
+      return
+    }
+    const result = loadWorld(this.storage)
+    if (result.ok && result.world) {
+      this.world = result.world
+      this.showToast('loaded')
+    } else {
+      this.showToast(result.code ?? 'ERROR')
+    }
     this.renderWorld()
   }
 
