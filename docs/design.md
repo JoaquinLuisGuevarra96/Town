@@ -1095,6 +1095,7 @@ Provenance rule:
 - Every asset records source, license, author, and date.
 - No asset is used without a recorded source and license.
 - Provenance is recorded in this design section or in `docs/art-provenance.md` when assets are chosen.
+- V2 sound cues are self-made synthesized tones generated in `src/sound.ts` (author: project, license: project-owned, date: 2026-12-15); no external audio files are used.
 
 ASCII:
 - All V2 source files remain ASCII only (byte value 127 or lower).

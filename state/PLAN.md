@@ -362,3 +362,18 @@ Implement the V2 grime pressure system as one controlled task (T-016): a non-neg
 
 - Pick the next V2 development task (simple art or simple sound effects), or run the V2 play pass and write Testing evidence.
 - No active tasks remain. Stop code: CONSENSUS.
+
+## Agenda (session 14, accepted 2026-12-15)
+
+Accepted by the Director: Option A. Implement simple sound effects and the mute control as T-019 (controlled route, Phase 3 development).
+
+1. **Ready:** T-019, V2 simple sound effects and mute control (FR-011, FR-012).
+2. **Blocked:** NFR-002 frame rate and NFR-006 Chrome/Firefox checks need the Director's machine (V2 Phase 6).
+3. **Deferred:** simple art (FR-010), V2 play pass and Testing record, tutorial, touch input, background music, D-024 items (V3 or later), V3/V4 work, PR-019.
+4. **Open decisions:** none blocking. Sound cue list, volume, provenance and mute key are settled in the T-019 contract.
+5. **Open proposals:** PR-016 (play pass at Phase 4 exit), PR-017 (layout module), PR-019 (future design). PR-005 and PR-012 need a spec version bump.
+6. **Not this session:** no tuning, no multi-source grime, no walking or camera change, no tutorial, touch input or music, no Phase 6 measurement, no commit or push without the Director's word.
+
+### Locked goal (session 14)
+
+Implement simple sound effects and the mute control as one controlled task (T-019): short local sound cues for key actions (place building, sale, cleaning, save/load confirmation and error), a visible mute toggle with key M that defaults to unmuted in a new session, and sound playback failure does not block simulation. Pure helper module testable in the core style, view wiring in `src/main.ts`. No change to the trade loop, grime, inn or save/load rules.

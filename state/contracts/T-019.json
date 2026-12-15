@@ -1,0 +1,75 @@
+{
+  "id": "T-019",
+  "version": 1,
+  "route": "controlled",
+  "phase": "development",
+  "objective": "Implement V2 simple sound effects and the mute control: a Phaser-free sound helper with the cue set, mute state and failure-safe playback, view wiring in src/main.ts for place, sale, clean, save, load and error cues, key M toggles mute, the HUD shows the mute state, and provenance is recorded in docs/design.md.",
+  "refs": ["FR-011", "FR-012", "NFR-003"],
+  "context_refs": ["docs/design.md", "docs/requirements-v2.md", "state/PLAN.md", "src/main.ts"],
+  "constraints": [
+    "no new dependency",
+    "no engine import in src/sound.ts",
+    "no change to simulation rules in src/core",
+    "all source ASCII only",
+    "sound playback failure must not throw or block simulation"
+  ],
+  "artifact_paths": ["src/sound.ts", "src/main.ts", "tests/sound.test.ts", "docs/design.md"],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "The cue set covers place building, sale, cleaning, save, load and error.",
+      "verify": "bunx vitest run tests/sound.test.ts -t \"FR-011 cue set covers\""
+    },
+    {
+      "id": "AC-2",
+      "statement": "An unmuted cue reaches the sound output; a muted cue does not.",
+      "verify": "bunx vitest run tests/sound.test.ts -t \"FR-012 unmuted plays and muted suppresses\""
+    },
+    {
+      "id": "AC-3",
+      "statement": "Mute defaults to unmuted in a new session and the toggle turns it off and on.",
+      "verify": "bunx vitest run tests/sound.test.ts -t \"FR-012 mute defaults to unmuted and toggles\""
+    },
+    {
+      "id": "AC-4",
+      "statement": "A throwing sound output does not throw or block the caller, and play reports false.",
+      "verify": "bunx vitest run tests/sound.test.ts -t \"FR-011 playback failure does not block\""
+    },
+    {
+      "id": "AC-5",
+      "statement": "View wiring triggers place, sale, clean, save, load and error cues, binds key M to mute, and shows the mute state in the HUD.",
+      "verify": "bunx vitest run tests/sound.test.ts -t \"FR-011 and FR-012 view wiring\""
+    },
+    {
+      "id": "AC-6",
+      "statement": "Sound cue provenance (self-made synthesized cues, no external assets) is recorded in docs/design.md section V2.5.",
+      "verify": "grep -q \"self-made synthesized\" docs/design.md"
+    },
+    {
+      "id": "AC-7",
+      "statement": "TypeScript compiles without errors.",
+      "verify": "bunx tsc --noEmit"
+    },
+    {
+      "id": "AC-8",
+      "statement": "The full test suite passes.",
+      "verify": "bun run test"
+    }
+  ],
+  "out_of_scope": ["background music", "external audio files", "volume slider", "sound persistence across sessions", "simple art", "tuning", "changes to src/core"],
+  "stop_conditions": ["needs a new dependency", "needs a change to src/core rules", "needs a schema change"],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session",
+      "at": "2026-12-15T18:55:00Z",
+      "digest": "sha256:942c1c59d84f154ba4321e262ac2ad5ad3d02bff5896b5a2f9d4b7661c0ee9ae"
+    },
+    {
+      "role": "director",
+      "agent": "director",
+      "at": "2026-12-15T19:01:29Z",
+      "digest": "sha256:942c1c59d84f154ba4321e262ac2ad5ad3d02bff5896b5a2f9d4b7661c0ee9ae"
+    }
+  ]
+}

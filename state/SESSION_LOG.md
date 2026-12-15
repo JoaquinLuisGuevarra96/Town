@@ -185,3 +185,14 @@
 | 182 | 2026-12-15T15:15:00Z | T-018 | [2] | CO_SIGN | Director co-signed T-018: V2 save/load in pure core. |
 | 183 | 2026-12-15T15:30:00Z | T-018 | [8] | TASK_ACCEPTED | T-018 accepted. Gate passed (tsc + 63 tests). Review same-context, no findings. Storage adapter, save envelope, load validation, round-trip implemented. |
 | 184 | 2026-12-16T02:30:00Z | - | [8] | SESSION_CLOSED | Stop code: CONSENSUS. T-016, T-017 and T-018 accepted. View follow-up changes committed on `feat/v2-view` (`1a3b668`, `744705f`, `d67cfa2`, `8cbdaf3`, `bfb0d0f`, `ea38af7`, `4b0064b`). No push. Carry-forward written in `state/PLAN.md`. |
+| 185 | 2026-12-15T18:50:13Z | - | [0] | AGENDA_ACCEPTED | Director accepted Option A for session 14: implement simple sound effects and the mute control as T-019 (controlled route, phase development). Goal locks in `state/PLAN.md`. |
+| 186 | 2026-12-15T18:55:00Z | T-019 | [1] | TASK_AUTHORED | Contract v1 authored, controlled route, 8 acceptance criteria, digest sha256:942c1c59... Planner signature added. Awaiting Director co-sign at step [2]. |
+| 187 | 2026-12-15T19:01:29Z | T-019 | [2] | CO_SIGNED | Director co-signed contract v1 in chat. Digest unchanged: sha256:942c1c59... |
+| 188 | 2026-12-15T19:01:29Z | T-019 | [2] | TASK_ACTIVE | T-019 set to active. RB1: src/sound.ts and tests/sound.test.ts are absent, src/main.ts and docs/design.md are clean. Brief at `state/contracts/T-019.brief.md`; handoff announced. |
+| 189 | 2026-12-15T19:09:00Z | T-019 | [3] | EXECUTED | Builder session 14 (same context, fresh_context false) wrote `src/sound.ts`, wired cues and key M in `src/main.ts`, added `tests/sound.test.ts`, and recorded sound provenance in `docs/design.md`. Report `state/reports/T-019.json`. First type check caught a `sound` field collision with `Phaser.Scene.sound`; renamed to `soundState`. |
+| 190 | 2026-12-15T19:10:34Z | T-019 | [4] | GATE_PASSED | Planner reran all 8 verify commands: AC-1 to AC-8 exit 0. Full suite 10 files / 68 tests. `bun run build` exit 0. Scope clean: only the four artifact paths changed outside `state/`. |
+| 191 | 2026-12-15T19:11:00Z | T-019 | [5] | REVIEW | Same-context review (`fresh_context` false). Critique `state/critique/T-019.json`: all criteria hold; one low note F-001 (fixed cue volume, settings menu is PR-020). |
+| 192 | 2026-12-15T19:11:00Z | T-019 | [6] | VERDICT_ACCEPTED | Verdict `state/verdicts/T-019.json` accepted, next step [7], review same-context. F-001 adjudicated valid as a note. T-019 status set to review, attempts 1. Awaiting Director acceptance at step [7]. |
+| 193 | 2026-12-15T19:20:00Z | T-019 | [7] | DIRECTOR_ACCEPTED | Director accepted T-019 at step [7] in chat. |
+| 194 | 2026-12-15T19:20:00Z | T-019 | [8] | TASK_ACCEPTED | T-019 status set review -> accepted, attempts 1. |
+| 195 | 2026-12-15T19:20:00Z | - | [8] | LIFECYCLE_UPDATED | `docs/lifecycle.md` V2 Development updated: T-019 accepted, simple art remains, 68 tests pass. |

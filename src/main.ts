@@ -27,6 +27,17 @@ import {
   TILE,
 } from './layout'
 
+import {
+  CUE_DURATIONS,
+  CUE_FREQUENCIES,
+  createSoundState,
+  muteLabel,
+  playCue,
+  toggleMute,
+  type SoundCue,
+  type SoundOutput,
+} from './sound'
+
 const PLACING_HINT = 'Click a 2x2 spot to place the tavern. The spot is the top-left corner.'
 const GREEN = 0x3fa34d
 const RED = 0xc0392b
@@ -38,7 +49,7 @@ const KEYS = [
   '1  storage > shelf    2  shelf > counter',
   '3  counter > shelf    4  shelf > storage',
   'I  place inn         C  clean grime',
-  'S  save              L  load',
+  'S  save          L  load          M  mute',
 ]
 
 type ActionResult = { ok: boolean; code?: string; world: World }
@@ -61,6 +72,32 @@ class LocalStorageAdapter {
   }
 }
 
+class WebAudioOutput implements SoundOutput {
+  private context: AudioContext | null = null
+
+  play(cue: SoundCue): void {
+    if (!this.context) {
+      this.context = new window.AudioContext()
+    }
+    const context = this.context
+    if (context.state === 'suspended') {
+      void context.resume().catch(() => {})
+    }
+    const now = context.currentTime
+    const duration = CUE_DURATIONS[cue]
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
+    oscillator.type = 'sine'
+    oscillator.frequency.value = CUE_FREQUENCIES[cue]
+    gain.gain.setValueAtTime(0.08, now)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
+    oscillator.connect(gain)
+    gain.connect(context.destination)
+    oscillator.start(now)
+    oscillator.stop(now + duration)
+  }
+}
+
 class TownScene extends Phaser.Scene {
   private world = createWorld(1)
   private storage = new LocalStorageAdapter()
@@ -75,6 +112,8 @@ class TownScene extends Phaser.Scene {
   private toast: Phaser.GameObjects.Text | null = null
   private toastTimer: Phaser.Time.TimerEvent | null = null
   private lastRejection = ''
+  private soundState = createSoundState()
+  private audio: SoundOutput = new WebAudioOutput()
 
   constructor() {
     super('town')
@@ -153,7 +192,9 @@ class TownScene extends Phaser.Scene {
     })
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (this.placingInn) {
-        this.apply(placeInn(this.world, { x: this.tileX(pointer), y: this.tileY(pointer) }))
+        const placedInn = placeInn(this.world, { x: this.tileX(pointer), y: this.tileY(pointer) })
+        this.apply(placedInn)
+        this.cue(placedInn.ok ? 'place' : 'error')
         this.placingInn = false
         this.ghost?.setVisible(false)
         this.renderWorld()
@@ -162,7 +203,9 @@ class TownScene extends Phaser.Scene {
       if (this.world.phase !== 'placing') {
         return
       }
-      this.apply(placeTavern(this.world, { x: this.tileX(pointer), y: this.tileY(pointer) }))
+      const placedTavern = placeTavern(this.world, { x: this.tileX(pointer), y: this.tileY(pointer) })
+      this.apply(placedTavern)
+      this.cue(placedTavern.ok ? 'place' : 'error')
       this.updateGhost(pointer)
     })
 
@@ -194,20 +237,35 @@ class TownScene extends Phaser.Scene {
       const result = clean(this.world)
       this.world = result.world
       this.showToast(result.ok ? 'grime cleaned' : (result.code ?? 'ERROR'))
+      this.cue(result.ok ? 'clean' : 'error')
       this.renderWorld()
     })
     this.input.keyboard?.on('keydown-S', () => this.saveGame())
     this.input.keyboard?.on('keydown-L', () => this.loadGame())
+    this.input.keyboard?.on('keydown-M', () => this.toggleSound())
 
     this.time.addEvent({
       delay: 1000,
       loop: true,
       callback: () => {
-        this.world = step(this.world)
+        const before = this.world
+        this.world = step(before)
+        if (this.world.stats.salesCount > before.stats.salesCount) {
+          this.cue('sale')
+        }
         this.renderWorld()
       },
     })
 
+    this.renderWorld()
+  }
+
+  private cue(cue: SoundCue): void {
+    playCue(this.soundState, this.audio, cue)
+  }
+
+  private toggleSound(): void {
+    this.soundState = toggleMute(this.soundState)
     this.renderWorld()
   }
 
@@ -233,12 +291,14 @@ class TownScene extends Phaser.Scene {
     }
     const result = saveWorld(this.world, this.storage, Date.now())
     this.showToast(result.ok ? 'saved' : (result.code ?? 'ERROR'))
+    this.cue(result.ok ? 'save' : 'error')
     this.renderWorld()
   }
 
   private loadGame(): void {
     if (this.storage.load(SAVE_KEY) === null) {
       this.showToast('NO_SAVE')
+      this.cue('error')
       this.renderWorld()
       return
     }
@@ -249,8 +309,10 @@ class TownScene extends Phaser.Scene {
     if (result.ok && result.world) {
       this.world = result.world
       this.showToast('loaded')
+      this.cue('load')
     } else {
       this.showToast(result.code ?? 'ERROR')
+      this.cue('error')
     }
     this.renderWorld()
   }
@@ -374,7 +436,7 @@ class TownScene extends Phaser.Scene {
     const lines = [
       `wealth: ${getWealth(this.world)}`,
       `residents: ${this.world.residents.count}`,
-      `server: ${this.world.staff.hired ? 'hired' : 'none'}`,
+      `server: ${this.world.staff.hired ? 'hired' : 'none'}   ${muteLabel(this.soundState)} (M)`,
       order ? `order: ${Math.max(0, order.arriveAtTick - this.world.tick)} ticks` : '',
       `stock: storage ${this.countPlace('storage')} / shelf ${this.countPlace('shelf')} / counter ${this.countPlace('counter')}`,
       `grime: ${this.world.grime}/10${this.world.highGrime ? ' (penalty active)' : ''}`,
