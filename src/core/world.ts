@@ -217,7 +217,7 @@ function isInsideGrid(grid: Grid, x: number, y: number): boolean {
   return x >= 0 && y >= 0 && x < grid.width && y < grid.height;
 }
 
-function footprintOverlapsRoad(grid: Grid, anchor: Tile, width: number, height: number): boolean {
+function footprintOverlapsRoad(grid: Grid, anchor: Tile, _width: number, height: number): boolean {
   for (let dy = 0; dy < height; dy += 1) {
     const y = anchor.y + dy;
     if (y === grid.roadRow) {

@@ -206,7 +206,7 @@ test("FR-007 moveStock rejects invalid moves", () => {
   const placed = placeTavern(world0, { x: 2, y: 2 });
   const w = placed.world;
 
-  const noStock = moveStock(w, "ale", "storage", "shelf");
+  const _noStock = moveStock(w, "ale", "storage", "shelf");
   // drain storage first to force NO_STOCK
   let drained = w;
   while (drained.stock.some((s) => s.place === "storage")) {

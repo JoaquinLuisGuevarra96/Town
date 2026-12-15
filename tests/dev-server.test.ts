@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest'
 import { createServer } from 'vite'
+import { expect, test } from 'vitest'
 
 test('T-003 dev server serves the game root element', async () => {
   const server = await createServer({

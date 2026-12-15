@@ -1,0 +1,12 @@
+area/ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'scripts/**']
+area/docs:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md']
+area/state:
+  - changed-files:
+      - any-glob-to-any-file: ['state/**']
+area/src:
+  - changed-files:
+      - any-glob-to-any-file: ['src/**']
