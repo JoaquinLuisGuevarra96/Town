@@ -1,0 +1,27 @@
+{
+  "task_id": "T-003",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bun install --frozen-lockfile",
+      "bunx tsc --noEmit",
+      "bunx vitest run",
+      "bunx vite build",
+      "bunx vitest run tests/dev-server.test.ts"
+    ],
+    "result": "pass"
+  },
+  "audit": "same-context",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "The counterexample was real: a side-effect engine import passed the first guard. The pattern was widened and the negative test now fails as required.",
+      "action": "correction_applied"
+    }
+  ],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "All 8 criteria pass on a rerun. No file outside artifact_paths was changed. Audit is same-context because no cold Executor or Auditor was available; the record says so. Awaiting Director accept at step [7]."
+}

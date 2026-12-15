@@ -1,0 +1,76 @@
+{
+  "task_id": "T-003",
+  "contract_version": 1,
+  "contract_digest": "sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2",
+  "executor": {
+    "agent": "ses_d8f4f3504ffevwS0uCT051dSOx",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "tests/core-guard.test.ts",
+      "digest": "sha256:c348acc157a3eaffd033718caf0b2c35ff848e4edec46b1b1aef6511711a45b9",
+      "lines": "+14/-4"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "command: bun install --frozen-lockfile\nexit: 0\noutput:\nbun install v1.4.5 (a7733435c)\n\nChecked 40 installs across 86 packages (no changes) [243.00ms]"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "command: bunx tsc --noEmit\nexit: 0\noutput: (no output)"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "command: bunx vitest run\nexit: 0\noutput:\nRUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n\n Test Files  3 passed (3)\n      Tests  4 passed (4)\n   Start at  02:41:11\n   Duration  3.11s (tests 39%, import 38%, transform 20%, worker 3%)"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "command: bunx vite build && test -f dist/index.html\nexit: 0\noutput:\nvite v8.4.2 building client environment for production...\ntransforming...\n5 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                    0.32 kB | gzip:   0.23 kB\ndist/assets/index-BfDsOT-0.js  1,195.56 kB | gzip: 318.96 kB\n\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\nbuilt in 2.23s"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "command: bunx vitest run tests/dev-server.test.ts\nexit: 0\noutput:\nRUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  02:39:44\n   Duration  2.49s (tests 52%, import 42%, transform 4%, worker 2%)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "command: grep -qF '| install | bun install |' PROJECT.md && grep -qF '| dev | bun run dev |' PROJECT.md && grep -qF '| build | bun run build |' PROJECT.md && grep -qF '| test | bun run test |' PROJECT.md\nexit: 0\noutput: (no output)"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "command: bunx vitest run tests/core-guard.test.ts -t NFR-001\nexit: 0\noutput:\nRUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 1 skipped (2)\n   Start at  02:39:53\n   Duration  1.06s (transform 61%, import 29%, tests 6%, worker 4%)"
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "command: bunx vitest run tests/core-guard.test.ts -t NFR-005\nexit: 0\noutput:\nRUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 1 skipped (2)\n   Start at  02:39:59\n   Duration  1.23s (transform 58%, import 30%, tests 7%, worker 5%)"
+    }
+  ],
+  "deviations": [
+    "AC-4 output: terminal ANSI color escapes were removed and the two non-ASCII glyphs were converted to ASCII (the U+2713 check mark removed and the leading space it left trimmed, the U+2502 box-drawing column separator written as '|') so this report stays ASCII per NFR-005. No sentinel text was added; the remaining text is the command's stdout and stderr.",
+    "AC-2 and AC-6 print nothing on success, so their recorded output is empty rather than invented text.",
+    "AC-3 evidence is the final clean run at 02:41:11, after every probe file was removed. The same command also passed at 02:39:28 before the probes were created.",
+    "artifacts_changed.lines for tests/core-guard.test.ts is a diff stat (+14/-4) against the v3 delivered file, measured with git diff --no-index --numstat; it is not a total line count.",
+    "NFR-005 implementation note: Vite's import.meta.glob excludes the module that calls it, so tests/core-guard.test.ts is still imported with ?raw for its own scan. Every other file under tests is picked up by the eager raw glob and will be scanned when added.",
+    "Verification created temporary probe files (src/core/probe.ts, tests/probe.test.ts, tests/__globdebug.test.ts) and deleted them; the final src/core and tests directories contain only delivered files."
+  ],
+  "gaps": [
+    "The repository has no commit for this correction round; bun.lock stays untracked because no commit was requested, so AC-1's 'committed lockfile' wording holds only operationally through the frozen lockfile check.",
+    "The NFR-001 guard still does not cover computed property access such as Math[\"random\"](); this round fixed the export-from gap and the reporting claim, not the computed-access form."
+  ],
+  "risks": [
+    "The NFR-005 guard scans the root text artifacts (package.json, tsconfig.json, vite.config.ts, index.html, .gitignore, PROJECT.md), all of src through an eager raw glob, and all of tests through an eager raw glob. A new root-level text artifact outside that explicit list would not be scanned until added to it.",
+    "The NFR-001 matcher is a text scan over src/core. It covers import statements, require calls, export-from clauses, and the forbidden global names (window, document, navigator, globalThis, XMLHttpRequest, fetch, WebSocket, localStorage, sessionStorage, indexedDB, Worker, Math.random, setTimeout, setInterval, requestAnimationFrame). It does not cover every equivalent form: a computed access such as Math[\"random\"]() passes. The text scan fails closed, so a comment or string that contains a forbidden name is rejected. Coverage is partial, not complete."
+  ],
+  "stop_condition_hit": false,
+  "confidence": "high"
+}

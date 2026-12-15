@@ -1,26 +1,31 @@
 # Plan
 
-**Status:** Closed — session 2. Stop code: CONSENSUS. T-002 accepted 2026-12-13.
+**Status:** Session 3 closed (CONSENSUS). T-003 accepted 2026-12-13. Director accepted Option A on 2026-12-13. After a step [7] reject, the process was re-planned (D-018): cold Executor and Auditor via OpenCode.
 **Date:** 2026-12-13
 **Process:** `docs/orchestration.md` v2.2.
 
 ## Goal
 
-**Locked (session 2):** close Phase 2 for V1. Write `docs/design.md` (architecture options and rejected alternatives, data model, API contract, UX flows, design system, security and threat model, test strategy, migration and rollback) for the Town Seed slice, citing FR/NFR IDs from `docs/requirements-v1.md`. Priority is feel-first (D-005): the design must show how a visible, usable build lands early, while keeping the pure simulation core (NFR-001) intact.
+**Locked (session 3):** land T-003, the stack scaffold: TypeScript 7 + Vite 8 + Phaser 3.90 + Vitest 5 on Bun 1.4.5, with a pure `src/core` folder that has no engine import (NFR-001), and install, dev, build and test commands that run and are recorded in `PROJECT.md` (milestone M3). No game rules in this task.
 
 **Director's condition (carried):** V1 must lead to the overall game. Every system left out of V1 keeps a named later version in the roadmap.
 
-**Not taken this session:** the stack scaffold (T-003), the PR-003 trial (T-004), game code, and any commit or push.
+**Not taken this session:** the T-004 trial, game rules, art, save/load, and any commit or push unless the Director asks.
 
-## Scope options (session 2)
+## Director decisions (session 3)
 
-| Option | Delivers | Leaves for later |
-|---|---|---|
-| A. Design doc only (chosen) | `docs/design.md` for V1 | Scaffold, trial |
-| B. Design + scaffold | A plus TS/Vite/Phaser/Vitest scaffold and PROJECT.md commands | Trial |
-| C. Scaffold + trial | Scaffold and one pure tested module | Design doc |
+| Item | Decision |
+|---|---|
+| Scope | Option A: scaffold only. |
+| Branch | Merge the T-002 branch into `main` first, then start. Done: `main` fast-forwarded to `baf09b8`; new branch `feat/t-003-scaffold` cut from it. No merge commit was created. |
+| T-002 design assumptions | Still open; explained again in chat. They do not block the scaffold. |
 
-The Director chose A.
+## Session 3 process re-plan (D-018)
+
+- T-003 attempt 1 ran in this session because no Executor agent was available. The Director rejected it at step [7]: the Executor and Auditor must be cold instances.
+- OpenCode CLI v2.5.1 is installed at `C:\Users\joaqu\AppData\Local\Programs\ai.opencode.desktop\resources\opencode-cli.exe`. A PTY probe answered at zero cost.
+- Attempt 2: the T-003 artifacts were rolled back, a cold OpenCode Executor builds from `state/contracts/T-003.brief.md`, and a second cold OpenCode instance audits from `state/contracts/T-003.audit-brief.md`.
+- The contract v1 is unchanged. Its signatures stay valid. Attempt 1 report, critique and verdict stay on disk as history.
 
 ## Milestones (V1)
 
@@ -28,7 +33,7 @@ The Director chose A.
 |---|---|---|---|
 | M1 | Requirements | Phase 1 exit met | accepted (T-001) |
 | M2 | Design | `docs/design.md` accepted | accepted (T-002) |
-| M3 | Scaffold | `dev`, `build`, `test` commands exist and run | not started |
+| M3 | Scaffold | `dev`, `build`, `test` commands exist and run | accepted (T-003) |
 | M4 | Simulation slice | Tavern loop passes unit tests in a core with no engine import | not started |
 | M5 | Playable V1 | Director runs one town session in the browser | not started |
 
@@ -41,44 +46,13 @@ The Director chose A.
 | V3 | Military, Wealth, Culture and Faith as four pillars, with buildings that convert between them, including the courthouse | Reaches the town scale in `PROJECT.md` |
 | V4 | Townspeople with needs, goals and traits, one system for each aspect | Builds the model the Director asked for |
 
-## Agenda (session 2)
+## Agenda (session 3)
 
-### 1. Ready tasks
-
-- T-002: `docs/design.md` for V1. Controlled route. Depends on T-001 (accepted). Refs: FR-001..FR-014, NFR-001..NFR-006. Risk low. Contract being authored.
-
-### 2. Blocked tasks
-
-None.
-
-### 3. Deferred items
-
-- T-003 (scaffold) and T-004 (PR-003 trial): deferred to the next session by scope choice.
-- Pressure design (unrest, grime, debt or decay): deferred to V2.
-- PR-002 (state file validator): after the trial shows the real shape of the files.
-- PR-004 (benchmark five or six sims): Phase 2, with the design doc (may fold into T-002).
-- PR-006 to PR-009: open proposals; PR-009 (auditor required for code tasks) applies from T-003 onward.
-
-### 4. Open decisions that block work
-
-None. D-003, D-005, D-006, D-007 resolved in session 2 (see `state/DECISIONS.md`).
-
-### 5. Proposals in scope
-
-- PR-001: move the game plan into `docs/requirements-v1.md` and `docs/design.md`. This session writes the second half.
-- PR-005: define canonical JSON (already applied via D-016).
-- PR-007: use `status` not `verdict` in verdict files (apply when writing the T-002 verdict).
-
-### 6. V1 design scope (confirmed)
-
-One building (tavern), one staff role (server), one wealth number, one resident state, one supplier, one item type minimum (a second item type is Could). Feel-first: the design must show a visible build path early while keeping the core engine-free (NFR-001).
-
-### 7. Not in this session
-
-- No game code and no package install.
-- No `docs/lifecycle.md` change beyond status (Phase 2 opens when T-002 is accepted).
-- No commit, push or deploy without an explicit Director request.
-- No change to `AGENTS.md` or `docs/orchestration.md`.
+1. Ready: T-003 (scaffold), controlled route, refs NFR-001, NFR-003, NFR-004, NFR-005. Contract authored at step [1]; awaiting Director co-sign at step [2].
+2. Blocked: T-004 (trial), depends on T-003.
+3. Deferred: pressure design (V2); PR-002 (after the trial); PR-004 (later design pass); PR-005 and PR-012 (spec version bump, needs a Director decision).
+4. Proposals applied: PR-009 (real Auditor for this code task), PR-010 (exact-match verify commands).
+5. Not in this session: game rules, scene content, art, save/load, spec edits, commit/push without an explicit request.
 
 ## Budgets
 
@@ -88,30 +62,15 @@ One building (tavern), one staff role (server), one wealth number, one resident 
 
 ## Open questions
 
-1. Does the design doc need a second item type on the shelf, or stay at one? Proposal: one, with a Could note.
-2. How does feel-first change the first playable build? Proposal: a minimal visible tavern with one passerby and one sale, before the full stock chain is tuned.
-3. Tooling for the later scaffold: Bun 1.4.5 only; Node and npm are absent. Keep Vite + Vitest and run via `bunx`. (Recorded for T-003.)
+1. The two T-002 design assumptions: decline trigger, and delivery cost. Still open; no effect on the scaffold.
+2. PR-005 and PR-012 change `docs/orchestration.md`; both need a version bump and a Director decision. Not this session.
 
 ## Carry-forward (written at session close)
 
-**Stop code:** CONSENSUS. Session 2 closed with one task accepted (T-002).
+Session 3 closed with stop code CONSENSUS. T-003 accepted at step [7]; M3 met.
 
-**Open tasks:**
-
-| Task | State | Blocker | Next step |
-|---|---|---|---|
-| T-003 (scaffold) | not started | None. Needs a contract and Director co-sign. | Author the contract at step [1] with Bun-only verify commands (`bunx vite`, `bunx vitest`), paths `package.json`, `tsconfig.json`, `vite.config.ts`, `src/`. |
-| T-004 (PR-003 trial) | deferred | Needs T-003. | One pure tested module from `docs/design.md` with no engine import (NFR-001). |
-
-**Director confirmations still open (not blockers for the scaffold):**
-
-1. Decline trigger: does wealth below a stay threshold, held for a delay, start the decline? (`docs/design.md` section 5.)
-2. Delivery cost: is the courier charge the total order spend, not a separate fee? (`docs/design.md` section 5.)
-
-**Retrospective:** `docs/retrospective.md`, session 2 section (pros and cons, strengths and weaknesses, opportunities, gaps, lessons).
-
-**Process notes carried:**
-
-- Use `grep -qw` or a word-boundary pattern in future contracts; `grep -q "FR-001"` also matches `NFR-001` (F-001 on T-002).
-- No Node or npm on this machine; Bun 1.4.5 only. Run the toolchain through `bunx`.
-- `docs/design.md` header is still marked "awaiting Director acceptance". The task is accepted; update the header when the file is next edited in Phase 3.
+1. **T-004 is ready** (PR-003 trial): one pure module in `src/core` with real Vitest tests and no engine import. Refs NFR-001, NFR-003. Route controlled. Author the contract at step [1] next session.
+2. After T-004: start the simulation slice (M4), the tavern loop in the pure core.
+3. Two T-002 design assumptions stay open: the decline trigger and the delivery cost.
+4. Tree state: uncommitted on `feat/t-003-scaffold`. No commit was made. The Director must ask for any commit.
+5. Process lessons: cold Executor and Auditor work through the OpenCode CLI under a PTY (D-018). PR-012 should record the exact command when `docs/orchestration.md` gets its version bump.

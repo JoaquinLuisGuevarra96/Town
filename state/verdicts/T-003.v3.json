@@ -1,0 +1,49 @@
+{
+  "task_id": "T-003",
+  "contract_version": 1,
+  "attempt": 2,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bun install --frozen-lockfile",
+      "bunx tsc --noEmit",
+      "bunx vitest run",
+      "bunx vite build && test -f dist/index.html",
+      "bunx vitest run tests/dev-server.test.ts",
+      "grep -qF '| install | bun install |' PROJECT.md && grep -qF '| dev | bun run dev |' PROJECT.md && grep -qF '| build | bun run build |' PROJECT.md && grep -qF '| test | bun run test |' PROJECT.md",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "bunx vitest run tests/core-guard.test.ts -t NFR-005"
+    ],
+    "result": "pass"
+  },
+  "audit": "isolated",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "A re-export hid a transitive engine dependency. Correction 2 added the export-from pattern and two fixture strings.",
+      "action": "correction_applied; Architect probe: export-star and export-named probes fail the guard, a plain export passes, clean suite passes"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "The report risk overclaimed matcher completeness. Report v4 now states the exact coverage and the computed-access gap.",
+      "action": "correction_applied"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "Tests were scanned through an explicit list. Correction 2 uses an eager raw glob over tests, and a new non-ASCII test file fails the guard.",
+      "action": "correction_applied"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "The lines field had a different meaning from the template. Report v4 uses a diff stat and declares it.",
+      "action": "correction_applied"
+    }
+  ],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "Two cold audits: attempt 2 (ses_d8f701bbaf...) and correction 2 (ses_d8f58b4eef...). All findings from both are adjudicated. The only remaining gap is computed property access such as Math[\"random\"](), which is outside NFR-001 (engine, DOM, storage, network) and belongs to determinism (NFR-003) in a later task. PROJECT.md hash matches report v3 exactly. Awaiting Director accept at step [7]."
+}

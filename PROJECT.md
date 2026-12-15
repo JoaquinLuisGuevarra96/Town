@@ -1,6 +1,6 @@
-# PROJECT.md — Town Management ("Towny McTownston")
+# PROJECT.md - Town Management ("Towny McTownston")
 
-**Status:** Base formalization. No game code yet. Stack chosen: TypeScript + Vite + Phaser 3, with a plain TypeScript simulation core (`TODO.md` D-002).
+**Status:** Scaffold landed (T-003). Stack: TypeScript + Vite + Phaser 3 on Bun 1.4.5. No game rules yet.
 **Owner:** the Director (human user).
 
 ## Purpose
@@ -9,21 +9,26 @@ A medieval town management game. The player runs a town and many linked systems 
 
 ## Commands
 
-No runtime is installed yet, so there are no build, test or run commands. Add them here in the same change that adds the runtime.
+The toolchain runs on Bun 1.4.5.
 
 | Task | Command |
 |---|---|
-| install | — |
-| dev | — |
-| build | — |
-| test | — |
-| lint | — |
+| install | bun install |
+| dev | bun run dev |
+| build | bun run build |
+| test | bun run test |
+| typecheck | bunx tsc --noEmit |
+| lint | - (none configured) |
 
 ## Structure
 
 | Path | What it holds |
 |---|---|
-| `AGENTS.md` | Agent rulebook. Synced copy — never edit. |
+| `AGENTS.md` | Agent rulebook. Synced copy - never edit. |
+| `src/core/` | Pure simulation core. No engine, DOM, storage or network import (NFR-001). |
+| `src/main.ts` | Phaser boot with a blank scene. |
+| `tests/` | Vitest: smoke, NFR-001 and NFR-005 guards, dev server. |
+| `index.html`, `vite.config.ts`, `tsconfig.json` | Entry page and build/test config. |
 | `PROJECT.md` | This file: purpose, commands, IDs, invariants. |
 | `README.md` | Short project intro. |
 | `TODO.md` | Agenda, open decisions, proposals, backlog. |
@@ -45,14 +50,14 @@ No runtime is installed yet, so there are no build, test or run commands. Add th
 | `D-###` | Decision record |
 | `F-###` | Audit finding (scoped to its contract) |
 
-Every commit, PR and task carries a requirement or issue ID, or states `Refs: none (<reason>)` (`AGENTS.md` §4).
+Every commit, PR and task carries a requirement or issue ID, or states `Refs: none (<reason>)` (`AGENTS.md` section 4).
 
 ## Authorized files and folders
 
-Per `AGENTS.md` §9, agents may create or update these without asking:
+Per `AGENTS.md` section 9, agents may create or update these without asking:
 
 - `TODO.md`
-- `PROJECT.md` (commands, structure, gotchas — see the approval rule below)
+- `PROJECT.md` (commands, structure, gotchas - see the approval rule below)
 - `docs/` (the documents listed in Structure)
 - `state/` (only through the SCO process in `docs/orchestration.md`)
 
@@ -63,9 +68,9 @@ Nothing else. Do not add planning or scratch markdown elsewhere.
 Gameplay invariants will come with the simulation core. Process invariants apply now:
 
 - P1. The Director is the only authority on scope, priority and acceptance.
-- P2. `AGENTS.md` §0 wins over every other rule, including `docs/orchestration.md` and chat.
+- P2. `AGENTS.md` section 0 wins over every other rule, including `docs/orchestration.md` and chat.
 - P3. A `state/` record is immutable once written. Correct it by superseding, never by editing.
-- P4. Each `state/` file has one writer role (`docs/orchestration.md` §2). Executors never write plan, tasks or decisions.
+- P4. Each `state/` file has one writer role (`docs/orchestration.md` section 2). Executors never write plan, tasks or decisions.
 - P5. No commit, push or deploy without an explicit Director request. No AI attribution anywhere.
 
 ## Gotchas

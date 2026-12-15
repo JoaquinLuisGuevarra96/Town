@@ -2,11 +2,11 @@
 
 ## Agenda
 
-1. Session 2 is closed (stop code CONSENSUS). T-002 accepted; Phase 2 closed for V1.
-2. Next session: T-003 (stack scaffold) at step [1]. Bun 1.4.5 only; run the toolchain with `bunx`.
-3. Then: T-004 (PR-003 trial), one pure module with real tests and no engine import.
+1. Session 3 is closed (stop code CONSENSUS). T-003 accepted; M3 met. The scaffold runs: `bun install`, `bun run dev`, `bun run build`, `bun run test`.
+2. Next session: T-004 (PR-003 trial) at step [1]. One pure module in `src/core` with real tests and no engine import. Bun 1.4.5 only; run the toolchain with `bunx`.
+3. Then: the simulation slice (M4), the tavern loop in the pure core.
 4. Open for the Director: the decline trigger and the delivery-cost reading in `docs/design.md` section 5.
-5. Uncommitted at session close: the T-002 artifacts and the earlier staged backlog (the step [8] bookkeeping is committed as `1830fe9` on `docs/t-002-finalize`).
+5. Uncommitted at session close: the T-003 scaffold and state records on `feat/t-003-scaffold`. No commit was made; the Director must ask for one.
 
 Decisions D-015 and later live in `state/DECISIONS.md`.
 
@@ -29,6 +29,7 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 | D-012 | 2026-12-12 | The town starts with one baseline building that serves passersby: a tavern. It is the player's first building and the floor under the economy. First building question (D-004) is answered: tavern. | The Director wants a hard baseline that is also the starting point, "like a tavern or something for passerbys". |
 | D-013 | 2026-12-12 | No game over. The town can decline to 0 residents and the game continues. Failure is a state, not an end. | The Director wants a decline path with no hard stop. |
 | D-014 | 2026-12-12 | V1 must lead to the overall game. Every system left out of V1 gets a named later version in the requirements roadmap. | The Director accepted the slice on this condition: it must eventually reach the whole game. |
+| D-018 | 2026-12-13 | Reject the same-context T-003 delivery. The Executor and the Auditor must be cold instances; run them through the installed OpenCode CLI v2.5.1 under a PTY. The T-003 contract v1 stays unchanged and its signatures stay valid. | The Director wants real role isolation, as `docs/orchestration.md` requires. |
 
 ## Proposals
 

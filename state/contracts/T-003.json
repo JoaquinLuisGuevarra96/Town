@@ -1,0 +1,108 @@
+{
+  "id": "T-003",
+  "version": 1,
+  "route": "controlled",
+  "objective": "Add the TypeScript 7 + Vite 8 + Phaser 3.90 + Vitest 5 scaffold on Bun 1.4.5, with a pure src/core folder and working install, typecheck, test, build and dev commands recorded in PROJECT.md.",
+  "refs": [
+    "NFR-001",
+    "NFR-003",
+    "NFR-004",
+    "NFR-005"
+  ],
+  "context_refs": [
+    "docs/design.md#2-3-modules-and-dependency-rule",
+    "docs/design.md#8-test-strategy",
+    "PROJECT.md#commands",
+    "state/DECISIONS.md#D-002"
+  ],
+  "constraints": [
+    "Bun 1.4.5 only: no node, npm or npx command",
+    "Phaser stays on 3.x per D-002",
+    "no game rules beyond the smoke test",
+    "ASCII only in every source and document file (NFR-005)",
+    "no dependency beyond phaser, vite, typescript and vitest"
+  ],
+  "artifact_paths": [
+    "package.json",
+    "bun.lock",
+    "tsconfig.json",
+    "vite.config.ts",
+    "index.html",
+    ".gitignore",
+    "src/main.ts",
+    "src/core/index.ts",
+    "tests/smoke.test.ts",
+    "tests/core-guard.test.ts",
+    "tests/dev-server.test.ts",
+    "PROJECT.md"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "bun install --frozen-lockfile resolves the committed lockfile with no change",
+      "verify": "bun install --frozen-lockfile"
+    },
+    {
+      "id": "AC-2",
+      "statement": "tsc reports no type error",
+      "verify": "bunx tsc --noEmit"
+    },
+    {
+      "id": "AC-3",
+      "statement": "the test suite passes, including the NFR-001 guard",
+      "verify": "bunx vitest run"
+    },
+    {
+      "id": "AC-4",
+      "statement": "the production build exits 0 and writes dist/index.html",
+      "verify": "bunx vite build && test -f dist/index.html"
+    },
+    {
+      "id": "AC-5",
+      "statement": "the dev server starts on 127.0.0.1 and serves index.html with the game root element",
+      "verify": "bunx vitest run tests/dev-server.test.ts"
+    },
+    {
+      "id": "AC-6",
+      "statement": "PROJECT.md records the install, dev, build and test commands in its table",
+      "verify": "grep -qF '| install | bun install |' PROJECT.md && grep -qF '| dev | bun run dev |' PROJECT.md && grep -qF '| build | bun run build |' PROJECT.md && grep -qF '| test | bun run test |' PROJECT.md"
+    },
+    {
+      "id": "AC-7",
+      "statement": "src/core imports no engine, DOM, storage or network API",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-001"
+    },
+    {
+      "id": "AC-8",
+      "statement": "every source and test file is ASCII only",
+      "verify": "bunx vitest run tests/core-guard.test.ts -t NFR-005"
+    }
+  ],
+  "out_of_scope": [
+    "game rules and simulation systems",
+    "Phaser scene content, art and audio",
+    "save/load (NFR-004)",
+    "CI configuration",
+    "docs other than PROJECT.md"
+  ],
+  "stop_conditions": [
+    "a dependency beyond phaser, vite, typescript and vitest is needed",
+    "the toolchain needs Node or npm instead of Bun",
+    "Vite 8 does not run on Bun 1.4.5",
+    "the install needs network access and is blocked"
+  ],
+  "signatures": [
+    {
+      "role": "architect",
+      "agent": "architect-session",
+      "at": "2026-12-13T17:11:32Z",
+      "digest": "sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2"
+    },
+    {
+      "role": "director",
+      "agent": "Director",
+      "at": "2026-12-13T17:14:00Z",
+      "digest": "sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "task_id": "T-003",
+  "report_version": 2,
+  "contract_version": 1,
+  "contract_digest": "sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2",
+  "contract_file_sha256": "sha256:c6bf5c0d3009993cb2760ee6b4d293fe9abf699e8cece0f82aac87e2acbf35fe",
+  "executor_instance": "ses_d8f7ad3a5ffeuSmpPDyAhzmOZZ",
+  "fresh_context": true,
+  "artifacts": [
+    {
+      "path": "package.json",
+      "sha256": "sha256:57b25853b7bd93f67e444210fcc4e3cbdbda478b76b945db193bf22056b1b9da"
+    },
+    {
+      "path": "bun.lock",
+      "sha256": "sha256:bb0ea66f4cc952d011e2b22bb88ad3d330439cfa321cf4efbdc9fa9bb0a84c0f"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "sha256:ac8210e4cc0b9912d0b28d0b3c65b759bb8320e747db8a08078be3168f6d82f4"
+    },
+    {
+      "path": "vite.config.ts",
+      "sha256": "sha256:053b20923d92ca67fe33ca3e8c42287366f7b262327152324ce9ed417a862141"
+    },
+    {
+      "path": "index.html",
+      "sha256": "sha256:88e6029b4117e4ff3cff04294d53dac3dcdce5487f5759529677a391f4cf5f52"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "sha256:fc9b43f2b725a015616ae6342e13560c49cba2ae21c3733afe6b0abe2cd8c168"
+    },
+    {
+      "path": "src/main.ts",
+      "sha256": "sha256:31ce4aee1642841a68f9d59abb3b8abd8f8cf7fbed7326181c85dec374065844"
+    },
+    {
+      "path": "src/core/index.ts",
+      "sha256": "sha256:e8bf77803768a906e0e51e021de3b8784105492c7a30f311518bbcc484c020b0"
+    },
+    {
+      "path": "tests/smoke.test.ts",
+      "sha256": "sha256:fa93e0980a99ea7357796f8074693c909a29d1a08481558c302f6c1631a6dc2b"
+    },
+    {
+      "path": "tests/core-guard.test.ts",
+      "sha256": "sha256:29c6663031055549aae867db686010064d4d102206fd66ccbf6d3cf0a5afb3a5"
+    },
+    {
+      "path": "tests/dev-server.test.ts",
+      "sha256": "sha256:cd1dabbc6da0e8ab511ec35e8b3e78edcc23e79fb13e8c64a4ef81ce16ef1bd7"
+    },
+    {
+      "path": "PROJECT.md",
+      "sha256": "sha256:fa32e06bd5340ca38553bbdc2ab54b42e3a74f0cb496bca9dc232bb6af3d16bd"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "command": "bun install --frozen-lockfile",
+      "exit_code": 0,
+      "output": "bun install v1.4.5 (a7733435c)\n\nChecked 40 installs across 86 packages (no changes) [67.00ms]"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "command": "bunx tsc --noEmit",
+      "exit_code": 0,
+      "output": "(no output)"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "command": "bunx vitest run",
+      "exit_code": 0,
+      "output": "RUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n Test Files  3 passed (3)\n      Tests  4 passed (4)\n   Start at  01:51:34\n   Duration  3.77s (import 47%, tests 28%, transform 23%, worker 2%)"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "command": "bunx vite build && test -f dist/index.html",
+      "exit_code": 0,
+      "output": "vite v8.4.2 building client environment for production...\ntransforming...\n5 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                    0.32 kB | gzip:   0.23 kB\ndist/assets/index-BfDsOT-0.js  1,195.56 kB | gzip: 318.96 kB\n\n[plugin builtin:vite-reporter]\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\nbuilt in 2.38s\nAC-4-OK"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "command": "bunx vitest run tests/dev-server.test.ts",
+      "exit_code": 0,
+      "output": "RUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  01:51:58\n   Duration  2.20s (tests 53%, import 41%, transform 4%, worker 2%)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "command": "grep -qF '| install | bun install |' PROJECT.md && grep -qF '| dev | bun run dev |' PROJECT.md && grep -qF '| build | bun run build |' PROJECT.md && grep -qF '| test | bun run test |' PROJECT.md",
+      "exit_code": 0,
+      "output": "AC-6-OK"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-001",
+      "exit_code": 0,
+      "output": "RUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n Test Files  1 passed (1)\n      Tests  1 passed | 1 skipped (2)\n   Start at  01:52:09\n   Duration  1.32s (transform 58%, import 29%, tests 7%, worker 6%, environment 1%)"
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "command": "bunx vitest run tests/core-guard.test.ts -t NFR-005",
+      "exit_code": 0,
+      "output": "RUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n Test Files  1 passed (1)\n      Tests  1 passed | 1 skipped (2)\n   Start at  01:52:09\n   Duration  1.32s (transform 57%, import 33%, tests 5%, worker 5%, environment 1%)"
+    }
+  ],
+  "deviations": [
+    "The NFR-005 guard reads src and tests through Vite ?raw imports and checks decoded characters above U+007F rather than raw file bytes. A byte above 127 cannot decode to an ASCII character, and invalid UTF-8 decodes to U+FFFD, so the assertion still fails on any file containing a byte above 127.",
+    "Terminal color escape sequences and Unicode check marks were stripped from the recorded command outputs to keep this report ASCII only (NFR-005)."
+  ],
+  "gaps": [],
+  "risks": [
+    "The sha256 of state/contracts/T-003.json on disk is sha256:c6bf5c0d3009993cb2760ee6b4d293fe9abf699e8cece0f82aac87e2acbf35fe, but both signatures record sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2. I executed the on-disk contract and recorded both values.",
+    "The production build warns that the Phaser bundle is 1,195.56 kB, above Vite's 500 kB chunk warning threshold. The build still exits 0; the warning is expected for an unsplit Phaser bundle in this scaffold."
+  ],
+  "stop_condition": null,
+  "confidence": "high"
+}

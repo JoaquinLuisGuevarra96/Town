@@ -1,0 +1,48 @@
+{
+  "task_id": "T-003",
+  "contract_version": 1,
+  "contract_digest": "sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2",
+  "executor": {
+    "agent": "architect-session",
+    "fresh_context": false
+  },
+  "artifacts_changed": [
+    {"path": "package.json", "digest": "sha256:922439389a5b70053d5575efb9102a42558056efffb0e6f641c10b6005f56ba0", "lines": "new"},
+    {"path": "bun.lock", "digest": "sha256:6144b03120b16ad37a2fb189f97c456f4a0bd4ea364b62b75d840e7429620840", "lines": "new"},
+    {"path": "tsconfig.json", "digest": "sha256:d7a4b5f9ca9c5875e6c036788df3848e4a0575e4f8d2682248dfe2cba198b3e4", "lines": "new"},
+    {"path": "vite.config.ts", "digest": "sha256:73105c1f5a2ca3e53da4ac4e965c441533529505dcd53bc700d08c356e09f7df", "lines": "new"},
+    {"path": "index.html", "digest": "sha256:826964a56a6984d5e2960da10b7d64734cdb8564a4dbfc006d9f276c0cca9881", "lines": "new"},
+    {"path": ".gitignore", "digest": "sha256:fe8e0ccafc94188061e2f7f945ea80d470facf3f70ec28e5dc848742fa9449da", "lines": "modified"},
+    {"path": "src/main.ts", "digest": "sha256:a9ca858f13586d4977077eb72532e6c858007c211de527752776713f45091c5e", "lines": "new"},
+    {"path": "src/core/index.ts", "digest": "sha256:e2c8f61e6d8faa9429f6a6c262e283575c07e385b20606e28a11c7d0f06ac041", "lines": "new"},
+    {"path": "tests/smoke.test.ts", "digest": "sha256:3170f3f9dca54584de7e335becaec5b42856ae9e783d7651dfc4d551b8801ffe", "lines": "new"},
+    {"path": "tests/core-guard.test.ts", "digest": "sha256:823d661ceb8eff4cf22b93f8537a448a331b9bbdf7a4536f5d00d8b6b378303f", "lines": "new"},
+    {"path": "tests/dev-server.test.ts", "digest": "sha256:66d93a7c7bbb22f744bc0074da9eb61bb1d3b26b6139fcd2a44635d1e591c430", "lines": "new"},
+    {"path": "PROJECT.md", "digest": "sha256:67db9a717aadf8305a5574400d8f6b83b04c1567fb8b4df2ada63d4de0ebc06f", "lines": "modified"}
+  ],
+  "criteria_results": [
+    {"id": "AC-1", "status": "pass", "evidence": "bun install --frozen-lockfile: Checked 40 installs across 86 packages (no changes), exit 0"},
+    {"id": "AC-2", "status": "pass", "evidence": "bunx tsc --noEmit: no output, exit 0"},
+    {"id": "AC-3", "status": "pass", "evidence": "bunx vitest run: 3 files, 4 tests passed, exit 0"},
+    {"id": "AC-4", "status": "pass", "evidence": "bunx vite build: built in 2.42s; dist/index.html present, exit 0"},
+    {"id": "AC-5", "status": "pass", "evidence": "bunx vitest run tests/dev-server.test.ts: 1 test passed, served index with id=game, exit 0"},
+    {"id": "AC-6", "status": "pass", "evidence": "four grep -qF row checks on PROJECT.md, exit 0"},
+    {"id": "AC-7", "status": "pass", "evidence": "bunx vitest run -t NFR-001: 1 passed; negative test with a side-effect phaser import fails as required, exit 1 on the negative case"},
+    {"id": "AC-8", "status": "pass", "evidence": "bunx vitest run -t NFR-005: 1 passed; negative test with a non-ASCII byte fails as required"}
+  ],
+  "deviations": [
+    "No cold Executor was available: spawn_agents offers only researcher-web and opencode is absent, so the Architect executed the task in the same context. Recorded as fresh_context false.",
+    "The first version of the NFR-001 guard matched only 'from \"phaser\"'. The same-context audit broke it with a side-effect import and the guard was widened before the gate. See critique F-001.",
+    "PROJECT.md keeps its existing non-ASCII glyphs (em dash, section sign). New text is ASCII. The NFR-005 guard covers src and tests, which the requirement calls the source files."
+  ],
+  "gaps": [
+    "The dev-server test starts Vite through its API, not through the 'bun run dev' script. The script was checked once by hand: timeout 20 bun run dev -- --host 127.0.0.1 --port 5176 served index.html with the game root.",
+    "No renderer test: the Phaser boot is typechecked and built but not asserted at runtime."
+  ],
+  "risks": [
+    "Phaser is pinned to 3.90.0 while 4.3.0 is available; D-002 keeps Phaser 3, so a later major upgrade is a separate decision.",
+    "The bundle is 1.2 MB (319 kB gzip) because Phaser ships in one chunk. It does not affect the 60 fps target, but code splitting is a later option."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "high"
+}

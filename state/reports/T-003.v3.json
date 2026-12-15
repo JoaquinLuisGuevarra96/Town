@@ -1,0 +1,82 @@
+{
+  "task_id": "T-003",
+  "contract_version": 1,
+  "contract_digest": "sha256:9bb9a8ad3851d146423440553c5313f1ad43e4cd495c44a2be80238e940bd3b2",
+  "executor": {
+    "agent": "ses_d8f63a71cffeNBvqCqNWv4RKiC",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "tests/core-guard.test.ts",
+      "digest": "sha256:ede373b2284967dc987d413d58066fe0c148786989fa8066feafc85e743ecfbd",
+      "lines": 131
+    },
+    {
+      "path": "PROJECT.md",
+      "digest": "sha256:ab036bd70323cbc0258eebf257f674e0d48a9ca9dd9b9acd98014799a6c38104",
+      "lines": 84
+    },
+    {
+      "path": "tsconfig.json",
+      "digest": "sha256:14a9840549ae3b0394dcbcc2032639f59255352243f0db90ae5b9b692abf6f47",
+      "lines": 16
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "command: bun install --frozen-lockfile\nexit: 0\noutput:\nbun install v1.4.5 (a7733435c)\n\nChecked 40 installs across 86 packages (no changes) [69.00ms]"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "command: bunx tsc --noEmit\nexit: 0\noutput: (no output)"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "command: bunx vitest run\nexit: 0\noutput:\nRUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n\n Test Files  3 passed (3)\n      Tests  4 passed (4)\n   Start at  02:18:25\n   Duration  2.94s (import 41%, tests 32%, transform 23%, worker 3%)"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "command: bunx vite build && test -f dist/index.html\nexit: 0\noutput:\nvite v8.4.2 building client environment for production...\ntransforming...\n5 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                    0.32 kB | gzip:   0.23 kB\ndist/assets/index-BfDsOT-0.js  1,195.56 kB | gzip: 318.96 kB\n\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\nbuilt in 2.91s"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "command: bunx vitest run tests/dev-server.test.ts\nexit: 0\noutput:\nRUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  02:18:54\n   Duration  2.32s (tests 49%, import 45%, transform 4%, worker 2%)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "command: grep -qF '| install | bun install |' PROJECT.md && grep -qF '| dev | bun run dev |' PROJECT.md && grep -qF '| build | bun run build |' PROJECT.md && grep -qF '| test | bun run test |' PROJECT.md\nexit: 0\noutput: (no output)"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "command: bunx vitest run tests/core-guard.test.ts -t NFR-001\nexit: 0\noutput:\nRUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 1 skipped (2)\n   Start at  02:19:09\n   Duration  1.13s (transform 60%, import 30%, tests 7%, worker 4%)"
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "command: bunx vitest run tests/core-guard.test.ts -t NFR-005\nexit: 0\noutput:\nRUN  v5.1.2 C:/Users/joaqu/Repos/Town Management\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 1 skipped (2)\n   Start at  02:19:16\n   Duration  1.13s (transform 51%, import 37%, tests 7%, worker 4%, environment 1%)"
+    }
+  ],
+  "deviations": [
+    "AC-4 output: terminal ANSI color escapes were removed and the two non-ASCII glyphs were converted to ASCII (the check mark removed, the box-drawing column separator written as '|') so this report stays ASCII per NFR-005. No sentinel text was added; the remaining text is the command's stdout and stderr.",
+    "AC-2 and AC-6 print nothing on success, so their recorded output is empty rather than invented text.",
+    "The full suite was run twice (AC-3 at 02:18:25 and again at 02:19:23); both runs reported 3 test files and 4 tests passed."
+  ],
+  "gaps": [
+    "The repository has no commit for this correction round; bun.lock stays untracked because no commit was requested, so AC-1's 'committed lockfile' wording holds only operationally through the frozen lockfile check."
+  ],
+  "risks": [
+    "The NFR-005 guard scans an explicit list of root artifacts (package.json, tsconfig.json, vite.config.ts, index.html, .gitignore, PROJECT.md) plus all of src and tests; a new root-level text artifact would not be scanned until it is added to that list.",
+    "The NFR-001 matcher uses word-boundary regular expressions, so a comment or string containing a forbidden word would also be rejected; this is stricter than the runtime rule but cannot let a real violation through."
+  ],
+  "stop_condition_hit": false,
+  "confidence": "high"
+}
