@@ -5,6 +5,14 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   check-commits:
     runs-on: ubuntu-latest
@@ -53,9 +61,16 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bunx tsc --noEmit
+      - run: bun run lint
       - run: bun run test
       - name: Code coverage (threshold)
         run: bun run test:coverage
+      - name: Coverage comment on PR
+        if: github.event_name == 'pull_request'
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          json-summary-path: ./coverage/coverage-summary.json
+          json-final-path: ./coverage/coverage-final.json
       - name: Validate state records
         run: python scripts/validate-state.py
       - name: Mutation check

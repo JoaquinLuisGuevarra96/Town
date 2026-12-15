@@ -570,6 +570,58 @@ Run this at session open, at session close, and whenever a verdict is disputed.
 | 21 | Direct route needs a no-behaviour-change test (§2.1). | "Trivial" grows when it is pleasant to use. |
 | 22 | Review waiver for one controlled task (§5). | A thin start and the trial do not always need a critique. |
 
+## 16. Pull request and merge process
+
+PRs are the only way to change `main`. Direct pushes to `main` are not allowed.
+
+### 16.1 Before opening a PR
+
+1. Branch from up-to-date `main`: `git fetch origin && git checkout -b <type>/<kebab-description> origin/main`.
+2. One branch per purpose. Do not mix unrelated work.
+3. Commit with Conventional Commits. No AI attribution trailers.
+4. Run local checks before pushing:
+   - `bun run test`
+   - `bunx tsc --noEmit`
+   - `bun run validate-state`
+   - `bash scripts/mutation-check.sh` (where applicable)
+   - `git diff --check`
+5. For controlled tasks: record reviewer independence (`isolated` / `same-context` / `none`) per §9.
+6. Push: `git push -u origin <branch>`.
+
+### 16.2 Opening the PR
+
+1. Use `.github/PULL_REQUEST_TEMPLATE.md`.
+2. Fill in Summary, `Refs:` (task/requirement IDs or `none (<reason>)`), conformance checklist, Verification (commands + results), Notes.
+3. The PR body must not contain AI attribution.
+
+### 16.3 Merge gate (all must hold)
+
+- Branch name matches `<type>/<kebab-description>`.
+- CI green: `check-commits`, `security`, `tests` (typecheck, tests, coverage thresholds, validate-state, mutation-check).
+- Commitlint passes.
+- No AI attribution trailers.
+- No secrets or stray files (`git diff --check`).
+- Branch is up to date with `main`.
+- All required status checks pass.
+- Reviewer independence recorded for controlled tasks.
+- Controlled tasks: Director approval (§9.2) before merge.
+- GitHub code-review approval is not required; the SCO Reviewer is sufficient (§10).
+
+### 16.4 Merge
+
+- Strategy: squash and merge (one commit on `main`).
+- Delete the branch after merge.
+- Merge only after the gate passes and review is recorded. The Director approves the merge.
+- No force-push, reset, or deletion of branches not created in the current task.
+
+### 16.5 After merge (local cleanup)
+
+1. `git checkout main && git pull`.
+2. `git branch -d <branch>`.
+3. Update `TODO.md` and task status when a task is accepted.
+
+---
+
 ## 15. Appendix A — file templates
 
 `state/PLAN.md`
