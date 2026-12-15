@@ -1,0 +1,92 @@
+{
+  "id": "T-013",
+  "version": 1,
+  "route": "controlled",
+  "phase": "requirements",
+  "objective": "Write docs/requirements-v2.md so V2 passes the Phase 1 gate, with the predecessor gate citing the V1 Evaluation and the confirmed V2 scope.",
+  "refs": [
+    "none (this task creates the V2 FR and NFR catalogue)"
+  ],
+  "context_refs": [
+    "docs/requirements-v1.md",
+    "docs/design.md",
+    "docs/design-inspirations.md",
+    "docs/lifecycle.md",
+    "state/DECISIONS.md",
+    "TODO.md"
+  ],
+  "constraints": [
+    "ASCII only.",
+    "Only docs/requirements-v2.md is written; no code, package.json, dependencies or other files.",
+    "Include a Predecessor gate section that cites docs/requirements-v1.md section 11 and lists which V1 findings became requirements, which were deferred and which were rejected.",
+    "V2 scope from D-027: first pressure grime, second building inn, save/load, simple art and simple sound effects; tutorial and touch input move to later versions; V2 stays desktop-only.",
+    "Keep V3 (four pillars including courthouse) and V4 (townspeople with needs, goals and traits) in the roadmap.",
+    "Every FR and NFR has an ID, a MoSCoW priority, binary acceptance criteria and a verify cell.",
+    "Do not write to state/PLAN.md, state/TASKS.md, state/DECISIONS.md or any other file outside artifact_paths."
+  ],
+  "artifact_paths": [
+    "docs/requirements-v2.md"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "The file exists and has a Predecessor gate section that cites docs/requirements-v1.md section 11 and names became requirements, deferred and rejected findings.",
+      "verify": "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read();l=t.lower();sys.exit(0 if 'predecessor gate' in l and 'docs/requirements-v1.md' in t and 'section 11' in l and 'became requirements' in l and 'deferred' in l and 'rejected' in l else 1)\""
+    },
+    {
+      "id": "AC-2",
+      "statement": "At least 10 FR rows each have ID, statement, priority, acceptance criteria and a verify cell filled.",
+      "verify": "python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\\\| FR-\\\\d{3} \\\\|',l)];sys.exit(0 if len(L)>=10 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\""
+    },
+    {
+      "id": "AC-3",
+      "statement": "At least 4 NFR rows each have ID, statement, priority, acceptance criteria and a verify cell filled.",
+      "verify": "python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\\\| NFR-\\\\d{3} \\\\|',l)];sys.exit(0 if len(L)>=4 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\""
+    },
+    {
+      "id": "AC-4",
+      "statement": "The file names the V2 scope: grime, inn, save/load, art, sound or audio, desktop-only, and marks tutorial and touch as later or deferred.",
+      "verify": "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['grime','inn','save/load','art','desktop-only']) and ('sound' in t or 'audio' in t) and 'tutorial' in t and 'touch' in t and ('later' in t or 'deferred' in t) else 1)\""
+    },
+    {
+      "id": "AC-5",
+      "statement": "Every FR and NFR ID appears at least twice: once in its table and once in the traceability seeds.",
+      "verify": "python -c \"import re,sys,collections;t=open('docs/requirements-v2.md',encoding='utf-8').read();c=collections.Counter(re.findall(r'\\\\b(?:FR|NFR)-\\\\d{3}\\\\b',t));sys.exit(0 if c and all(v>=2 for v in c.values()) else 1)\""
+    },
+    {
+      "id": "AC-6",
+      "statement": "The roadmap names V3 and V4, with four pillars, courthouse and townspeople.",
+      "verify": "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['v3','v4','pillar','courthouse','townspeople']) else 1)\""
+    },
+    {
+      "id": "AC-7",
+      "statement": "The file is pure ASCII.",
+      "verify": "python -c \"import sys;sys.exit(0 if all(b<128 for b in open('docs/requirements-v2.md','rb').read()) else 1)\""
+    }
+  ],
+  "out_of_scope": [
+    "docs/design.md",
+    "game code, package.json, any toolchain",
+    "changes to AGENTS.md, PROJECT.md, docs/orchestration.md or state files",
+    "commit or push"
+  ],
+  "stop_conditions": [
+    "a required decision is missing from state/DECISIONS.md or docs/requirements-v1.md",
+    "a file outside artifact_paths is needed",
+    "a criterion cannot pass without changing this contract"
+  ],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session-11",
+      "at": "2026-12-15T10:37:00Z",
+      "digest": "sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb"
+    },
+    {
+      "role": "director",
+      "agent": "director-chat",
+      "at": "2026-12-15T10:41:04Z",
+      "digest": "sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb"
+    }
+  ]
+}

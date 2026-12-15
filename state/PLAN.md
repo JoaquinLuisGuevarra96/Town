@@ -1,7 +1,7 @@
 # Plan
 
-**Status:** Session 10 closed, stop code CONSENSUS. V1 closed: verdict Complete with accepted deviations (D-026). Session 11 prep done: the agenda draft below is ready to confirm at step [0] on 2026-12-15. Branch `feat/s1-first-sale`.
-**Date:** 2026-12-14
+**Status:** Session 11 closed, stop code CONSENSUS. T-013 accepted: V2 requirements written in `docs/requirements-v2.md`. V1 closed: verdict Complete with accepted deviations (D-026). Branch `feat/s1-first-sale`.
+**Date:** 2026-12-15
 **Process:** `docs/orchestration.md` v3.0.
 
 ## Goal
@@ -15,6 +15,8 @@
 **Locked (session 5):** S1 first-sale slice in the pure core: placement, grid and road, passerby spawn, browse, payment, and one wealth number (FR-001 to FR-005, FR-012), with no engine import (NFR-001), deterministic (NFR-003), ASCII (NFR-005). One controlled task, T-005. The decline trigger and the delivery-cost reading stay open.
 
 **Not taken this session:** the S1 first-sale slice, game rules, art, save/load, and any commit or push unless the Director asks.
+
+**Locked (session 11):** write only `docs/requirements-v2.md`, with the predecessor gate citing the V1 Evaluation (`docs/requirements-v1.md` section 11), the V2 FR and NFR set, acceptance criteria and traceability seeds. V2 scope from D-027: first pressure grime, second building inn, save/load, simple art and simple sound effects; tutorial and touch input move to later versions, and V2 stays desktop-only. No design or code this session.
 
 ## Director decisions (session 4)
 
@@ -268,9 +270,9 @@ The trial ran on T-004, one small controlled task that writes code: a seeded PRN
 - Retrospective written in `docs/retrospective.md`. New proposals: PR-016 (play pass at Phase 4 exit) and PR-017 (layout numbers in a tested module).
 - Lessons: a green gate cannot see a screen; a play pass is cheap evidence; a follow-up edit makes the earlier artifact digest stale, so record the new task rather than editing the old report.
 
-## Agenda (session 11, draft for 2026-12-15)
+## Agenda (session 11, accepted 2026-12-15)
 
-Draft only. The goal locks when the Director accepts the agenda (D-008).
+Accepted by the Director: Option A. PR-006 boundary and choices are in D-027. The goal is locked in the Goal section.
 
 1. **Ready:** V2 requirements with the predecessor gate, citing `docs/requirements-v1.md` section 11. It is the only ready task; no code task is queued.
 2. **Blocked on the Director:** PR-006, the V2 boundary (the test machine for NFR-002, and where save/load, art, audio, tutorial and touch input sit). V2 scope cannot lock without it.
@@ -282,3 +284,32 @@ Draft only. The goal locks when the Director accepts the agenda (D-008).
    - C: build the pressure hook first. Rejected: V2 has no requirements and no design, so the code would land outside the process, as T-009 did.
 6. **Not next session:** no V2 code, no art, no camera work, no tuning, no commit or push without the Director's word.
 7. **What the session needs from the Director:** accept the agenda, answer PR-006, and pick the first pressure and the second building.
+
+## Carry-forward (session 11 close)
+
+### T-013 accepted
+
+- T-013 accepted at step [7] on 2026-12-15 (attempts 3, review isolated in three rounds). Verdict `state/verdicts/T-013.v3.json` accepted. Gate passed 7/7; `docs/requirements-v2.md` sha256 `6efb362e...`; report `state/reports/T-013.v3.json`.
+- `docs/requirements-v2.md` has the Predecessor gate citing V1 Evaluation section 11, 12 FR and 5 NFR with criteria and verify cells, and traceability seeds.
+- V2 scope (D-027): first pressure grime, second building inn, save/load, simple art, simple sound effects; tutorial, touch input and background music later; V2 desktop-only. The NFR-002 test machine stays open. D-024 walking and 2.5D look remain open V2 backlog items, not confirmed V2 scope.
+- Three low wording notes are recorded in verdict v3; none blocks acceptance.
+- `docs/lifecycle.md` V2 Requirements set to accepted.
+
+### Open and next
+
+- Next smallest coherent step: V2 Design (Phase 2). Settle the test machine, save storage, art provenance and palette, grime and inn rules, and the open D-024 items.
+- Open proposals: PR-002 state validator (adopted in V2), PR-016 play pass at Phase 4 exit, PR-017 layout module. PR-005 and PR-012 still need a spec version bump. PR-006 boundary is resolved.
+- No active tasks remain.
+
+### Post-work (session 11)
+
+- Stop code: CONSENSUS. One task accepted (T-013).
+- Tree is uncommitted on `feat/s1-first-sale`; no commit and no push. Proposed commit: `docs(requirements): add v2 requirements with predecessor gate`.
+- Scratch check script removed from `tmp/`. Older tmp files belong to earlier sessions.
+- Lesson: a green gate cannot catch stale section references. Cold reviews found wrong section links and a dangling NFR-006 reference; three review rounds were needed to settle the prose.
+
+## Post-session 11 fix (2026-12-15)
+
+- T-014 accepted: direct route. `docs/requirements-v2.md` wording and balancing-pass traceability aligned with the V2 backlog items. Gate passed 3/3; verdict `state/verdicts/T-014.json`.
+- Accepted T-013 records were not edited. The updated requirements artifact digest is `sha256:67813c700dbe1e8d300abb3205bf389fe65641254329bb5da96b5e7ce2759a6b`.
+- Next smallest coherent step remains V2 Design (Phase 2).

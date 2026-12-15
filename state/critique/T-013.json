@@ -1,0 +1,92 @@
+{
+  "task_id": "T-013",
+  "contract_digest": "sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb",
+  "reviewer": {
+    "agent": "opencode-reviewer-t013",
+    "fresh_context": true,
+    "authored": []
+  },
+  "attempts": [
+    {
+      "target": "contract",
+      "method": "Recomputed contract digest from state/contracts/T-013.json using canonical JSON (sort_keys=True, separators=(',',':'), ensure_ascii=True) with signatures=[] and sha256; compared to both contract signatures and report.contract_digest.",
+      "result": "pass. Computed digest sha256:33219c3e93be571f926ef3d8ff67b1d13b2a717c1574808699385e1258b843cb matches both contract signatures and state/reports/T-013.json contract_digest."
+    },
+    {
+      "target": "AC-1",
+      "method": "Ran AC-1 verify logic against docs/requirements-v2.md (case-insensitive checks for predecessor gate, docs/requirements-v1.md, section 11, became requirements, deferred, rejected). Manually inspected section 2.",
+      "result": "pass. Section 2 is titled 'Predecessor gate', cites docs/requirements-v1.md section 11 (including 11.8 and 11.4), and classifies findings as became requirements/deferred/rejected. No finding left unclassified (line 37)."
+    },
+    {
+      "target": "AC-2",
+      "method": "Ran AC-2 regex/shape check: rows matching '^\\| FR-\\d{3} \\|' must be >=10 and have 7 pipe-split fields with non-empty cells 1-5.",
+      "result": "pass. 12 FR rows found (FR-001..FR-012), all with 5 filled content cells and a verify cell."
+    },
+    {
+      "target": "AC-3",
+      "method": "Ran AC-3 regex/shape check for NFR rows.",
+      "result": "pass. 5 NFR rows found (NFR-001..NFR-005), all with 5 filled content cells and a verify cell."
+    },
+    {
+      "target": "AC-4",
+      "method": "Ran AC-4 keyword check (grime, inn, save/load, art, desktop-only, sound/audio, tutorial, touch, later/deferred). Cross-checked D-027 in state/DECISIONS.md.",
+      "result": "pass. Required keywords present. Document states V2 desktop-only; includes grime/inn/save/load/simple art/simple sound effects; marks tutorial/touch/background music as later/deferred (sections 1,3,5,6,8). Matches D-027."
+    },
+    {
+      "target": "AC-5",
+      "method": "Counted all FR/NFR ID occurrences with regex (each must appear >=2) and compared table IDs vs traceability seed IDs.",
+      "result": "pass with note. Table and seed IDs match exactly (FR-001..FR-012, NFR-001..NFR-005). FR-014 appears twice but only in predecessor-gate prose as V1 FR-014 (not a V2 table/seed ID); report deviation discloses this."
+    },
+    {
+      "target": "AC-6",
+      "method": "Ran AC-6 keyword check for v3, v4, pillar, courthouse, townspeople; inspected roadmap section.",
+      "result": "pass. Section 7 names V3 (four pillars including courthouse) and V4 (townspeople with needs, goals and traits); also deferred in sections 3/8."
+    },
+    {
+      "target": "AC-7",
+      "method": "Scanned docs/requirements-v2.md bytes for any value > 127.",
+      "result": "pass. No non-ASCII bytes found."
+    },
+    {
+      "target": "artifact-integrity",
+      "method": "Computed sha256 and line count of docs/requirements-v2.md vs report; recomputed contract digest; checked git status for scope.",
+      "result": "pass on declared artifacts. requirements-v2.md sha256 matches report (sha256:f16ed0c10079b3413308e5c971c3dd7572b4d819166b1e346761e4c36bcb7581), 141 lines. Git status also shows modified tracked files outside artifact_paths (TODO.md, state/DECISIONS.md, state/PLAN.md, state/SESSION_LOG.md, state/TASKS.md) and untracked T-013 records; modified tracked files are not explained by T-013 report (see F-003)."
+    },
+    {
+      "target": "predecessor-gate-accuracy",
+      "method": "Compared section 2.1 against docs/requirements-v1.md section 11 (11.1-11.8, deviations 1-7, 11.4 notes 1-4) and D-024/D-027. Checked every cited finding/deviation has a classification.",
+      "result": "mostly pass. All 7 deviations and 11.4 notes 1-4 are present and classified; 11.5 weaknesses and 11.6 lessons included; no unclassified rows. D-027 confirmed scope reflected. D-024 items marked deferred/open (not V2 Must), which matches non-confirmed status, but target version labeled V3+ conflicts with D-024/V1 Dev 6 calling them V2 backlog (see F-001)."
+    },
+    {
+      "target": "requirement-quality",
+      "method": "Reviewed all FR/NFR rows for binary acceptance criteria, vagueness, contradictions, and section cross-references; checked NFR test-machine references and ID consistency.",
+      "result": "issues found. NFR-005 points to section 7 for open test machine, but section 7 is roadmap/deferred items; the open assumption is in section 6 (F-002). Section 6 labels 'NFR-002 / NFR-005 test machine', mixing V1 NFR-002 (frame rate) with V2 NFR-002 (determinism) (F-004)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "AC-1",
+      "statement": "Predecessor gate classifies D-024 items (8-direction walking/pathfinding and 2.5D isometric presentation) as 'Deferred | V3+ presentation/movement backlog', but D-024 states 'Items 2 and 3 go to the V2 backlog, not V1' and V1 Eval Dev 6 targets V2. Marking them not confirmed V2 Must is correct, but the named target version conflicts with the cited source.",
+      "severity": "medium"
+    },
+    {
+      "id": "F-002",
+      "target": "AC-3",
+      "statement": "NFR-005 says 'The stated test machine is open (see section 7).' Section 7 is 'Roadmap and deferred items' and does not mention the test machine; the open test-machine assumption is recorded in section 6 ('Risks and assumptions'). The cross-reference is wrong.",
+      "severity": "low"
+    },
+    {
+      "id": "F-003",
+      "target": "scope",
+      "statement": "Working tree contains tracked modifications outside T-013 artifact paths: TODO.md, state/DECISIONS.md, state/PLAN.md, state/SESSION_LOG.md, state/TASKS.md. The contract/report declare only docs/requirements-v2.md and state/reports/T-013.json as artifacts; these tracked changes are not explained by T-013 evidence. (Untracked T-013 contract/brief/audit-brief/report/requirements files are the task records.)",
+      "severity": "medium"
+    },
+    {
+      "id": "F-004",
+      "target": "AC-3",
+      "statement": "Section 6 assumption says 'The NFR-002 / NFR-005 test machine...' while V2 NFR-002 is deterministic simulation core (not frame rate). This mixes V1 naming (V1 NFR-002 was frame rate) with V2 IDs and can be misread as a V2 NFR-002 machine requirement.",
+      "severity": "low"
+    }
+  ]
+}

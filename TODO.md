@@ -6,8 +6,8 @@
 1. **Session 10 is closed** (stop code CONSENSUS, D-026). V1 is closed: verdict **Complete with accepted deviations** (`docs/requirements-v1.md` section 11), confirmed by the Director on 2026-12-14 after playing the fixed build. T-009 (playable view), T-010 (NFR-004 guard) and T-011 (view fixes from the play pass) are accepted on the direct route.
 2. **The Director played the build on 2026-12-14** and gave the notes now recorded in `docs/requirements-v1.md` section 11.4: placement needs a preview, wealth stalled at 47, walk should be eight-directional with pathfinding, and the look could be 2.5D isometric like Don't Starve Together. T-011 fixed the two view defects (the key help was drawn below the canvas, so the server step was invisible; placement had no preview). The Director then said the build looks good. Note 5 (the server is too expensive) was retracted on 2026-12-14: the current cost has the right balance of difficulty and convenience. No tuning change. The measurement is kept in `docs/requirements-v1.md` section 11.4 note 4 as the V2 baseline, and PR-015 is withdrawn. The Director confirmed the V1 verdict on 2026-12-14: **Complete with accepted deviations**. Nothing is owed by the Director for V1.
 3. NFR-002 (frame rate on the stated machine) and NFR-006 (Chrome and Firefox) stay open for Phase 6. Both need the Director's machine.
-4. Next version: V2 requirements with the predecessor gate, citing the V1 Evaluation record. Open scope questions: which pressure first (`docs/design.md` section 12.3), save/load, and the second building.
-5. Open for the Director: PR-006 (V2 boundary: save/load, art, audio, tutorial, touch input) and the design open questions in `docs/design.md` section 12.3.
+4. V2 requirements accepted (T-013, `docs/requirements-v2.md`). Next: V2 design (Phase 2). Open scope questions settle in design: test machine, save storage, art provenance, grime and inn rules, and the open D-024 items.
+5. Open for the Director: PR-006 boundary is resolved (D-027: save/load, simple art and simple sound effects in V2; tutorial and touch input later; V2 desktop-only; pressure grime; second building inn). The NFR-002 test machine question and the other design open questions in `docs/design.md` section 12.3 stay open.
 6. **Uncommitted at session close.** Three commits are proposed on `feat/s1-first-sale`, and only the Director's word starts them:
    - A. `test(guard): add the nfr-004 storage and save-control check` - `tests/core-guard.test.ts` with `state/contracts/T-010.json`, `state/reports/T-010.json`, `state/verdicts/T-010.json`.
    - B. `fix(view): keep the key help on screen and preview placement` - `src/main.ts` with `state/contracts/T-011.json`, `state/reports/T-011.json`, `state/verdicts/T-011.json`.
@@ -27,7 +27,7 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 |---|---|---|---|
 | — | All four open decisions resolved in session 2 (D-003, D-005, D-006, D-007). See `state/DECISIONS.md`. | — | — |
 | — | The decline trigger and the delivery-cost reading are resolved (D-022). See `docs/design.md` section 12.2. | — | — |
-| PR-006 | Should save/load, art, audio, tutorial and touch input all belong to V2? | Confirm as planned / move some to another version | Confirm as planned |
+| — | PR-006 boundary resolved in D-027 (2026-12-15): save/load, simple art and simple sound effects in V2; tutorial and touch input in later versions; V2 stays desktop-only; pressure grime; second building inn. The NFR-002 test machine question stays open. | — | — |
 
 ## Decisions log
 
@@ -65,8 +65,9 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 | PR-016 | Move the play pass into the Phase 4 exit, and make it a short checked step: start the dev server, play one loop, write the notes before Evaluation. | In session 10 the gate, the guards and the traceability were all green while the game could not be played past one sale. Only the Director's play found it. | One defect class is caught a phase earlier, with a 5 minute check. | One short play per version; needs a note in the spec and the lifecycle. |
 | PR-017 | Move the view layout numbers (canvas height, panel positions) into a small Phaser-free module, and add a test that every text block ends above the canvas edge. | The T-011 defect was arithmetic: text drawn at y=560 on a 408 pixel canvas. No test could see it. | A layout regression fails the suite instead of the play pass. | One small module and a test; the scene imports it. |
 | PR-012 | Update `docs/orchestration.md` C7 to C9: the Planner, not the Director, starts the Builder and the Reviewer, with the exact command `opencode run --auto --archived --format json "<handoff line>"` under a PTY. | The Planner can already do this; the spec still describes a handoff the Director performs by pasting text. | Hands-off relay for the Director; the command is written down once. | One spec change and a version bump; the isolation record must stay accurate. |
+| PR-018 | Add a document check for cross-references and cited IDs: every "section N" pointer resolves to the right section, and every cited FR/NFR ID exists in the current version table. | The T-013 gate passed while the prose had wrong section references and a dangling NFR-006 ID; three cold reviews were needed to find them. | Wrong links fail a check instead of a review round. | One small script and contract rule; must allow V1 IDs cited as predecessor context. |
 
-Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`docs/traceability.md`); PR-014 **done** (`scripts/mutation-check.sh`, adopted as a standing audit step); PR-002 **adopted in V2** (this session found stale `PLAN.md`, `TODO.md` and `lifecycle.md` text); PR-006 **open and blocking the V2 boundary**; PR-005 and PR-012 deferred to the next spec version.
+Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`docs/traceability.md`); PR-014 **done** (`scripts/mutation-check.sh`, adopted as a standing audit step); PR-002 **adopted in V2** (this session found stale `PLAN.md`, `TODO.md` and `lifecycle.md` text); PR-006 **open and blocking the V2 boundary**; PR-005 and PR-012 deferred to the next spec version. Status 2026-12-15: PR-006 boundary resolved in D-027; the NFR-002 test machine question stays open.
 
 ### PR-003 trial plan
 
@@ -102,6 +103,7 @@ Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`do
 - 2026-12-14: V1 closed. The Director confirmed the verdict **Complete with accepted deviations** (D-026). Phase 5 closed with seven recorded deviations; `docs/lifecycle.md` shows V1 accepted through Evaluation and Monitoring, with Deployment accepted as a local build. Session 10 closed with stop code CONSENSUS. Three commits proposed, none made.
 - 2026-12-14: The Director retracted the server-cost note. The V1 economy stays as it is; PR-015 withdrawn. Measurement kept as the V2 baseline.
 - 2026-12-14: M5 play pass done by the Director. Notes recorded in `docs/requirements-v1.md` section 11.4 and D-024. T-011 accepted: key help moved inside the canvas, placement now shows a green or red footprint, and the HUD names the next action. The fixed screen is unchecked by the Planner.
+- 2026-12-15: Session 11 closed (stop code CONSENSUS). T-013 accepted: `docs/requirements-v2.md` written with the V1 predecessor gate, 12 FR and 5 NFR, and traceability seeds. D-027 records the PR-006 boundary and choices: grime, inn, save/load, simple art, simple sound effects; tutorial, touch input and background music later; V2 desktop-only.
 
 ## Follow-up ideas (ranked by value)
 
@@ -121,3 +123,5 @@ Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`do
 14. Time-scale control: pause/speed up for testing and play.
 15. Eight-direction walking with basic pathfinding for passersby (Director note, D-024). The tile walk today is four-directional. V2.
 16. 2.5D isometric presentation, in the manner of Don't Starve Together (`docs/design-inspirations.md` section 7, D-024). Changes the view only; the core already works in grid tiles. V2 at the earliest, after PR-006.
+
+- 2026-12-15: T-014 accepted (direct route). `docs/requirements-v2.md` wording and balancing-pass traceability fixed; accepted T-013 records unchanged. Gate passed 3/3. Next: V2 Design (Phase 2).

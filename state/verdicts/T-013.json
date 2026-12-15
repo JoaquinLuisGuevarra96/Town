@@ -1,0 +1,48 @@
+{
+  "task_id": "T-013",
+  "contract_version": 1,
+  "attempt": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read();l=t.lower();sys.exit(0 if 'predecessor gate' in l and 'docs/requirements-v1.md' in t and 'section 11' in l and 'became requirements' in l and 'deferred' in l and 'rejected' in l else 1)\"",
+      "python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\\\| FR-\\\\d{3} \\\\|',l)];sys.exit(0 if len(L)>=10 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\"",
+      "python -c \"import re,sys;L=[l for l in open('docs/requirements-v2.md',encoding='utf-8') if re.match(r'\\\\| NFR-\\\\d{3} \\\\|',l)];sys.exit(0 if len(L)>=4 and all(len(l.split('|'))==7 and all(c.strip() for c in l.split('|')[1:6]) for l in L) else 1)\"",
+      "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['grime','inn','save/load','art','desktop-only']) and ('sound' in t or 'audio' in t) and 'tutorial' in t and 'touch' in t and ('later' in t or 'deferred' in t) else 1)\"",
+      "python -c \"import re,sys,collections;t=open('docs/requirements-v2.md',encoding='utf-8').read();c=collections.Counter(re.findall(r'\\\\b(?:FR|NFR)-\\\\d{3}\\\\b',t));sys.exit(0 if c and all(v>=2 for v in c.values()) else 1)\"",
+      "python -c \"import sys;t=open('docs/requirements-v2.md',encoding='utf-8').read().lower();sys.exit(0 if all(k in t for k in ['v3','v4','pillar','courthouse','townspeople']) else 1)\"",
+      "python -c \"import sys;sys.exit(0 if all(b<128 for b in open('docs/requirements-v2.md','rb').read()) else 1)\""
+    ],
+    "result": "pass"
+  },
+  "review": "isolated",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "D-024 and V1 Evaluation deviation 6 put eight-direction walking and the 2.5D isometric look in the V2 backlog. The document correctly does not make them confirmed V2 Must items, but naming the target V3+ conflicts with the source.",
+      "action": "correction: mark both as open V2 backlog items, not confirmed V2 Must, and remove the V3+ target"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "The open test machine assumption is in section 6. NFR-005 and the predecessor gate row for V1 deviation 1 point to section 7, which is the roadmap.",
+      "action": "correction: point every test machine reference to section 6"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": false,
+      "reason": "The five tracked files (TODO.md, state/DECISIONS.md, state/PLAN.md, state/SESSION_LOG.md, state/TASKS.md) are Planner session records edited before T-013 became active: agenda acceptance, D-027, the goal lock and the T-013 task row. The Builder changed only docs/requirements-v2.md and state/reports/T-013.json. This is not a scope violation by the delivery.",
+      "action": "none"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "V2 NFR-002 is determinism, while the test machine belongs to V1 NFR-002 (frame rate) and V2 NFR-005 (performance baseline). The combined label in section 6 can be misread.",
+      "action": "correction: name V1 NFR-002 and V2 NFR-005 clearly"
+    }
+  ],
+  "status": "correction_required",
+  "next_step": 3,
+  "notes": "Cold review ran in a fresh OpenCode instance (opencode-reviewer-t013, fresh_context true, authored []). Critique state/critique/T-013.json. Three valid corrections (F-001 medium, F-002 low, F-004 low) inside the existing artifact path; F-003 invalid as a Builder scope finding. No acceptance criterion, artifact path or decomposition change, so this is a correction (attempt 2), not a re-plan."
+}
