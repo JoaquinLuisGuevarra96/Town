@@ -65,6 +65,15 @@ export interface ResidentsState {
   belowStaySinceTick: number | null;
 }
 
+export interface Inn {
+  anchor: Tile;
+  width: number;
+  height: number;
+  visitors: number;
+  arrivalTimer: number;
+  visits: number[];
+}
+
 export interface World {
   schemaVersion: 1;
   tick: number;
@@ -82,6 +91,7 @@ export interface World {
   order: SupplierOrder | null;
   nextOrderId: number;
   residents: ResidentsState;
+  inn: Inn | null;
   stats: {
     salesCount: number;
     coinsEarned: number;
@@ -127,6 +137,12 @@ export interface CleanResult {
   world: World;
 }
 
+export interface InnResult {
+  ok: boolean;
+  code?: "ALREADY_PLACED" | "NO_TAVERN" | "OUT_OF_BOUNDS" | "ON_ROAD" | "OVERLAPS_TAVERN";
+  world: World;
+}
+
 const ZERO_SEED_STATE = 0x9e3779b9;
 const START_WEALTH = 40;
 const DEFAULT_WIDTH = 12;
@@ -154,6 +170,12 @@ const GRIME_HIGH_THRESHOLD = 10;
 const GRIME_RECOVERY_THRESHOLD = 5;
 const GRIME_CLEAN_COST = 5;
 const GRIME_CLEAN_REDUCTION = 3;
+const INN_WIDTH = 2;
+const INN_HEIGHT = 2;
+const INN_CAPACITY = 3;
+const INN_ARRIVAL_INTERVAL = 15;
+const INN_VISIT_DURATION = 5;
+const INN_VISIT_REWARD = 2;
 
 function nextUint32(state: number): number {
   let x = state >>> 0;
@@ -219,6 +241,7 @@ export function createWorld(seed: number): World {
       firstArrivalDone: false,
       belowStaySinceTick: null,
     },
+    inn: null,
     stats: {
       salesCount: 0,
       coinsEarned: 0,
@@ -271,6 +294,39 @@ export function placeTavern(world: World, anchor: Tile): PlaceTavernResult {
     height: TAVERN_HEIGHT,
   };
   next.phase = "trading";
+  return { ok: true, world: next };
+}
+
+
+function rectsOverlap(ax: number, ay: number, aw: number, ah: number, bx: number, by: number, bw: number, bh: number): boolean {
+  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+}
+
+export function placeInn(world: World, anchor: Tile): InnResult {
+  const next = structuredClone(world);
+  if (next.inn !== null) {
+    return { ok: false, code: "ALREADY_PLACED", world: next };
+  }
+  if (next.tavern === null) {
+    return { ok: false, code: "NO_TAVERN", world: next };
+  }
+  if (!footprintInsideGrid(next.grid, anchor, INN_WIDTH, INN_HEIGHT)) {
+    return { ok: false, code: "OUT_OF_BOUNDS", world: next };
+  }
+  if (footprintOverlapsRoad(next.grid, anchor, INN_WIDTH, INN_HEIGHT)) {
+    return { ok: false, code: "ON_ROAD", world: next };
+  }
+  if (rectsOverlap(next.tavern.anchor.x, next.tavern.anchor.y, next.tavern.width, next.tavern.height, anchor.x, anchor.y, INN_WIDTH, INN_HEIGHT)) {
+    return { ok: false, code: "OVERLAPS_TAVERN", world: next };
+  }
+  next.inn = {
+    anchor: { x: anchor.x, y: anchor.y },
+    width: INN_WIDTH,
+    height: INN_HEIGHT,
+    visitors: 0,
+    arrivalTimer: 0,
+    visits: [],
+  };
   return { ok: true, world: next };
 }
 
@@ -654,6 +710,31 @@ export function step(world: World): World {
       }
     }
   }
+
+    // inn: process visitors (completions before arrivals)
+    if (next.inn !== null) {
+      const innState = next.inn;
+      const remaining: number[] = [];
+      for (let i = 0; i < innState.visits.length; i += 1) {
+        const left = innState.visits[i] - 1;
+        if (left <= 0) {
+          next.wealth += INN_VISIT_REWARD;
+          innState.visitors -= 1;
+        } else {
+          remaining.push(left);
+        }
+      }
+      innState.visits = remaining;
+
+      innState.arrivalTimer += 1;
+      if (innState.arrivalTimer >= INN_ARRIVAL_INTERVAL) {
+        if (innState.visitors < INN_CAPACITY) {
+          innState.visitors += 1;
+          innState.visits.push(INN_VISIT_DURATION);
+        }
+        innState.arrivalTimer = 0;
+      }
+    }
 
     // grime: accumulate 1 per 10-tick block if any sale occurred
     if (next.tick % 10 === 0) {
