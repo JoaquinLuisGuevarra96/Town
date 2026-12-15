@@ -56,7 +56,7 @@
     }
   ],
   "deviations": [
-    "Delivery runs before server in step(); design 4.3 numbered list updated to match (delivery then server)."
+    "Delivery runs before server in step(); design 4.3 numbered list updated to match (delivery then server).",
     "Residents state not added (out of scope)."
   ],
   "gaps": [

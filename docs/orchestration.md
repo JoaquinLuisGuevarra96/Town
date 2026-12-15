@@ -128,8 +128,8 @@ Artifact code lives in its normal source paths, not in `state/`.
 - R2. Contracts, reports, verdicts and critiques are immutable once written. A correction supersedes by a new ID or version; it never edits in place.
 - R3. Every state transition writes one `SESSION_LOG.md` entry naming the step and the task.
 - R4. Reports and critiques reference artifacts by path plus digest, never by description.
-- R5. `state/` is tracked by git but is not committed unless the Director asks (`AGENTS.md` §0). Writing a state file is not a commit. At session close the Planner proposes one commit and waits for approval.
-- R6. Timestamps are ISO 8601 in UTC, with `Z` (for example `2026-12-12T09:30:00Z`).
+- R5. `state/` is tracked by git but is not committed unless the Director asks (`AGENTS.md` §0). Writing a state file is not a commit. Commit at task acceptance (step [7]/[8]) when the Director asks, not only at session close. The Planner proposes one commit per accepted task and waits for approval.
+- R6. Timestamps are ISO 8601 in UTC, with `Z` (for example `2026-12-12T09:30:00Z`). A session uses one clock (the Director's UTC clock); the first timestamp of the session sets the format for the rest.
 - R7. Digests are `sha256:` followed by the lowercase hex digest of the file bytes. Contracts digest their canonical JSON with `signatures` set to `[]`.
 - R8. IDs are monotonic per type and never reused: `T-###` task, `D-###` decision, `AC-#` acceptance criterion (scoped to its contract), `F-###` finding.
 - R9. A task becomes `active` only when its artifact paths are clean in git or absent (§6.3 RB1–RB2).
@@ -510,7 +510,9 @@ Run this at session open, at session close, and whenever a verdict is disputed.
 - [ ] The verdict records the review mode: `isolated`, `same-context` or `none`.
 - [ ] No change outside `artifact_paths`.
 - [ ] Controlled: the critique file exists.
+- [ ] The Reviewer instance differs from the Builder instance (§10 N1).
 - [ ] The phase gate (§9.1 item 6) passed or a deviation is recorded.
+- [ ] Mutation check passed (`scripts/mutation-check.sh`) for any correction.
 
 **Session close**
 

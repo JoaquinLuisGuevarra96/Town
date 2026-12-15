@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Pre-commit checks: commit messages and state records.
+set -euo pipefail
+
+echo "[pre-commit] checking commit messages for AI attribution..."
+bash scripts/check-commits.sh HEAD~1..HEAD 2>/dev/null || bash scripts/check-commits.sh
+
+echo "[pre-commit] validating state records..."
+python scripts/validate-state.py
+
+echo "[pre-commit] typecheck..."
+bunx tsc --noEmit
+
+echo "[pre-commit] OK"
