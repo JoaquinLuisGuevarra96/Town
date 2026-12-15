@@ -1,6 +1,6 @@
 # Supervised Contract Orchestration (SCO)
 
-**Version:** 3.0 (repo edition)
+**Version:** 3.1 (repo edition)
 **Status:** Normative process for this repository
 **Owner:** the Director (human)
 **Supersedes:** `docs/orchestration.md` v2.2
@@ -98,7 +98,7 @@ An **instance** is one agent run. **Isolation** means the instance started for t
 - C3. Run build and review in separate instances when you can. They do different jobs: the Builder builds, the Reviewer breaks.
 - C4. Isolation is optional. Honesty is not. If the review runs in the same context as the work, the critique MUST say `"fresh_context": false` and the verdict MUST record `"review": "same-context"`. The gate (§6 G1) is then the only independent check.
 - C5. Never claim a cold check that did not happen (`AGENTS.md` §10).
-- C6. For each cold instance the Planner writes a brief at `state/contracts/T-###.brief.md`: objective, allowed paths, criteria and commands, stop conditions, and the report format. The Director starts the instance.
+- C6. For each cold instance the Planner writes a brief at `state/contracts/T-###.brief.md`: objective, allowed paths, criteria and commands, stop conditions, and the report format. The Planner starts the instance when a CLI is available (`opencode run --auto --archived --format json "<handoff line>"` under a PTY); otherwise the Director pastes the one-line handoff (C7). The Planner MUST announce the handoff in chat (C9) either way.
 - C7. The Director starts a cold instance with one line that names the brief and the task: `Read state/contracts/T-###.brief.md and do that task only. Do not read other files.` No paste is needed when the instance can read the project folder.
 - C8. The first line of every brief is an allow-list: the files the instance may read, and nothing else. The brief ends with the exact report path.
 - C9. The Planner MUST announce each handoff in chat, at the moment the brief is ready, with the line to send and the file to name. A handoff without an announcement is a process defect.
@@ -130,9 +130,10 @@ Artifact code lives in its normal source paths, not in `state/`.
 - R4. Reports and critiques reference artifacts by path plus digest, never by description.
 - R5. `state/` is tracked by git but is not committed unless the Director asks (`AGENTS.md` §0). Writing a state file is not a commit. Commit at task acceptance (step [7]/[8]) when the Director asks, not only at session close. The Planner proposes one commit per accepted task and waits for approval.
 - R6. Timestamps are ISO 8601 in UTC, with `Z` (for example `2026-12-12T09:30:00Z`). A session uses one clock (the Director's UTC clock); the first timestamp of the session sets the format for the rest.
-- R7. Digests are `sha256:` followed by the lowercase hex digest of the file bytes. Contracts digest their canonical JSON with `signatures` set to `[]`.
+- R7. Digests are `sha256:` followed by the lowercase hex digest of the file bytes. Contracts digest their canonical JSON with `signatures` set to `[]`. **Canonical JSON** means: object keys sorted lexicographically, no whitespace, `ensure_ascii=true` (non-ASCII escaped as `\uXXXX`), and arrays in their given order. Recompute with `scripts/compute-digest.py <file>`.
 - R8. IDs are monotonic per type and never reused: `T-###` task, `D-###` decision, `AC-#` acceptance criterion (scoped to its contract), `F-###` finding.
 - R9. A task becomes `active` only when its artifact paths are clean in git or absent (§6.3 RB1–RB2).
+- R10. Before a task becomes `active`, the Planner proposes one commit per accepted task from the previous iteration and waits for Director approval (§3 R5). A dirty tree at task start is a scope risk. If the Director has not approved commits, the Planner records the pending commit list in `PLAN.md` carry-forward and proceeds only with the Director's explicit waiver.
 
 ## 4. Work units
 
@@ -194,6 +195,8 @@ The Planner assigns a route when it authors the contract.
 
 Default to **controlled** when unsure. Escalating direct to controlled is cheap. De-escalating mid-task is not.
 
+**Code tasks use the controlled route.** Any task that writes or changes code (source, tests, scripts, config that affects behaviour) MUST be `controlled` and MUST have a Reviewer. The audit waiver (§5, Review waiver) applies only to document-only or trivial text changes. A code task on the direct route is a process defect.
+
 **Review waiver.** The Director MAY waive the review for one controlled task, recorded in `DECISIONS.md` with a reason. The verdict then records `"review": "none"`, and the task stays controlled. Waivers are for a thin start or a trial, not the norm.
 
 ## 6. Operating cycle
@@ -223,6 +226,7 @@ A **session** contains one or more **iterations**. An **iteration** is one pass 
 - G3. A return from [6] to [3] is a **correction**: same contract, same decomposition.
 - G4. Any change to acceptance criteria, artifact paths, or decomposition is a **re-plan** and returns to [1] (§7.4).
 - G5. Step [8] MUST record the task's next status and the session iteration count.
+- G6. Between [1] PLAN and [2] CO-SIGN, the Planner writes a plain-words preview for each task it plans to start: objective, files touched, what it does NOT do, and how it is checked. The Director reads it before co-signing. Recorded as D-019. No task starts without this preview on the controlled route.
 
 ### 6.1 Session open: agenda review (step [0])
 
@@ -312,7 +316,7 @@ Authored by the Planner. Immutable once signed.
 
 ### 7.2 Acceptance criteria
 
-- AC1. Every criterion MUST carry a `verify` command that returns a non-zero exit code on failure.
+- AC1. Every criterion MUST carry a `verify` command that returns a non-zero exit code on failure. The command MUST fail when the claim is false: use word boundaries (`grep -qw`, `grep -w`), structural counts, or exact assertions. Plain substring matches are forbidden, because `grep -q "FR-001"` also matches `NFR-001` (F-001 lesson). A verifier that cannot be made to fail is not a verifier.
 - AC2. A criterion without a mechanical check is not an acceptance criterion. It MUST become Director judgement, recorded in `DECISIONS.md` with the reason, and marked `"verify": "director-judgement"`.
 - AC3. Statements are binary. Avoid words like "fast" or "clean" unless a threshold follows.
 
@@ -400,6 +404,8 @@ In this order:
 ```
 
 `status` is one of `accepted`, `correction_required`, `replan_required`. `next_step` is `1`, `3`, `7` or `8`.
+
+- V1. Verdicts use the field name `status`, not `verdict`. Older verdicts (T-001, T-002) predate this convention and are immutable (§3 R2); do not rewrite them. New verdicts MUST use `status`.
 
 ### 9.2 Director review (step [7], controlled only)
 
@@ -569,6 +575,21 @@ Run this at session open, at session close, and whenever a verdict is disputed.
 | 20 | Failing-test-set replaces the output-hash signature (§6.2). | A changed failure can look like a repeat, and a fixed test can hide behind a new one. |
 | 21 | Direct route needs a no-behaviour-change test (§2.1). | "Trivial" grows when it is pleasant to use. |
 | 22 | Review waiver for one controlled task (§5). | A thin start and the trial do not always need a critique. |
+
+### 14.4 Changes in v3.1
+
+| # | Change | Reason |
+|---|---|---|
+| 27 | R7 defines canonical JSON (sorted keys, no spaces, ensure_ascii). | PR-005: digests become recomputable by any agent. |
+| 28 | AC1 forbids plain substring verify commands. | PR-010: a check must fail when the claim is false. |
+| 29 | R10: commit/checkpoint before a task becomes active. | PR-011: clean scope diffs and usable rollback. |
+| 30 | G6: plain-words preview between [1] and [2]. | PR-013: the Director sees what a task means before it starts. |
+| 31 | Code tasks must use the controlled route with a Reviewer. | PR-009: code changes get a second pair of eyes. |
+| 32 | C6: Planner starts cold instances when a CLI is available. | PR-012: hands-off relay for the Director. |
+| 33 | Play pass is part of Phase 4 exit. | PR-016: catch unplayable builds a phase earlier. |
+| 34 | Verdicts use `status`, not `verdict` (V1 rule). | PR-007: verdicts parse the same way every time. |
+| 35 | `scripts/check-refs.py` validates cited requirement IDs. | PR-018: wrong links fail a check, not a review round. |
+| 36 | View layout numbers moved to `src/layout.ts` with tests. | PR-017: layout regressions fail the suite. |
 
 ## 16. Pull request and merge process
 

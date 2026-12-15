@@ -31,6 +31,7 @@ jobs:
             exit 1
           fi
           echo "No AI attribution trailers found."
+      - uses: oven-sh/setup-bun@v2
       - name: Commit-message lint (commitlint)
         run: |
           bun install --frozen-lockfile
@@ -72,6 +73,6 @@ jobs:
           json-summary-path: ./coverage/coverage-summary.json
           json-final-path: ./coverage/coverage-final.json
       - name: Validate state records
-        run: python scripts/validate-state.py
+        run: python3 scripts/validate-state.py
       - name: Mutation check
         run: bash scripts/mutation-check.sh
