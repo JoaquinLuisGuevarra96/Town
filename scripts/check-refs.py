@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REQ_FILES = [ROOT / "docs" / "requirements-v1.md", ROOT / "docs" / "requirements-v2.md"]
 
 # Documents whose headings define valid sections.
-DOC_FILES = [ROOT / "AGENTS.md", ROOT / "PROJECT.md", ROOT / "TODO.md"] + sorted((ROOT / "docs").glob("*.md"))
+DOC_FILES = [p for p in ([ROOT / "AGENTS.md", ROOT / "PROJECT.md", ROOT / "TODO.md"] + sorted((ROOT / "docs").glob("*.md"))) if p.exists()]
 
 ID_RE = re.compile(r"\b(FR|NFR)-(\d{3})\b")
 SECTION_REF_RE = re.compile(r"section\s+(\d+(?:\.\d+)*)", re.IGNORECASE)
