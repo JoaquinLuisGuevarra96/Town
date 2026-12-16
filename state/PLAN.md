@@ -426,3 +426,41 @@ Accepted by the Director: V2 simple art (FR-010) as one controlled task, T-020 (
 ### Locked goal (session 15)
 
 Implement V2 simple art (FR-010) as one controlled task (T-020): nine self-made ASCII SVG files under `src/assets/art/` at the V2.5.1 sizes and 12-color palette, a Phaser-free palette and asset table module in `src/art.ts`, a 48 px tile with a 576 x 706 canvas that fits 1280 x 720 at 1x, each SVG loaded once as a Phaser texture and used to render tavern, inn, buildable tile, road, passerby, storage, shelf, counter and ale stock instead of debug shapes, and provenance recorded in `docs/design.md` V2.5. The Director reviews the running view at 1280 by 720 (AC-7). Build starts only after the Director co-signs T-020.
+
+## Carry-forward (session 15 close)
+
+### Accepted this session
+
+- T-020 accepted at step [7] on 2026-12-16 (attempts 2). The Director co-signed contract v1 (digest `sha256:03d7d94b1e7d90db2a7e8c3bb710d1bc7b25a1bb9ba7dd0184fad391d7a2c557`) and wrote "I accept T-020 now." AC-7 (visual review at 1280 by 720) is Director judgement, settled by the acceptance. Verdict `state/verdicts/T-020.v2.json` accepted; review isolated; cold review round 2 had no findings.
+- Nine self-made ASCII SVG files under `src/assets/art/` (`tavern.svg`, `inn.svg`, `tile.svg`, `road.svg`, `passerby.svg`, `storage.svg`, `shelf.svg`, `counter.svg`, `stock-ale.svg`), all in the D-029 palette.
+- `src/art.ts` (new): Phaser-free palette and `ART_ASSETS` table. `src/layout.ts` (new): `TILE = 48`, canvas 576 x 706. `src/main.ts`: each SVG loaded once as a texture and drawn with `add.image` for tavern, inn, buildable tile, road, passerby, storage, shelf, counter and ale stock; ghost tints use palette colors; tokens and markers clamp inside the canvas.
+- `tests/art.test.ts` (new): 6 FR-010 tests; no `@ts-nocheck`, uses `?raw` and `import.meta.glob`.
+- `docs/design.md` V2.5.1 art plan and V2.8 palette were committed earlier in session 15. Provenance: self-made ASCII SVG under `src/assets/art/`, project-owned.
+- Round 1 cold review found five defects (F-001 high: storage, shelf and counter not rendered as sprites; F-002 and F-003 medium: weak AC-3 test and stale report digests; F-004 and F-005 low: off-palette ghost tints and edge clipping). Attempt 2 fixed all five. Report v2 is `state/reports/T-020.v2.json`; report v1 is kept as history.
+- Gate attempt 2: AC-1 to AC-6, AC-8, AC-9 (11 files / 74 tests), AC-10 (`bun run build` exit 0); `validate-state.py` OK; `check-refs.py` OK. Mutation check (ran late): 2/2 killed. `tmp/` clean.
+- Commit `8b4a9ec` on `feat/v2-view`: `docs: record v2 simple art plan and session 15 agenda` (8 files, session 15 planning plus session 14 close files). No push. No other commits this session.
+- Director note: art will improve in later versions. V2 stays simple per D-029; a later art upgrade needs a new decision.
+- Proposals PR-025 and PR-026 filed from the session 15 process review: PR-025 checks that every brief starts with an allow-list and ends with its report path; PR-026 requires a chat handoff line before every cold instance starts.
+- Process review (SESSION_LOG row 215) records defects without rewriting history: C8 brief violations, C9 handoff lines not announced in chat, no `[3] EXECUTED` rows for attempts 1 and 2, late mutation check, and the report repair as a third Builder dispatch not counted in attempts (it changed no artifact).
+
+### Open tasks and blockers
+
+- All V2 Development tasks are accepted: grime (T-016), inn (T-017), save/load (T-018), simple sound effects (T-019) and simple art (T-020). `docs/lifecycle.md` keeps V2 Development as in progress because the Phase 3 exit is not formally accepted.
+- V2 Testing and Evaluation are not started. A short play pass at 1280 by 720 is needed before Evaluation (PR-016). V2 traceability needs test and manual evidence entries.
+- NFR-002 frame rate and NFR-006 Chrome/Firefox checks need the Director's machine (V2 Phase 6).
+- The Planner did not view the rendered art at 1280 by 720 in a browser; the Director holds the visual check (AC-7).
+- Build changes and T-020 records are uncommitted on `feat/v2-view`. Proposed commit A: `feat(view): add v2 simple art sprites and 48 px tile` for `src/art.ts`, `src/assets/art/`, `src/layout.ts`, `src/main.ts`, `tests/art.test.ts`, and the T-020 contract, briefs, critique, report and verdict files. Proposed commit B: `docs: close session 15 and record t-020 carry-forward` for `state/PLAN.md`, `state/TASKS.md`, `state/SESSION_LOG.md`, `TODO.md`, `docs/lifecycle.md`. No commit and no push without the Director's word.
+- Open proposals: PR-002, PR-005, PR-012, PR-016, PR-017, PR-018, PR-019, PR-020, PR-021, PR-022, PR-023, PR-024, PR-025, PR-026. PR-005 and PR-012 need a spec version bump.
+- Brainstormed follow-ups and the benchmarking/research task are recorded in `TODO.md`.
+
+### Next smallest coherent step
+
+- Run the V2 play pass at 1280 by 720, write the V2 Testing evidence (traceability plus play notes), and then prepare the V2 Evaluation record. Keep NFR-002 and NFR-006 open for the Director's machine.
+- No active tasks remain. Stop code: CONSENSUS.
+
+### Post-work (session 15)
+
+- Verification at close: `bun run test` 11 files / 74 tests pass; `bunx tsc --noEmit` exit 0; `validate-state.py` OK; `check-refs.py` OK; `git diff --check` exit 0. Build ran at gate attempt 2 with exit 0. Mutation check 2/2 killed. `tmp/` clean.
+- Dev server was left running for the Director at `http://127.0.0.1:5173/` (HTTP 200). Stop it when no longer needed.
+- Close files are uncommitted. Proposed commits A and B are listed above. No push.
+- Retro: cold isolation worked and found five real defects in round 1. The gate and review were sound. Friction: brief format rules (C8) and handoff lines (C9) were not enforced by a check; mutation ran late; report repair needed a third Builder dispatch. PR-025 and PR-026 target the first two gaps.
