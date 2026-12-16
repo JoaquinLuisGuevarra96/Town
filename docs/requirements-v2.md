@@ -149,3 +149,89 @@ Deferred items (named later version or backlog): tutorial (later version), touch
 - NFR-004: `npx vitest run -t NFR-004`
 - NFR-005: Recorded 60 second frame-timing session on the stated test machine
 - NFR-006: Director review of the balancing pass note against the V1 baseline measurement
+
+## 10. Evaluation (prepared 2026-12-16)
+
+**Status:** Prepared by the Planner. Awaiting Director confirmation. Not yet accepted.
+
+### 10.1 Exit-criteria check
+
+| Exit criterion (`AGENTS.md` section 12.1, Phase 5) | Result |
+|---|---|
+| All Must items implemented | Yes. Grime (T-016), inn (T-017), save/load (T-018), simple sound effects (T-019) and simple art (T-020) are accepted. |
+| No known blocker | Partial. NFR-001 (Chrome and Firefox), NFR-005 (frame timing) and NFR-006 (balancing pass note) stay open. |
+| Docs match behavior | Yes after this record. The asset-loading defect found during the play pass is fixed and recorded in `docs/traceability.md`. |
+
+### 10.2 Coverage audit
+
+| Measure | Value |
+|---|---|
+| Requirements in V2 | 12 FR, 6 NFR |
+| Requirements with a passing automated test | 10 of 12 FR; 4 of 6 NFR |
+| Requirements with manual or partial evidence | FR-004, FR-011, NFR-001 |
+| Requirements not checked | NFR-005, NFR-006 |
+| Tests in the suite | 74 across 11 files |
+| Mutation check | 2/2 killed |
+| Browser smoke test | Pass at 1280 by 720 in Chromium after the asset-loading fix |
+
+### 10.3 Metric review
+
+| Metric | Value |
+|---|---|
+| Test files | 11 |
+| Tests | 74, all pass |
+| Type check | `bunx tsc --noEmit` exit 0 |
+| Build | `bun run build` exit 0 |
+| State validation | `validate-state.py` OK |
+| Reference check | `check-refs.py` OK |
+| Mutation check | 2/2 killed |
+| Frame timing | Not measured (NFR-005 open) |
+| Bundle size | Not recorded for this run |
+
+### 10.4 User feedback
+
+The browser smoke test was run by the Planner in Chromium at 1280 by 720. It confirmed page load, canvas render, the tavern sprite, and a clean console. It also found and fixed the SVG asset-loading defect. Director play feedback, Director visual review of the art beyond AC-7, and Director audio review of the cues are still open. No real user reaction beyond the Planner's smoke test is recorded yet.
+
+### 10.5 SWOT of the delivered increment
+
+| Strength | Weakness |
+|---|---|
+| All five V2 development tasks are accepted. The first pressure, second building, save/load, sound and simple art are in place. The suite has 74 tests and the mutation check passes. | Frame timing, browser matrix and balancing pass note are open. Sound volume is fixed. Art is simple and intended to improve later. |
+| Opportunity | Threat |
+| The play pass found a real asset-loading defect before release. The V2 traceability record now gives a baseline for V3. | Open browser and performance checks could repeat the V1 deployment gap if they stay unowned. |
+
+### 10.6 Lessons learned
+
+1. A green gate does not prove a browser load. The asset-loading defect passed every automated check.
+2. The play pass (PR-016) earns its place: it found the defect in one browser run.
+3. Cold review found five real defects in T-020 round 1, including the same class of "not rendered" issue. Isolated review remains worth its cost.
+4. Brief format rules (C8) and handoff lines (C9) need an automated check; proposals PR-025 and PR-026 target them.
+
+### 10.7 Proposal triage
+
+| Proposal | Disposition |
+|---|---|
+| PR-016 (play pass at Phase 4 exit) | Adopted in this record. |
+| PR-017 (layout module) | Adopted earlier (src/layout.ts, T-020). |
+| PR-019 (multi-source grime) | Deferred to a later version. |
+| PR-020 (settings screen) | Deferred to a later version. |
+| PR-021 (background music) | Deferred to a later version. |
+| PR-022 (unified UI model) | Deferred to a later version. |
+| PR-023 (title screen) | Deferred to a later version. |
+| PR-024 (finalize game name) | Deferred to a later version. |
+| PR-025 (brief allow-list and report-path check) | Open. Filed from the session 15 process review. |
+| PR-026 (chat handoff line for every cold instance) | Open. Filed from the session 15 process review. |
+
+### 10.8 Accepted deviations
+
+| # | Deviation | Owner | Target |
+|---|---|---|---|
+| 1 | NFR-001 has no Chrome or Firefox start. | Director | Phase 6 |
+| 2 | NFR-005 has no frame-timing measurement. | Director | Phase 6 |
+| 3 | NFR-006 has no balancing pass note against the V1 baseline. | Planner | Before V2 release |
+| 4 | FR-011 cues were not heard by the Director. | Director | Audio review |
+| 5 | The asset-loading defect was found during the play pass, not by the gate. | Planner | Fixed in `src/main.ts` |
+
+### 10.9 Verdict (proposed)
+
+**Complete with accepted deviations**, pending Director confirmation. All V2 Must items are implemented and accepted. The open items are recorded above with owners and targets.

@@ -14,7 +14,9 @@ Phase status per version. Phases follow `AGENTS.md` section 12.1. The predecesso
 
 | V2 | Requirements | accepted | `docs/requirements-v2.md` accepted (T-013), 2026-12-15. Predecessor gate cites V1 Evaluation section 11. V2 scope per D-027: grime, inn, save/load, simple art, simple sound effects; desktop-only. |
 | V2 | Design | accepted | `docs/design.md` V2 Design section (T-015), 2026-12-15. Grime, inn, save storage, art/sound provenance, NFR-002 test machine (D-028). D-024 deferred to V3. |
-| V2 | Development | in progress | Grime (T-016), inn (T-017), save/load core (T-018), simple sound effects with mute control (T-019), and simple art (T-020) accepted. View has save/load/clean controls with toast feedback, six sound cues, key M mute, HUD mute label, and nine SVG sprites with a 48 px tile (576 x 706 canvas). 74 tests pass, type check and build clean. V2 Testing and Evaluation not started. |
+| V2 | Development | in progress | Grime (T-016), inn (T-017), save/load core (T-018), simple sound effects with mute control (T-019), and simple art (T-020) accepted. View has save/load/clean controls with toast feedback, six sound cues, key M mute, HUD mute label, and nine SVG sprites with a 48 px tile (576 x 706 canvas). 74 tests pass, type check and build clean. V2 Testing evidence is recorded; Evaluation record is prepared. |
+| V2 | Testing | in progress | V2 traceability evidence written in `docs/traceability.md` (11 files / 74 tests, tsc and build clean, mutation 2/2, validate-state and check-refs OK). Browser smoke test at 1280 by 720 passed after the asset-loading fix; console clean. NFR-001, NFR-005 and NFR-006 remain open. |
+| V2 | Evaluation | in progress | Evaluation record prepared in `docs/requirements-v2.md` section 10. Verdict proposed: Complete with accepted deviations, pending Director confirmation. |
 
 Rows for V2 to V4 are added as phases complete.
 

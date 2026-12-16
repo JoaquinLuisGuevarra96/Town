@@ -31,15 +31,15 @@ import {
   ART_ASSETS,
 } from './art'
 
-import tavernUrl from './assets/art/tavern.svg?url'
-import innUrl from './assets/art/inn.svg?url'
-import tileUrl from './assets/art/tile.svg?url'
-import roadUrl from './assets/art/road.svg?url'
-import passerbyUrl from './assets/art/passerby.svg?url'
-import storageUrl from './assets/art/storage.svg?url'
-import shelfUrl from './assets/art/shelf.svg?url'
-import counterUrl from './assets/art/counter.svg?url'
-import stockAleUrl from './assets/art/stock-ale.svg?url'
+import tavernSvg from './assets/art/tavern.svg?raw'
+import innSvg from './assets/art/inn.svg?raw'
+import tileSvg from './assets/art/tile.svg?raw'
+import roadSvg from './assets/art/road.svg?raw'
+import passerbySvg from './assets/art/passerby.svg?raw'
+import storageSvg from './assets/art/storage.svg?raw'
+import shelfSvg from './assets/art/shelf.svg?raw'
+import counterSvg from './assets/art/counter.svg?raw'
+import stockAleSvg from './assets/art/stock-ale.svg?raw'
 
 import {
   CUE_DURATIONS,
@@ -135,20 +135,26 @@ class TownScene extends Phaser.Scene {
   }
 
   preload(): void {
-    const urls: Record<string, string> = {
-      'art-tavern': tavernUrl,
-      'art-inn': innUrl,
-      'art-tile': tileUrl,
-      'art-road': roadUrl,
-      'art-passerby': passerbyUrl,
-      'art-storage': storageUrl,
-      'art-shelf': shelfUrl,
-      'art-counter': counterUrl,
-      'art-stock-ale': stockAleUrl,
+    const rawByAsset: Record<string, string> = {
+      'art-tavern': tavernSvg,
+      'art-inn': innSvg,
+      'art-tile': tileSvg,
+      'art-road': roadSvg,
+      'art-passerby': passerbySvg,
+      'art-storage': storageSvg,
+      'art-shelf': shelfSvg,
+      'art-counter': counterSvg,
+      'art-stock-ale': stockAleSvg,
     }
+    const blobUrls: string[] = []
     for (const asset of ART_ASSETS) {
-      this.load.svg(asset.key, urls[asset.key], { width: asset.width, height: asset.height })
+      const url = URL.createObjectURL(new Blob([rawByAsset[asset.key]], { type: 'image/svg+xml' }))
+      blobUrls.push(url)
+      this.load.svg(asset.key, url, { width: asset.width, height: asset.height })
     }
+    this.load.once('complete', () => {
+      blobUrls.forEach((url) => URL.revokeObjectURL(url))
+    })
   }
 
   create(): void {
