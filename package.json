@@ -13,6 +13,7 @@
     "mutation-check": "bash scripts/mutation-check.sh",
     "validate-state": "python scripts/validate-state.py",
     "check-refs": "python scripts/check-refs.py",
+    "check-briefs": "python scripts/check_briefs.py",
     "lint:commits": "commitlint --from origin/main --to HEAD"
   },
   "dependencies": {
