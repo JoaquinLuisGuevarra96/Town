@@ -1,0 +1,42 @@
+{
+  "task_id": "T-017",
+  "contract_digest": "sha256:83c8a93383998b6e2cb3397764da32926c1ccba3649fa5abb853c79efeea2a12",
+  "reviewer": {
+    "agent": "planner-session",
+    "authored": [],
+    "fresh_context": false
+  },
+  "attempts": [
+    {
+      "target": "AC-4",
+      "method": "Check visitor arrives after 15 ticks: arrivalTimer increments, triggers at 15, visitors becomes 1",
+      "result": "criterion holds"
+    },
+    {
+      "target": "AC-5",
+      "method": "Check visit completes after 5 ticks: visit timer decrements to 0, +2 wealth, visitors decrements",
+      "result": "criterion holds"
+    },
+    {
+      "target": "AC-6",
+      "method": "Check capacity: arrival only when visitors < 3, arrival skipped at capacity",
+      "result": "criterion holds"
+    },
+    {
+      "target": "AC-7",
+      "method": "Check completions processed before arrivals: completed visits free slots before arrival check",
+      "result": "criterion holds"
+    },
+    {
+      "target": "edge case",
+      "method": "Check inn processing only in trading phase (inside phase === trading block)",
+      "result": "criterion holds"
+    },
+    {
+      "target": "edge case",
+      "method": "Check wealth never goes negative (inn only adds wealth)",
+      "result": "criterion holds"
+    }
+  ],
+  "findings": []
+}

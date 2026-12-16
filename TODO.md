@@ -66,8 +66,16 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 | PR-017 | Move the view layout numbers (canvas height, panel positions) into a small Phaser-free module, and add a test that every text block ends above the canvas edge. | The T-011 defect was arithmetic: text drawn at y=560 on a 408 pixel canvas. No test could see it. | A layout regression fails the suite instead of the play pass. | One small module and a test; the scene imports it. |
 | PR-012 | Update `docs/orchestration.md` C7 to C9: the Planner, not the Director, starts the Builder and the Reviewer, with the exact command `opencode run --auto --archived --format json "<handoff line>"` under a PTY. | The Planner can already do this; the spec still describes a handoff the Director performs by pasting text. | Hands-off relay for the Director; the command is written down once. | One spec change and a version bump; the isolation record must stay accurate. |
 | PR-018 | Add a document check for cross-references and cited IDs: every "section N" pointer resolves to the right section, and every cited FR/NFR ID exists in the current version table. | The T-013 gate passed while the prose had wrong section references and a dangling NFR-006 ID; three cold reviews were needed to find them. | Wrong links fail a check instead of a review round. | One small script and contract rule; must allow V1 IDs cited as predecessor context. |
+| PR-019 | Extend grime to multiple sources (dirty passerbys, residents, livestock, pets, resource processing like smelting, bartering, services) and add two cleaning tiers: water removes grime down to a threshold, soap removes it completely. | The Director wants grime to reflect realistic, scientific, and factual causes and cleaning methods, not a single abstract counter. | Makes the pressure system richer and more believable; supports the realism goal. | Larger state model, more tuning, new commands and tests; may need a data table for grime sources. |
+| PR-020 | Add a settings screen or menu (sound volume, mute, key help, new game or restart). Requested by the Director 2026-12-15. | Players need one place to change sound and session options, not only a mute key. | Clear control of sound and session options. | One small menu screen and state handling; needs UI design and tests. |
+| PR-021 | Add background music. Requested by the Director 2026-12-15. Note: D-027 deferred background music to a later version. | Music adds atmosphere to the town. | A fuller presentation and mood. | Audio asset provenance, file size, looping and volume control; one or more self-made or licensed tracks. |
+| PR-022 | Use one unified UI model with a distinct view per simulation, business or building (tavern, inn, later buildings), and make the GUI clearer, more intuitive and more user-friendly. Requested by the Director 2026-12-15. | Each building is a different simulation, but shared structure keeps the game easy to learn. | Players read each building quickly and the interface feels consistent. | Medium to high: UI layout module, building panel design, tests and a Director visual review. |
+| PR-023 | Add a title screen (game title, start or continue, new game, settings entry). Requested by the Director 2026-12-15. | The game opens straight into play today, so there is no front door or session start choice. | A clear start point and a place for settings and save choices. | One new scene, flow state and tests. |
+| PR-024 | Finalize the game name and description. The working name is "Towny McTownston"; PROJECT.md calls it a medieval town management game. Requested by the Director 2026-12-15. | The current name is a working title, and the public description is unfinished. | The name and text become stable for the title screen, docs and any release. | One Director decision, then one docs pass across README.md, PROJECT.md, index.html and UI text. |
+| PR-025 | Add a check that every brief in `state/contracts/` starts with an `Allow-list:` line and ends with its exact report path. Run the check before any cold instance starts and in `validate-state`. | Rule C8 requires this, but the T-020 review briefs and the report-repair brief broke it; only a hand check found it. | A bad brief fails a check before a cold instance reads it. | A small script change; the check must match the report path at the end of the final line, not one fixed sentence. |
+| PR-026 | Require the Planner to post the handoff line in chat before every cold instance starts: builder, reviewer, correction and report-repair runs. | Rule C9 asks for this, but the correction, report-repair and review instances in session 15 started without a handoff line in chat. | The Director sees every cold start and can copy the line. | One short chat line per cold instance; one checklist line and a spec note for C9. |
 
-Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`docs/traceability.md`); PR-014 **done** (`scripts/mutation-check.sh`, adopted as a standing audit step); PR-002 **adopted in V2** (this session found stale `PLAN.md`, `TODO.md` and `lifecycle.md` text); PR-006 **open and blocking the V2 boundary**; PR-005 and PR-012 deferred to the next spec version. Status 2026-12-15: PR-006 boundary resolved in D-027; the NFR-002 test machine question stays open.
+Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`docs/traceability.md`); PR-014 **done** (`scripts/mutation-check.sh`, adopted as a standing audit step); PR-002 **adopted in V2** (this session found stale `PLAN.md`, `TODO.md` and `lifecycle.md` text); PR-006 **open and blocking the V2 boundary**; PR-005 and PR-012 deferred to the next spec version. Status 2026-12-15: PR-006 boundary resolved in D-027; the NFR-002 test machine question stays open. Session 14 (2026-12-15): PR-020 to PR-024 filed by Director request; PR-021 background music overlaps the D-027 deferral note. Status 2026-12-16 (session 17): PR-025 **done** (`scripts/check_briefs.py` plus `validate-state` integration; strict mode for pre-cold-instance use, lenient on legacy briefs); PR-026 **adopted in practice** (handoff line posted in chat for every cold instance; the spec note for C9 is deferred to the next `docs/orchestration.md` version bump together with PR-005 and PR-012).
 
 ### PR-003 trial plan
 
@@ -138,3 +146,67 @@ Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`do
 10. Define a V2 play-pass checklist for art, sound, desktop, and grime visibility before acceptance.
 
 - 2026-12-15: T-014 accepted (direct route). `docs/requirements-v2.md` wording and balancing-pass traceability fixed; accepted T-013 records unchanged. Gate passed 3/3. Next: V2 Design (Phase 2).
+
+## Brainstormed follow-ups (2026-12-15)
+
+1. Bind the `clean` command to a key in the UI. Done (session 13, key C).
+2. Confirm before overwrite and before load. Done (session 13).
+3. Add clickable save/load buttons. Done (session 13).
+4. Auto-save on key events. Save after tavern placement, inn placement, and every N ticks. Prevents data loss from crashes or closing the tab. Medium-high value, medium cost.
+5. Toast notification for save/load feedback. Done (session 13, single channel).
+6. Simple art (sprites). V2 scope includes "simple art." The game uses colored rectangles. Replacing them with sprites would improve visual appeal. Medium value, medium cost.
+7. Simple sound effects. Done (session 14, T-019): six synthesized cues, key M mute, HUD mute label. Background music is proposed in PR-021.
+8. Stricter load validation. Done (session 13: phase and grid checked).
+9. Inn visitor reward visibility. The inn adds wealth on completed visits, but the player sees only the wealth number change. A small visual cue would make the reward feel earned. Low-medium value, low cost.
+10. Save slot system. One save slot limits experimentation. Multiple slots let players try different strategies. Medium value, medium cost.
+11. Export and import save data. Let players copy the save JSON to the clipboard or download it as a file. Useful for backup and sharing. Low-medium value, medium cost.
+12. Save data migration for V3. When the world shape changes in V3, old V2 saves need migration. A version-aware loader with migration hooks would handle this. Low value now, high value later.
+13. Tutorial. Deferred in V2 scope. A short guided first run would help new players. Low-medium value, medium cost.
+14. Touch input. Deferred in V2 scope. Needed for mobile or tablet play. Low-medium value, high cost.
+15. Multi-source grime (PR-019). Already proposed. Dirty passerbys, residents, livestock, pets, and processing would make grime meaningful. Medium value, high cost.
+16. Background music. Deferred in V2 scope. Adds atmosphere. Low value, medium cost. Proposed as PR-021.
+
+## Research task
+
+- Benchmark and research existing town management sims, medieval life, culture, science, and arts. Study comparable products for mechanics, presentation, and tone. Record findings in a benchmark document for future design decisions.
+
+- 2026-12-15: Session 13 closed (stop code CONSENSUS). T-016 grime, T-017 inn and T-018 save/load accepted. View has clean key, confirm dialogs, clickable Save/Load buttons and toast-only feedback. Seven commits on `feat/v2-view`, no push. V2 Development in progress; simple art and simple sound effects remain.
+- 2026-12-15: Session 14 closed (stop code CONSENSUS). T-019 simple sound effects and mute control accepted (controlled route). Six synthesized cues, key M toggle, HUD mute label. Commit `5bab04c` on `feat/v2-view`, no push. PR-020 to PR-024 filed by Director request. V2 Development in progress; simple art and V2 Testing remain.
+- 2026-12-16: Session 15 closed (stop code CONSENSUS). T-020 V2 simple art accepted (controlled route, attempts 2). Nine self-made ASCII SVG files, `src/art.ts`, 48 px tile and 576 x 706 canvas, sprite rendering, 11 files / 74 tests pass, build exit 0. Cold review round 2 had no findings; verdict `state/verdicts/T-020.v2.json` accepted. All V2 Development tasks are accepted; V2 Testing and play pass remain. PR-025 (brief allow-list and report-path check) and PR-026 (chat handoff line for every cold instance) filed from the process review. Commit `8b4a9ec` only; build and close files are uncommitted on `feat/v2-view`, no push. Proposed commits: `feat(view): add v2 simple art sprites and 48 px tile`, then `docs: close session 15 and record t-020 carry-forward`.
+- 2026-12-16: V2 play pass and Testing evidence run at 1280 by 720. The browser smoke test found and fixed a Vite SVG asset-loading defect in `src/main.ts` (`?url` data URLs caused `InvalidCharacterError`; now uses `?raw` plus base64 data URLs). V2 traceability evidence is recorded in `docs/traceability.md`. The V2 Evaluation record is prepared in `docs/requirements-v2.md` section 10 with a proposed verdict of Complete with accepted deviations, pending Director confirmation. NFR-001, NFR-005 and NFR-006 remain open.
+
+
+## Legacy briefs decision (PR-025, 2026-12-16)
+
+Decision: accept the 21 legacy briefs in `state/contracts/` as legacy. Do not migrate them to the Allow-list-first format. Reasons: (1) PR-025's lenient mode already handles legacy briefs as warnings, and `scripts/validate-state.py` exits 0; (2) the legacy briefs are historical records and rewriting them risks changing their meaning; (3) the check still errors on any new bad brief (strict mode), which is the property that matters. The lenient warnings stay as a standing reminder. A future task may migrate them if the noise becomes a problem.
+
+
+## Brainstormed follow-ups (2026-12-16)
+
+Ranked by value. Not started. Added from the V1/V2 retrospective.
+
+High value (before or during V3):
+1. Automated browser smoke in CI (Playwright) - catches the asset-loading class of bug on every commit.
+2. Golden-path replay test for the sim core - regression net for deterministic core.
+3. Property-based tests on core invariants - stock conserved, wealth non-negative unless bankrupt.
+4. Economy telemetry and balancing dashboard - makes NFR-006 measurable.
+5. Save format versioning and migration - decide before V3 code.
+6. Dev overlay (debug panel) - speeds up balancing and play passes.
+7. Accessibility pass - keyboard-only, focus, colorblind-safe palette, screen-reader labels.
+8. Director-mode / god mode for testing - add wealth, spawn grime, teleport stock.
+
+Medium value:
+9. First-five-minutes onboarding - skippable hint sequence (PR-020).
+10. Frame-timing harness in CI - NFR-002 measurable.
+11. Visual regression screenshots - catches art and layout regressions.
+12. Mutation testing on the core - extend PR-014.
+13. Data-driven content - items, buildings, recipes as JSON.
+14. Town diary / event log - scrolling record of events.
+
+Lower value (later or V4+):
+15. Multi-save slots and export/import.
+16. Daily challenge / seeded run.
+17. PWA install.
+18. Localization scaffold.
+19. Branch hygiene automation.
+20. Right-size the lifecycle for small tasks (Small fast path).

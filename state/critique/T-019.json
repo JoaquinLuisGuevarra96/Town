@@ -1,0 +1,40 @@
+{
+  "task_id": "T-019",
+  "contract_digest": "sha256:942c1c59d84f154ba4321e262ac2ad5ad3d02bff5896b5a2f9d4b7661c0ee9ae",
+  "reviewer": {"agent": "reviewer-session-14", "fresh_context": false, "authored": []},
+  "attempts": [
+    {
+      "target": "AC-1",
+      "method": "check the cue list against FR-011 key actions and the no-duplicates rule",
+      "result": "criterion holds: six distinct cues cover place, sale, clean, save, load and error"
+    },
+    {
+      "target": "AC-2",
+      "method": "call playCue with a recording output while unmuted, then while muted",
+      "result": "criterion holds: unmuted records one cue and returns true; muted records nothing and returns false"
+    },
+    {
+      "target": "AC-3",
+      "method": "create a fresh state, toggle twice, and read muteLabel at each step",
+      "result": "criterion holds: starts unmuted with label sound: on, then off, then on"
+    },
+    {
+      "target": "AC-4",
+      "method": "inject an output that throws and call playCue",
+      "result": "criterion holds: no exception escapes and the return value is false"
+    },
+    {
+      "target": "AC-5",
+      "method": "read src/main.ts wiring for all six cue literals, key M, toggleMute, muteLabel and sale count comparison",
+      "result": "criterion holds: the wiring test passes"
+    },
+    {
+      "target": "AC-7",
+      "method": "type check after the first implementation attempt",
+      "result": "counterexample found and fixed before the report: the scene field name sound collided with Phaser.Scene.sound; renamed to soundState and the full gate reran green"
+    }
+  ],
+  "findings": [
+    {"id": "F-001", "target": "FR-011", "statement": "Cue volume is fixed at 0.08 and volume settings are out of scope for T-019 (PR-020 covers a settings menu).", "severity": "low"}
+  ]
+}

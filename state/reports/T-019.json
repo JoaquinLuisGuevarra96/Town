@@ -1,0 +1,43 @@
+{
+  "task_id": "T-019",
+  "contract_version": 1,
+  "contract_digest": "sha256:942c1c59d84f154ba4321e262ac2ad5ad3d02bff5896b5a2f9d4b7661c0ee9ae",
+  "builder": {"agent": "builder-session-14", "fresh_context": false},
+  "artifacts_changed": [
+    {
+      "path": "src/sound.ts",
+      "digest": "sha256:101b5b42c609326db4488c37a65ccbd28f7d6c79b84f6a2dbcc8a1e23df23ff5",
+      "lines": "+56/-0"
+    },
+    {
+      "path": "src/main.ts",
+      "digest": "sha256:1a9eb3dc0d69c2fde6c2fa007cbc8f8c11b2963bb9b2f9d21205f87866b82ee9",
+      "lines": "+67/-5"
+    },
+    {
+      "path": "tests/sound.test.ts",
+      "digest": "sha256:d82bd1058fa8285d1a100554610f69269942220d9551f982a33ade197a8b952e",
+      "lines": "+66/-0"
+    },
+    {
+      "path": "docs/design.md",
+      "digest": "sha256:24d5788a2690fd989f238c02e57294fb0bda98ff5d674d02d8892337b52cc575",
+      "lines": "+1/-0"
+    }
+  ],
+  "criteria_results": [
+    {"id": "AC-1", "status": "pass", "evidence": "bunx vitest run tests/sound.test.ts -t \"FR-011 cue set covers\": 1 passed, exit 0"},
+    {"id": "AC-2", "status": "pass", "evidence": "bunx vitest run tests/sound.test.ts -t \"FR-012 unmuted plays and muted suppresses\": 1 passed, exit 0"},
+    {"id": "AC-3", "status": "pass", "evidence": "bunx vitest run tests/sound.test.ts -t \"FR-012 mute defaults to unmuted and toggles\": 1 passed, exit 0"},
+    {"id": "AC-4", "status": "pass", "evidence": "bunx vitest run tests/sound.test.ts -t \"FR-011 playback failure does not block\": 1 passed, exit 0"},
+    {"id": "AC-5", "status": "pass", "evidence": "bunx vitest run tests/sound.test.ts -t \"FR-011 and FR-012 view wiring\": 1 passed, exit 0"},
+    {"id": "AC-6", "status": "pass", "evidence": "grep -q \"self-made synthesized\" docs/design.md: exit 0"},
+    {"id": "AC-7", "status": "pass", "evidence": "bunx tsc --noEmit: exit 0 after renaming the scene field to soundState to avoid the Phaser.Scene.sound collision"},
+    {"id": "AC-8", "status": "pass", "evidence": "bun run test: 10 files, 68 tests passed, exit 0; bun run build: exit 0"}
+  ],
+  "deviations": ["Built and reviewed in the same session context (fresh_context false); the Director acceptance is the independent check."],
+  "gaps": ["The audio cues were not heard by the Builder; tone output on a real audio device is unchecked and is the Director's audio review for FR-011."],
+  "risks": ["Browser autoplay policy can keep an AudioContext suspended until the first user gesture; the player normally clicks or presses a key first, and playCue still contains any playback failure."],
+  "stop_condition_hit": null,
+  "confidence": "medium"
+}

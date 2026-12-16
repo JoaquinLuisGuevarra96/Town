@@ -65,6 +65,15 @@ export interface ResidentsState {
   belowStaySinceTick: number | null;
 }
 
+export interface Inn {
+  anchor: Tile;
+  width: number;
+  height: number;
+  visitors: number;
+  arrivalTimer: number;
+  visits: number[];
+}
+
 export interface World {
   schemaVersion: 1;
   tick: number;
@@ -82,10 +91,14 @@ export interface World {
   order: SupplierOrder | null;
   nextOrderId: number;
   residents: ResidentsState;
+  inn: Inn | null;
   stats: {
     salesCount: number;
     coinsEarned: number;
   };
+  grime: number;
+  highGrime: boolean;
+  salesInCurrentBlock: boolean;
 }
 
 export interface PlaceTavernResult {
@@ -118,6 +131,35 @@ export interface BuyStockResult {
   world: World;
 }
 
+export interface CleanResult {
+  ok: boolean;
+  code?: "NOT_TRADING" | "INSUFFICIENT_WEALTH" | "NO_GRIME";
+  world: World;
+}
+
+export interface InnResult {
+  ok: boolean;
+  code?: "ALREADY_PLACED" | "NO_TAVERN" | "OUT_OF_BOUNDS" | "ON_ROAD" | "OVERLAPS_TAVERN";
+  world: World;
+}
+
+export interface SaveResult {
+  ok: boolean;
+  code?: "STORAGE_ERROR";
+  world: World;
+}
+
+export interface LoadResult {
+  ok: boolean;
+  code?: "NO_SAVE" | "INVALID_SCHEMA" | "CORRUPT_DATA" | "STORAGE_ERROR";
+  world: World | null;
+}
+
+export type StorageLike = {
+  save(key: string, value: string): boolean;
+  load(key: string): string | null;
+};
+
 const ZERO_SEED_STATE = 0x9e3779b9;
 const START_WEALTH = 40;
 const DEFAULT_WIDTH = 12;
@@ -141,6 +183,18 @@ const MAX_ORDER_QTY = 20;
 const RESIDENT_ARRIVE_WEALTH = 100;
 const RESIDENT_STAY_BELOW = 70;
 const RESIDENT_LEAVE_DELAY = 40;
+const GRIME_HIGH_THRESHOLD = 10;
+const GRIME_RECOVERY_THRESHOLD = 5;
+const GRIME_CLEAN_COST = 5;
+const GRIME_CLEAN_REDUCTION = 3;
+const INN_WIDTH = 2;
+const INN_HEIGHT = 2;
+const INN_CAPACITY = 3;
+const INN_ARRIVAL_INTERVAL = 15;
+const INN_VISIT_DURATION = 5;
+const INN_VISIT_REWARD = 2;
+export const SAVE_KEY = "town-management:v2:save";
+const SAVE_SCHEMA_VERSION = 2;
 
 function nextUint32(state: number): number {
   let x = state >>> 0;
@@ -206,10 +260,14 @@ export function createWorld(seed: number): World {
       firstArrivalDone: false,
       belowStaySinceTick: null,
     },
+    inn: null,
     stats: {
       salesCount: 0,
       coinsEarned: 0,
     },
+    grime: 0,
+    highGrime: false,
+    salesInCurrentBlock: false,
   };
 }
 
@@ -258,6 +316,38 @@ export function placeTavern(world: World, anchor: Tile): PlaceTavernResult {
   return { ok: true, world: next };
 }
 
+function rectsOverlap(ax: number, ay: number, aw: number, ah: number, bx: number, by: number, bw: number, bh: number): boolean {
+  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+}
+
+export function placeInn(world: World, anchor: Tile): InnResult {
+  const next = structuredClone(world);
+  if (next.inn !== null) {
+    return { ok: false, code: "ALREADY_PLACED", world: next };
+  }
+  if (next.tavern === null) {
+    return { ok: false, code: "NO_TAVERN", world: next };
+  }
+  if (!footprintInsideGrid(next.grid, anchor, INN_WIDTH, INN_HEIGHT)) {
+    return { ok: false, code: "OUT_OF_BOUNDS", world: next };
+  }
+  if (footprintOverlapsRoad(next.grid, anchor, INN_WIDTH, INN_HEIGHT)) {
+    return { ok: false, code: "ON_ROAD", world: next };
+  }
+  if (rectsOverlap(next.tavern.anchor.x, next.tavern.anchor.y, next.tavern.width, next.tavern.height, anchor.x, anchor.y, INN_WIDTH, INN_HEIGHT)) {
+    return { ok: false, code: "OVERLAPS_TAVERN", world: next };
+  }
+  next.inn = {
+    anchor: { x: anchor.x, y: anchor.y },
+    width: INN_WIDTH,
+    height: INN_HEIGHT,
+    visitors: 0,
+    arrivalTimer: 0,
+    visits: [],
+  };
+  return { ok: true, world: next };
+}
+
 function tavernEntrance(tavern: Tavern): Tile {
   const centerX = tavern.anchor.x + Math.floor(tavern.width / 2);
   const bottomY = tavern.anchor.y + tavern.height - 1;
@@ -289,9 +379,12 @@ function spawnPasserby(world: World): void {
   if (world.passersby.length >= MAX_PASSERSBY) {
     return;
   }
+  const spawnThreshold = world.highGrime
+    ? Math.floor(SPAWN_CHANCE_PER_MILLE / 2)
+    : SPAWN_CHANCE_PER_MILLE;
   const rollResult = nextPerMille(world.rngState);
   world.rngState = rollResult.state;
-  if (rollResult.roll >= SPAWN_CHANCE_PER_MILLE) {
+  if (rollResult.roll >= spawnThreshold) {
     return;
   }
   const sideRoll = nextPerMille(world.rngState);
@@ -400,6 +493,7 @@ function processPasserby(world: World, passerby: Passerby): void {
     world.wealth += SELL_PRICE;
     world.stats.salesCount += 1;
     world.stats.coinsEarned += SELL_PRICE;
+    world.salesInCurrentBlock = true;
     passerby.stage = "leaving";
     return;
   }
@@ -557,6 +651,77 @@ export function buyStock(world: World, itemId: string, quantity: number): BuySto
   return { ok: true, world: next };
 }
 
+function updateHighGrime(world: World): void {
+  if (world.grime >= GRIME_HIGH_THRESHOLD) {
+    world.highGrime = true;
+  } else if (world.grime <= GRIME_RECOVERY_THRESHOLD) {
+    world.highGrime = false;
+  }
+}
+
+export function clean(world: World): CleanResult {
+  const next = structuredClone(world);
+  if (next.phase !== "trading") {
+    return { ok: false, code: "NOT_TRADING", world: next };
+  }
+  if (next.wealth < GRIME_CLEAN_COST) {
+    return { ok: false, code: "INSUFFICIENT_WEALTH", world: next };
+  }
+  if (next.grime === 0) {
+    return { ok: false, code: "NO_GRIME", world: next };
+  }
+  next.wealth -= GRIME_CLEAN_COST;
+  next.grime = Math.max(0, next.grime - GRIME_CLEAN_REDUCTION);
+  updateHighGrime(next);
+  return { ok: true, world: next };
+}
+
+export function saveWorld(world: World, storage: StorageLike, savedAt: number = 0): SaveResult {
+  const json = JSON.stringify({
+    schemaVersion: SAVE_SCHEMA_VERSION,
+    savedAt: savedAt,
+    world: world,
+  });
+  if (!storage.save(SAVE_KEY, json)) {
+    return { ok: false, code: "STORAGE_ERROR", world };
+  }
+  return { ok: true, world };
+}
+
+export function loadWorld(storage: StorageLike): LoadResult {
+  const raw = storage.load(SAVE_KEY);
+  if (raw === null) {
+    return { ok: false, code: "NO_SAVE", world: null };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, code: "CORRUPT_DATA", world: null };
+  }
+  if (typeof parsed !== "object" || parsed === null) {
+    return { ok: false, code: "CORRUPT_DATA", world: null };
+  }
+  const envelope = parsed as Record<string, unknown>;
+  if (envelope.schemaVersion !== SAVE_SCHEMA_VERSION) {
+    return { ok: false, code: "INVALID_SCHEMA", world: null };
+  }
+  if (typeof envelope.world !== "object" || envelope.world === null) {
+    return { ok: false, code: "CORRUPT_DATA", world: null };
+  }
+  const world = envelope.world as World;
+  if (
+    typeof world.tick !== "number" ||
+    typeof world.wealth !== "number" ||
+    (world.phase !== "placing" && world.phase !== "trading") ||
+    typeof world.grid !== "object" ||
+    world.grid === null
+  ) {
+    return { ok: false, code: "CORRUPT_DATA", world: null };
+  }
+  return { ok: true, world };
+}
+
 export function step(world: World): World {
   const next = structuredClone(world);
   next.tick += 1;
@@ -607,6 +772,40 @@ export function step(world: World): World {
       } else {
         res.belowStaySinceTick = null;
       }
+    }
+
+    // inn: process visitors (completions before arrivals)
+    if (next.inn !== null) {
+      const inn = next.inn;
+      const remaining: number[] = [];
+      for (let i = 0; i < inn.visits.length; i += 1) {
+        const left = inn.visits[i] - 1;
+        if (left <= 0) {
+          next.wealth += INN_VISIT_REWARD;
+          inn.visitors -= 1;
+        } else {
+          remaining.push(left);
+        }
+      }
+      inn.visits = remaining;
+
+      inn.arrivalTimer += 1;
+      if (inn.arrivalTimer >= INN_ARRIVAL_INTERVAL) {
+        if (inn.visitors < INN_CAPACITY) {
+          inn.visitors += 1;
+          inn.visits.push(INN_VISIT_DURATION);
+        }
+        inn.arrivalTimer = 0;
+      }
+    }
+
+    // grime: accumulate 1 per 10-tick block if any sale occurred
+    if (next.tick % 10 === 0) {
+      if (next.salesInCurrentBlock) {
+        next.grime += 1;
+        updateHighGrime(next);
+      }
+      next.salesInCurrentBlock = false;
     }
   }
 

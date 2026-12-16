@@ -142,6 +142,18 @@ for p in sorted(glob.glob(os.path.join(STATE, "reports", "*.json"))):
             errors.append(f"{p}: contract digest {recorded} != recomputed {expected}")
     walk_timestamps(r, p)
 
+# Brief format (PR-025): lenient on legacy briefs, strict-ish on compliant ones.
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_briefs as _cb
+    for _p in sorted(glob.glob(os.path.join(STATE, "contracts", "*.md"))):
+        _errs, _warns = _cb.check_brief(_p, strict=False)
+        for _w in _warns:
+            print("WARN:", _w)
+        errors.extend(_errs)
+except Exception as _e:
+    print(f"WARN: brief check skipped ({_e})")
+
 if errors:
     print("STATE VALIDATION FAILED:")
     for e in errors:

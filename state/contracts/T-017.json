@@ -1,0 +1,69 @@
+{
+  "id": "T-017",
+  "version": 1,
+  "route": "controlled",
+  "phase": "development",
+  "objective": "Implement V2 inn in the pure core: second placeable building with visitor capacity, tick-based service, and wealth reward from completed visits.",
+  "refs": ["NFR-001", "NFR-003", "NFR-005"],
+  "context_refs": ["docs/design.md", "state/PLAN.md"],
+  "constraints": ["no engine import in core", "preserve existing public API", "no change to trade loop"],
+  "artifact_paths": ["src/core/world.ts", "tests/inn.test.ts"],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "Inn cannot be placed before tavern.",
+      "verify": "bunx vitest run tests/inn.test.ts -t \"cannot be placed before tavern\""
+    },
+    {
+      "id": "AC-2",
+      "statement": "Inn placed after tavern.",
+      "verify": "bunx vitest run tests/inn.test.ts -t \"placed after tavern\""
+    },
+    {
+      "id": "AC-3",
+      "statement": "Inn refuses duplicate, road overlap, out of bounds, and tavern overlap.",
+      "verify": "bunx vitest run tests/inn.test.ts -t \"refuses\""
+    },
+    {
+      "id": "AC-4",
+      "statement": "Visitor arrives after 15 ticks.",
+      "verify": "bunx vitest run tests/inn.test.ts -t \"visitor arrives\""
+    },
+    {
+      "id": "AC-5",
+      "statement": "Visit completes after 5 ticks and adds 2 wealth.",
+      "verify": "bunx vitest run tests/inn.test.ts -t \"visit completes\""
+    },
+    {
+      "id": "AC-6",
+      "statement": "Capacity pauses arrivals at 3.",
+      "verify": "bunx vitest run tests/inn.test.ts -t \"capacity pauses\""
+    },
+    {
+      "id": "AC-7",
+      "statement": "Completions before arrivals frees a slot.",
+      "verify": "bunx vitest run tests/inn.test.ts -t \"completions before arrivals\""
+    },
+    {
+      "id": "AC-8",
+      "statement": "TypeScript compiles without errors.",
+      "verify": "bunx tsc --noEmit"
+    }
+  ],
+  "out_of_scope": ["save/load", "art", "audio", "HUD view changes", "tutorial", "touch input", "grime changes"],
+  "stop_conditions": ["needs a schema change", "needs a new dependency"],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session",
+      "at": "2026-12-15T14:45:00Z",
+      "digest": "sha256:83c8a93383998b6e2cb3397764da32926c1ccba3649fa5abb853c79efeea2a12"
+    },
+    {
+      "role": "director",
+      "agent": "director",
+      "at": "2026-12-15T14:45:00Z",
+      "digest": "sha256:83c8a93383998b6e2cb3397764da32926c1ccba3649fa5abb853c79efeea2a12"
+    }
+  ]
+}

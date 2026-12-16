@@ -1,0 +1,55 @@
+{
+  "task_id": "T-020",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx vitest run tests/art.test.ts -t \"FR-010 art assets exist and are ASCII\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 palette stays within V2.5\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 view uses SVG art for core entities\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 48 px tile fits 1280 by 720\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 no new dependency or per-render texture generation\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 provenance lists all art assets\"",
+      "bunx tsc --noEmit",
+      "bun run test",
+      "bun run build"
+    ],
+    "result": "pass"
+  },
+  "review": "isolated",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "storage.svg, shelf.svg and counter.svg are loaded in preload but never passed to add.image; AC-3 requires storage, shelf and counter to render with their SVG sprites.",
+      "action": "correction"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "The AC-3 test checks only string presence for six keys, which also appear in preload, so it passes while the three marker sprites are not rendered. The test must fail when a claim is false; the @ts-nocheck workaround also hides type checks.",
+      "action": "correction"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "Report digests for tests/art.test.ts and docs/design.md do not match the current files, and the hex digests are uppercase instead of the lowercase sha256 convention.",
+      "action": "correction"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "The placement ghost uses GREEN 0x3fa34d and RED 0xc0392b instead of the V2.5.1 positive and negative palette colors 0x6fbf73 and 0xd95d5d.",
+      "action": "correction"
+    },
+    {
+      "finding_id": "F-005",
+      "valid": true,
+      "reason": "Token positions for valid edge placements can draw outside the 576 x 706 canvas. Keep markers and tokens inside the canvas; the Director still checks the overall look at AC-7.",
+      "action": "correction"
+    }
+  ],
+  "status": "correction_required",
+  "next_step": 3,
+  "notes": "Attempt 1 gate passed 9 of 9 automated commands; full suite 11 files / 74 tests. Cold review found one high, two medium and two low findings, all valid. Correction round 1: fix the three marker sprites, strengthen the AC-3 test without @ts-nocheck, correct report digests in lowercase, use palette ghost colors, keep tokens inside the canvas. Same contract v1 and decomposition."
+}

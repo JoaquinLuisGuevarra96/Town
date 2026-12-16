@@ -1,0 +1,82 @@
+{
+  "task_id": "T-020",
+  "contract_digest": "sha256:03d7d94b1e7d90db2a7e8c3bb710d1bc7b25a1bb9ba7dd0184fad391d7a2c557",
+  "reviewer": {
+    "agent": "opencode-reviewer-t020-round2",
+    "authored": [],
+    "fresh_context": true
+  },
+  "attempts": [
+    {
+      "target": "AC-1",
+      "method": "Read all nine SVGs under src/assets/art/ and checked width/height/viewBox attributes and ASCII-only content (no byte > 127). Cross-checked against docs/design.md V2.5.1 table. Ran: bunx vitest run tests/art.test.ts -t \"FR-010 art assets exist and are ASCII\".",
+      "result": "Criterion holds. Nine files present with exact V2.5.1 sizes/viewBoxes: tavern 96x96, inn 96x96, tile 48x48, road 48x48, passerby 32x32, storage 32x32, shelf 32x32, counter 32x32, stock-ale 16x16. All ASCII. Test passed (1 passed | 5 skipped)."
+    },
+    {
+      "target": "AC-2",
+      "method": "Compared src/art.ts V2_PALETTE_COLORS (12 entries) to docs/design.md V2.5.1 palette table; extracted hex colors from all nine SVGs and confirmed each is in the palette (tile.svg uses fill=\"none\" + palette stroke). Ran: bunx vitest run tests/art.test.ts -t \"FR-010 palette stays within V2.5\".",
+      "result": "Criterion holds. art.ts exports the 12 V2.5.1 colors; every fill/stroke/stop-like hex color in the nine SVGs belongs to that palette. Test passed (1 passed | 5 skipped)."
+    },
+    {
+      "target": "AC-3",
+      "method": "Read src/main.ts preload/create/renderWorld: preload loads all 9 SVGs via this.load.svg for ART_ASSETS keys; renderWorld renders art-tavern, art-inn, art-stock-ale, art-storage, art-shelf, art-counter via add.image and renders tile/road via key variable ('art-road'/'art-tile'). Grep confirmed no add.rectangle/add.circle. Read tests/art.test.ts AC-3 case: asserts all 9 keys present in preload map, asserts add.image for art-tavern/inn/passerby/storage/shelf/counter/stock-ale, asserts tile/road key pattern, and asserts no add.rectangle/circle. Ran: bunx vitest run tests/art.test.ts -t \"FR-010 view uses SVG art for core entities\".",
+      "result": "Criterion holds. All nine SVG textures are loaded once in preload and rendered as sprites; storage/shelf/counter markers and stock-ale tokens are rendered; no debug rectangle/circle remains for these entities. AC-3 test covers all nine keys and would fail if a marker sprite render were removed (per report evidence and test structure). Test passed (1 passed | 5 skipped)."
+    },
+    {
+      "target": "AC-4",
+      "method": "Read src/layout.ts constants and tests/layout.test.ts; computed canvas size (GRID_W*TILE=576, CANVAS_H=706). Ran: bunx vitest run tests/art.test.ts -t \"FR-010 48 px tile fits 1280 by 720\" and bunx vitest run tests/layout.test.ts.",
+      "result": "Criterion holds. TILE=48, canvas 576x706, fits 1280x720 at 1x (576<=1280, 706<=720). Art/layout tests passed (1 passed | 5 skipped; layout 3 passed)."
+    },
+    {
+      "target": "AC-5",
+      "method": "Read package.json (dependencies only phaser) and src/main.ts (load.svg only in preload; no generateTexture; renderWorld creates Image objects but no texture generation). Ran: bunx vitest run tests/art.test.ts -t \"FR-010 no new dependency or per-render texture generation\".",
+      "result": "Criterion holds. No new dependency added; SVG loading occurs only in preload, no per-render texture generation. Test passed (1 passed | 5 skipped)."
+    },
+    {
+      "target": "AC-6",
+      "method": "Read docs/design.md V2.5/V2.5.1 provenance section; confirmed it lists all nine assets and states source self-made ASCII SVG, author project, license project-owned, date 2026-12-16, and 12-color palette. Ran: bunx vitest run tests/art.test.ts -t \"FR-010 provenance lists all art assets\".",
+      "result": "Criterion holds. Provenance lists all nine files with required fields (self-made, project author, project-owned license, 2026-12-16, 12-color palette). Test passed (1 passed | 5 skipped)."
+    },
+    {
+      "target": "F-001",
+      "method": "Round 1 finding (high, AC-3): storage/shelf/counter loaded but not rendered. Checked src/main.ts renderWorld for add.image calls using art-storage/art-shelf/art-counter and verified they create markers (lines 455-463) in addition to art-stock-ale tokens; confirmed no other render path needed.",
+      "result": "Fixed. src/main.ts renders art-storage, art-shelf, and art-counter as 32x32 sprite markers at clamped positions; all nine SVG textures are now both loaded and rendered."
+    },
+    {
+      "target": "F-002",
+      "method": "Round 1 finding (medium, AC-3): AC-3 test was weak and used @ts-nocheck/fs/path. Read tests/art.test.ts: no @ts-nocheck, no fs/path import; uses Vite ?raw imports and import.meta.glob; AC-3 asserts all ART_ASSETS keys present, asserts add.image for art-storage/art-shelf/art-counter (and others), asserts tile/road key pattern, and asserts no add.rectangle/circle. Test names match contract verify commands.",
+      "result": "Fixed. AC-3 test now fails if any of the nine SVG keys is missing from render usage (explicit checks for storage/shelf/counter) and enforces no debug rectangle/circle; test uses Vite raw/glob imports with no @ts-nocheck/fs/path."
+    },
+    {
+      "target": "F-003",
+      "method": "Round 1 finding (medium, scope/report): stale/uppercase digests and missing v2 report. Read state/reports/T-020.v2.json: no BOM, ASCII only, builder.fresh_context present, artifacts_changed uses lowercase sha256 digest and lines fields, lists only src/main.ts and tests/art.test.ts with digests matching recomputed current file hashes (sha256:b9c29c29b4997d8c9253d241c6813a3ef6d94f320075603bbbb405b440a20032, sha256:7715eca5bfbf7c9df438e4a0aeffa933aae6e66d39600638badef631a31f1c25). Confirmed contract_version 1 and contract_digest match. Ran python scripts/validate-state.py and BOM/non-ASCII check.",
+      "result": "Fixed. state/reports/T-020.v2.json exists, is plain ASCII UTF-8 JSON with no BOM, has correct shape (builder.fresh_context, digest/lines), lowercase digests matching current files, and no stale/missing artifact entries for the correction round. validate-state.py exits OK (warnings only, no errors)."
+    },
+    {
+      "target": "F-004",
+      "method": "Round 1 finding (low): placement ghost used off-palette colors. Read src/main.ts color constants and ghost tint usage.",
+      "result": "Fixed. src/main.ts defines GREEN=0x6fbf73 and RED=0xd95d5d (V2.5.1 positive/negative palette colors) and uses them for placement ghost tint."
+    },
+    {
+      "target": "F-005",
+      "method": "Round 1 finding (low): stock/marker positions could draw outside 576x706 canvas on edge placements. Read src/main.ts renderWorld clamp/drawTokens logic; verified markers and token coordinates are clamped to canvas bounds (min 8/16, max GRID_W*TILE-8/16 and CANVAS_H-8/16). Confirmed placement ghost behavior remains in updateGhost().",
+      "result": "Fixed by code inspection. Storage/shelf/counter markers and stock tokens are clamped inside the 576x706 canvas for edge placements; placement ghost logic remains intact. Visual edge-case confirmation remains part of AC-7 director judgement (not run)."
+    },
+    {
+      "target": "scope/report",
+      "method": "Compared state/reports/T-020.v2.json artifacts_changed against contract artifact_paths; confirmed only src/main.ts and tests/art.test.ts changed in correction report and both are allow-listed. Checked no src/core/package.json changes indicated (package.json deps unchanged, no core artifact listed). Verified report includes AC-1..AC-10 results, deviations/gaps/risks/stop_condition_hit/confidence. Recomputed digests for listed artifacts.",
+      "result": "Criterion holds. Report scope is limited to allow-listed artifacts (src/main.ts, tests/art.test.ts); digests/lines present and digests match current files; report shape matches T-019 style and includes required fields. No stale or missing artifact entries for the correction round."
+    },
+    {
+      "target": "station-checks",
+      "method": "Checked ASCII-only/BOM absence for report via Python byte scan; inspected changed source/test/SVG files (ASCII content). Confirmed no PNG/binary art files in src/assets/art (only the nine SVGs). Confirmed no new dependency (package.json still phaser only) and no src/core artifact changes in report. Ran validate-state.py (no errors). Ran bunx tsc --noEmit, bun run test, bun run build.",
+      "result": "Pass. Report is ASCII with no BOM; reviewed artifacts are ASCII SVG/text; no PNG/binary art added; no gameplay/src/core change evidenced; no new dependency. validate-state.py: OK (legacy warnings only). tsc exit 0; bun run test 11 files/74 tests passed; bun run build succeeded."
+    },
+    {
+      "target": "AC-8/AC-9/AC-10",
+      "method": "Ran contract verify commands in project: bunx tsc --noEmit; bun run test; bun run build.",
+      "result": "Pass. tsc --noEmit exit 0. bun run test: 11 passed (11) files, 74 passed (74) tests. bun run build: vite build succeeded."
+    }
+  ],
+  "findings": []
+}

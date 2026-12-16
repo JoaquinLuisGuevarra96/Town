@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>V2 art spike preview</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1b1d24; color: #e7e9ee; font: 14px sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { color: #9aa0ad; margin: 0 0 20px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; margin-bottom: 24px; }
+  .col { background: #2c313a; padding: 16px; border-radius: 4px; }
+  h2 { font-size: 14px; margin: 0 0 12px; }
+  .pair { display: flex; gap: 24px; align-items: flex-end; }
+  .item { display: flex; flex-direction: column; gap: 8px; align-items: center; color: #9aa0ad; font-size: 12px; }
+  .board { background: #1b1d24; padding: 8px; }
+  img { display: block; image-rendering: pixelated; }
+  .x1 { width: 64px; height: 64px; }
+  .x1r { width: 32px; height: 32px; }
+  .x4 { width: 256px; height: 256px; }
+  .x4r { width: 128px; height: 128px; }
+</style>
+</head>
+<body>
+  <h1>V2 simple art spike</h1>
+  <p>Same palette. Left: ASCII SVG. Right: PNG pixel art. Shown at 1x and 4x on the game background.</p>
+  <div class="row">
+    <div class="col">
+      <h2>Tavern (64 x 64)</h2>
+      <div class="pair">
+        <div class="item"><div class="board"><img class="x1" src="svg/tavern.svg" alt="SVG tavern 1x"></div>SVG 1x</div>
+        <div class="item"><div class="board"><img class="x4" src="svg/tavern.svg" alt="SVG tavern 4x"></div>SVG 4x</div>
+      </div>
+    </div>
+    <div class="col">
+      <h2>Tavern (64 x 64)</h2>
+      <div class="pair">
+        <div class="item"><div class="board"><img class="x1" src="png/tavern.png" alt="PNG tavern 1x"></div>PNG 1x</div>
+        <div class="item"><div class="board"><img class="x4" src="png/tavern.png" alt="PNG tavern 4x"></div>PNG 4x</div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <h2>Road tile (32 x 32)</h2>
+      <div class="pair">
+        <div class="item"><div class="board"><img class="x1r" src="svg/road.svg" alt="SVG road 1x"></div>SVG 1x</div>
+        <div class="item"><div class="board"><img class="x4r" src="svg/road.svg" alt="SVG road 4x"></div>SVG 4x</div>
+        <div class="item"><div class="board"><img class="x1r" src="svg/road.svg" alt="SVG road 1x"></div><div class="board"><img class="x1r" src="svg/road.svg" alt="SVG road 1x"></div><div class="board"><img class="x1r" src="svg/road.svg" alt="SVG road 1x"></div></div>
+      </div>
+    </div>
+    <div class="col">
+      <h2>Road tile (32 x 32)</h2>
+      <div class="pair">
+        <div class="item"><div class="board"><img class="x1r" src="png/road.png" alt="PNG road 1x"></div>PNG 1x</div>
+        <div class="item"><div class="board"><img class="x4r" src="png/road.png" alt="PNG road 4x"></div>PNG 4x</div>
+        <div class="item"><div class="board"><img class="x1r" src="png/road.png" alt="PNG road 1x"></div><div class="board"><img class="x1r" src="png/road.png" alt="PNG road 1x"></div><div class="board"><img class="x1r" src="png/road.png" alt="PNG road 1x"></div></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

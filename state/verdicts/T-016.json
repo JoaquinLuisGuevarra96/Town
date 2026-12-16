@@ -1,0 +1,14 @@
+{
+  "task_id": "T-016",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": ["bunx tsc --noEmit", "bun run test"],
+    "result": "pass"
+  },
+  "review": "same-context",
+  "adjudications": [],
+  "status": "accepted",
+  "next_step": 8,
+  "notes": "All 45 tests pass. 10 new grime tests pass. Typecheck clean. No findings from review. Spawn-chance halving verified by code inspection. High-grime hysteresis verified."
+}

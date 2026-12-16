@@ -1,0 +1,25 @@
+{
+  "task_id": "T-019",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx vitest run tests/sound.test.ts -t \"FR-011 cue set covers\"",
+      "bunx vitest run tests/sound.test.ts -t \"FR-012 unmuted plays and muted suppresses\"",
+      "bunx vitest run tests/sound.test.ts -t \"FR-012 mute defaults to unmuted and toggles\"",
+      "bunx vitest run tests/sound.test.ts -t \"FR-011 playback failure does not block\"",
+      "bunx vitest run tests/sound.test.ts -t \"FR-011 and FR-012 view wiring\"",
+      "grep -q \"self-made synthesized\" docs/design.md",
+      "bunx tsc --noEmit",
+      "bun run test"
+    ],
+    "result": "pass"
+  },
+  "review": "same-context",
+  "adjudications": [
+    {"finding_id": "F-001", "valid": true, "reason": "Fixed cue volume is inside the contract scope; a volume setting belongs to PR-020 (settings menu).", "action": "note"}
+  ],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "Gate rerun by the Planner: AC-1 to AC-8 exit 0. Full suite 10 files / 68 tests. Build exit 0. Scope clean: only the four artifact paths changed outside state/. Awaiting Director acceptance at step [7]."
+}

@@ -1,0 +1,98 @@
+{
+  "task_id": "T-020",
+  "contract_digest": "sha256:03d7d94b1e7d90db2a7e8c3bb710d1bc7b25a1bb9ba7dd0184fad391d7a2c557",
+  "reviewer": {
+    "agent": "opencode-reviewer-t020",
+    "authored": [],
+    "fresh_context": true
+  },
+  "attempts": [
+    {
+      "target": "AC-1",
+      "method": "Read the nine SVG files under src/assets/art/ directly and compared width, height and viewBox against the V2.5.1 asset table in docs/design.md lines 1111-1121; scanned each file's characters for any value above 127; read the check in tests/art.test.ts lines 23-37.",
+      "result": "Criterion holds. All nine files are present and ASCII, with exact sizes/viewBoxes: tavern 96x96, inn 96x96, tile 48x48, road 48x48, passerby 32x32, storage 32x32, shelf 32x32, counter 32x32, stock-ale 16x16. No counterexample found."
+    },
+    {
+      "target": "AC-2",
+      "method": "Compared V2_PALETTE_COLORS exported by src/art.ts lines 2-30 against the 12-color table at docs/design.md lines 1090-1105, then extracted every 6-digit hex color from all nine SVGs and checked membership.",
+      "result": "Criterion holds. art.ts exports exactly the 12 V2.5.1 colors; every fill/stroke color in the SVGs is in that set (tile.svg uses fill=\"none\" with stroke #1b1d24). No out-of-palette color found."
+    },
+    {
+      "target": "AC-3",
+      "method": "Read src/main.ts preload (lines 136-151), create (lines 153-290) and renderWorld (lines 415-481); grepped main.ts for art-storage, art-shelf, art-counter and add.image; read the AC-3 test at tests/art.test.ts lines 55-70.",
+      "result": "Counterexample found: criterion fails. The three marker textures are loaded in the preload urls map (main.ts lines 143-145) but appear in no add.image call; renderWorld draws only art-stock-ale at the storage/shelf/counter positions (line 440). No debug rectangles or circles remain, so that sub-check holds, but storage, shelf and counter are not rendered with their SVG sprites. See F-001 and F-002."
+    },
+    {
+      "target": "AC-4",
+      "method": "Computed the layout from src/layout.ts constants (BOARD_H=432, HUD_Y=444, KEYS_Y=594, KEYS_LINES=7, KEYS_LINE_H=14, CANVAS_H=706) and read tests/layout.test.ts.",
+      "result": "Criterion holds. TILE=48, GRID_W*TILE=576, CANVAS_H=706; 576<=1280 and 706<=720. The layout tests assert the HUD and keys blocks end at or above the canvas edge."
+    },
+    {
+      "target": "AC-5",
+      "method": "Read package.json dependencies/devDependencies and located every load.svg call in src/main.ts; read tests/art.test.ts lines 83-97.",
+      "result": "Criterion holds. Only the phaser runtime dependency is present; no new dependency. load.svg occurs only inside preload (main.ts line 149), not in create or renderWorld. renderWorld recreates Image objects each tick but generates no textures per render."
+    },
+    {
+      "target": "AC-6",
+      "method": "Read the V2.5.1 asset table and provenance at docs/design.md lines 1109-1148 and the check at tests/art.test.ts lines 99-109.",
+      "result": "Criterion holds. All nine filenames are listed and the collective provenance states self-made ASCII SVG, author project, license project-owned, date 2026-12-16 and the 12-color palette."
+    },
+    {
+      "target": "AC-8/AC-9/AC-10",
+      "method": "Read the builder's criteria_results for AC-8, AC-9 and AC-10 in state/reports/T-020.json lines 117-131 and cross-checked the allow-listed files. Did not execute bunx tsc --noEmit, bun run test or bun run build because those commands read files outside this review's allow-list.",
+      "result": "Builder claims all three pass (typecheck exit 0, 11 files/74 tests passed, vite build succeeded). Not independently executed in this cold review; unverified here, with no contradicting evidence in the allow-listed files."
+    },
+    {
+      "target": "scope",
+      "method": "Compared the artifacts_changed paths in state/reports/T-020.json with artifact_paths in state/contracts/T-020.json lines 19-34; recomputed SHA-256 for all 14 listed artifacts with Get-FileHash; checked that no src/core or package.json path was listed as changed.",
+      "result": "All 14 listed paths are inside artifact_paths and no forbidden path is listed as changed. 12 of 14 digests match the current files; the digests for tests/art.test.ts and docs/design.md do not match. See F-003."
+    },
+    {
+      "target": "station-checks",
+      "method": "Read all nine SVGs and the allow-listed source files for non-ASCII characters; reviewed the src/**/* ASCII scan in tests/core-guard.test.ts lines 27-31 and 150-186; checked the artifact list for PNG/binary paths; read package.json for dependency drift.",
+      "result": "All reviewed artifacts are ASCII and no PNG or binary art appears in artifact_paths or artifacts_changed. src/core change is absent from the report but could not be independently scanned under the allow-list."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "target": "AC-3",
+      "statement": "storage.svg, shelf.svg and counter.svg are loaded as Phaser textures but never rendered as sprites; AC-3 explicitly requires storage, shelf and counter to be rendered with their SVG sprites.",
+      "severity": "high",
+      "method": "Grep src/main.ts for art-storage|art-shelf|art-counter|add.image: the three keys occur only in the preload urls map at lines 143-145. Every add.image call (lines 160, 166, 431, 440, 452, 461) uses art-tile, art-tavern, art-stock-ale, art-inn or art-passerby. renderWorld line 440 draws ale-stock tokens at the storage/shelf/counter positions instead of the three marker sprites.",
+      "result": "Counterexample confirmed: three of the nine required sprites are dead textures and those entities are not rendered with their own SVG art. AC-3 fails."
+    },
+    {
+      "id": "F-002",
+      "target": "AC-3",
+      "statement": "The AC-3 verify test cannot fail on F-001; it is a string-presence check, not a rendering check.",
+      "severity": "medium",
+      "method": "Read tests/art.test.ts lines 55-70. Assertions are main.toContain('preload'/'load.svg'/'add.image'), toContain for six keys (art-tavern, art-inn, art-road, art-tile, art-passerby, art-stock-ale), and three narrow not.toContain debug-shape strings. No assertion mentions art-storage, art-shelf or art-counter, and all six asserted keys also occur in the preload urls map irrespective of any add.image call.",
+      "result": "The test passes even though the three marker sprites are never rendered; the false claim is not detected. The requested check that the AC-3 test fails when a claim is false does not hold."
+    },
+    {
+      "id": "F-003",
+      "target": "scope",
+      "statement": "Two artifact digests recorded in the builder report do not match the current files, so the report's digests do not identify the artifacts under review.",
+      "severity": "medium",
+      "method": "Computed SHA-256 with Get-FileHash over the 14 paths in artifacts_changed and compared each uppercase digest to state/reports/T-020.json lines 9-79.",
+      "result": "12 of 14 match. tests/art.test.ts: reported sha256:3BFFB1180E4F93AAE997716B9F91C799AA235495702099B7FB3FAF13A18860BC, current sha256:8DDD6E8C6E90A9516F28125C2C515E2F7D66713618FA63530DF56E76451E2EAC. docs/design.md: reported sha256:7C9D7DB7B2F2B08E1F34218546F355F81AA2D540FA72DD8CF18A5324E15F5478, current sha256:EA166293CA80F76F79C342439CA2509E4F0779A0E60F8D1E81053F9EDA984412. The allow-list does not show whether later tasks changed these files; as recorded, the digests describe different bytes."
+    },
+    {
+      "id": "F-004",
+      "target": "docs/design.md V2.5.1",
+      "statement": "The placement ghost is tinted with off-palette colors instead of the V2.5.1 positive and negative palette colors required by the art plan.",
+      "severity": "low",
+      "method": "Read src/main.ts lines 56-57 (GREEN=0x3fa34d, RED=0xc0392b) and their use via setTint at lines 373 and 377; compared with docs/design.md line 1123 (ghost uses positive/negative palette colors) and lines 1104-1105 (#6fbf73 and #d95d5d).",
+      "result": "Deviation confirmed: 0x3fa34d is not #6fbf73 and 0xc0392b is not #d95d5d. Low severity because AC-2 scopes the palette check to the nine SVGs, so the automated criteria still hold."
+    },
+    {
+      "id": "F-005",
+      "target": "AC-7",
+      "statement": "Stock tokens can be drawn outside the 576 x 706 canvas for valid edge tavern placements.",
+      "severity": "low",
+      "method": "Used the drawTokens offsets in src/main.ts lines 445-447 with TILE=48 and GRID_W=12: storage is drawn at (anchor.x*TILE+8, anchor.y*TILE-18) and shelf at (anchor.x*TILE+TILE*2+8, ...). A valid 2x2 tavern at anchor x=10 places shelf tokens at x=584, each 16 px wide up to x=600 (>576); anchor y=0 places storage tokens at y=-18 (<0).",
+      "result": "Static counterexample: clipping/overflow for edge placements. AC-7 is director-judgement and was skipped by the builder (state/reports/T-020.json lines 113-115); not visually executed in this review."
+    }
+  ]
+}

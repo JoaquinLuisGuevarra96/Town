@@ -1,0 +1,146 @@
+{
+  "task_id": "T-020",
+  "contract_version": 1,
+  "contract_digest": "sha256:03d7d94b1e7d90db2a7e8c3bb710d1bc7b25a1bb9ba7dd0184fad391d7a2c557",
+  "builder": {
+    "agent": "builder-session",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "src/assets/art/tavern.svg",
+      "digest": "sha256:5BC6CC2DDB9E7134F8D0AC98B67B908DBBFA1AB37E65247A9863A387B6121F0E",
+      "lines": "+10/-0"
+    },
+    {
+      "path": "src/assets/art/inn.svg",
+      "digest": "sha256:77DF934AE7B144F4560A5FFDE7A40A96D5DCA31CC17022043B3E89CA30A8A307",
+      "lines": "+12/-0"
+    },
+    {
+      "path": "src/assets/art/tile.svg",
+      "digest": "sha256:80579B3E05ABEDBD6CB3725B3BA0A2336BFD2B6E92177F5EB77FAAC5AA64FB2B",
+      "lines": "+4/-0"
+    },
+    {
+      "path": "src/assets/art/road.svg",
+      "digest": "sha256:6B21A90349B2D84A3AB2E45F99D40A4F9DAE3A310968AF2BE93F7FD714D64DF5",
+      "lines": "+4/-0"
+    },
+    {
+      "path": "src/assets/art/passerby.svg",
+      "digest": "sha256:7EE3A2FDED635B44730688564D749C47B5D6AE04802DB2D8F8DA7BB77FEAD926",
+      "lines": "+4/-0"
+    },
+    {
+      "path": "src/assets/art/storage.svg",
+      "digest": "sha256:C43C5E10559FBC89793363F284E4D4561189304E21B281458B06001AFCF5C89C",
+      "lines": "+7/-0"
+    },
+    {
+      "path": "src/assets/art/shelf.svg",
+      "digest": "sha256:31F28D77C2C4141D1A027F169C3BAE05F62BC3AE5A4F13A22F1278331B5AE0BD",
+      "lines": "+7/-0"
+    },
+    {
+      "path": "src/assets/art/counter.svg",
+      "digest": "sha256:06BD404266F9CBA4E63FCF94C9DEC451834A74F45046FD24A63F7246CEE96D30",
+      "lines": "+6/-0"
+    },
+    {
+      "path": "src/assets/art/stock-ale.svg",
+      "digest": "sha256:6A8D19F29997E15B9241AE6CB744DFBDEDA326DA894A02E2762C63B515B36B7E",
+      "lines": "+4/-0"
+    },
+    {
+      "path": "src/art.ts",
+      "digest": "sha256:6359D8D11AEAA294FE5EA22A2526E12FE4E5FD44DEC523CC52C6375BFA2B9806",
+      "lines": "+60/-0"
+    },
+    {
+      "path": "src/layout.ts",
+      "digest": "sha256:D91A9FB1FB803EE858A25E15E94057630853452E84E83228286CE8E17463BE13",
+      "lines": "+1/-1"
+    },
+    {
+      "path": "src/main.ts",
+      "digest": "sha256:1D318D6BC100CB892EE28EC2690192F3AEB2AE0088B4EAED1FE1B4CF41D1CB6A",
+      "lines": "+82/-66"
+    },
+    {
+      "path": "tests/art.test.ts",
+      "digest": "sha256:3BFFB1180E4F93AAE997716B9F91C799AA235495702099B7FB3FAF13A18860BC",
+      "lines": "+110/-0"
+    },
+    {
+      "path": "docs/design.md",
+      "digest": "sha256:7C9D7DB7B2F2B08E1F34218546F355F81AA2D540FA72DD8CF18A5324E15F5478",
+      "lines": "+0/-0"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/art.test.ts -t \"FR-010 art assets exist and are ASCII\" (1 passed)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/art.test.ts -t \"FR-010 palette stays within V2.5\" (1 passed)"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/art.test.ts -t \"FR-010 view uses SVG art for core entities\" (1 passed); src/main.ts loads SVGs in preload and renders with add.image; no debug rectangle/circle remains for core entities."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/art.test.ts -t \"FR-010 48 px tile fits 1280 by 720\" (1 passed); src/layout.ts sets TILE=48, GRID_W*48=576, CANVAS_H=706 (fits 1280x720)."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/art.test.ts -t \"FR-010 no new dependency or per-render texture generation\" (1 passed); package.json deps unchanged (phaser only relevant art dep unchanged), load.svg only in preload()."
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "bunx vitest run tests/art.test.ts -t \"FR-010 provenance lists all art assets\" (1 passed); docs/design.md V2.5.1 lists all nine assets and provenance (self-made ASCII SVG, project-owned, 2026-12-16, 12-color palette). No design.md changes required."
+    },
+    {
+      "id": "AC-7",
+      "status": "skip",
+      "evidence": "director-judgement: requires Director visual review at 1280x720 (not executed by Builder)."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "bunx tsc --noEmit (no output, exit 0)."
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "bun run test (11 files passed, 74 tests passed)."
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "evidence": "bun run build (vite build succeeded; dist produced)."
+    }
+  ],
+  "deviations": [
+    "tests/art.test.ts uses @ts-nocheck and reads SVG files via fs in Node test environment (instead of only Vite ?raw imports) to satisfy AC-1/AC-2/AC-6 file checks under current tsconfig; behavior matches contract intent.",
+    "Placement ghost uses Phaser Image with setTint/setAlpha (replacing Rectangle setFillStyle) due to art-based ghost."
+  ],
+  "gaps": [
+    "AC-7 (Director visual review at 1280x720) not performed by Builder; requires human/Director judgement."
+  ],
+  "risks": [
+    "Large Phaser bundle warning from Vite build remains (not introduced by this change).",
+    "Visual readability of new SVG sprites at runtime should be confirmed by Director (AC-7)."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "high"
+}

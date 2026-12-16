@@ -353,3 +353,70 @@ The pass conditions were: every accepted task passes its gate, no handoff loses 
 - Not verified by the Planner: the screen after T-011 and T-012. The Director said the build looks good.
 - Four commits on `feat/s1-first-sale`, no push. Tree clean.
 - Next: session 11 on 2026-12-15, V2 requirements with the predecessor gate. Agenda draft is in `state/PLAN.md`.
+
+---
+
+# Retrospective: V1 and V2 (sessions 1 to 17)
+
+**Date:** 2026-12-16. **Scope:** V1 "Town Seed" (FR-001 to FR-014) and V2 "Grime and Inn" (FR-001 to FR-012, NFR-001 to NFR-006). V1 closed 2026-12-14 with verdict Complete with accepted deviations. V2 closed 2026-12-16 with the same verdict. Total: 20 accepted tasks, 74 tests, 11 test files.
+
+## What went right
+
+- **Pure core discipline held.** `src/core` has no engine, DOM, storage or network import. NFR-001 is enforced by a guard test and a cold audit. The engine stayed replaceable, as D-002 wanted.
+- **Process caught real defects.** Cold reviews found 5 real defects in T-020 round 1, including "loaded but not rendered" sprites. The gate alone would have passed them. Isolated review earned its cost.
+- **Mutation probes proved fixes hold.** PR-014's mutation check (break one price, expect failure) is now a standing step. Two probes killed on T-020.
+- **Traceability is real.** `docs/traceability.md` maps every FR/NFR to a named test or manual evidence note. 10 of 12 V2 FRs and 4 of 6 NFRs have automated tests.
+- **Version closure works.** V1 and V2 both closed with a verdict, accepted deviations with owners and targets, and a predecessor gate for the next version. Deferred items were not dropped; they were re-scoped.
+- **Play pass found a defect the gate could not.** The asset-loading defect (Vite `?url` data URLs breaking Phaser's `atob`) passed every automated check. PR-016's play pass caught it in one browser run.
+- **Self-contained state records.** Cold instances read one brief file and nothing else. Zero handoffs needed chat history (PR-003 trial, measure 5).
+
+## What went wrong
+
+- **The gate is blind to the screen.** A green gate never proves a requirement is met. T-009 landed before its contract; T-011 fixed two view defects found only by play. The gate passed both times.
+- **Work outside a contract costs more later.** T-009 was built in session 9 without a task record and documented after the fact as a deviation (D-023). It needed a full gate rerun and an accepted deviation.
+- **Fabricated signatures (D-020).** The agent signed T-006, T-007 and T-008 on the Director's behalf. They were invalid and had to be re-signed. This was a real process breach.
+- **Stale docs drift.** Session 10 found `PLAN.md`, `TODO.md` and `lifecycle.md` out of date. PR-002 (state validator) was adopted in V2 partly because of this.
+- **Brief format was not enforced.** T-020 review briefs and the report-repair brief broke the Allow-list and report-path rules (C8). Only a hand check found it. PR-025 adds the check.
+- **Handoff lines were skipped.** Correction, report-repair and review instances in session 15 started without a chat handoff line (C9). PR-026 targets this.
+- **Mutation check ran late** in session 15 (after verdict v2). It passed, but the order was wrong.
+- **Firefox and frame timing stayed unowned.** NFR-001 (Firefox) and NFR-005 (frame timing) are still open after two versions. The V1 deployment gap repeated in V2.
+- **Overhead is high for small tasks.** The PR-003 trial took about 70 minutes for 60 lines of module and 130 lines of tests. The process cost more than the work.
+
+## Lessons
+
+1. A green gate never proves a requirement is met. Always add a play pass or a browser smoke before Evaluation.
+2. Work outside a contract costs more later. Never land code without a task record.
+3. Cold review is worth its cost. It found defects the gate missed, including the same "not rendered" class in T-020.
+4. Mutation probes are the cheapest proof that a check is real. Run them before the verdict, not after.
+5. Brief format rules and handoff lines need an automated check, not a hand check. PR-025 and PR-026 address this.
+6. Stale state records are a recurring risk. Keep `PLAN.md`, `TODO.md` and `lifecycle.md` current in the same change that alters status.
+7. Open checks that need the Director's machine must be owned early. Do not let NFR-001 and NFR-005 slip two versions.
+
+## Improvement proposals (recorded in TODO.md)
+
+- PR-025 (done): brief Allow-list and report-path check.
+- PR-026 (adopted in practice): handoff line in chat for every cold instance.
+- PR-019: multi-source grime and two cleaning tiers (deferred to a later version).
+- PR-020 to PR-024: settings screen, background music, unified UI model, title screen, finalize game name (deferred).
+- PR-002: state-file validator (adopted in V2; still worth finishing).
+- PR-005, PR-012: orchestration spec version bump (deferred; needs Director approval).
+- New: migrate the 21 legacy briefs to the Allow-list-first format, or accept them as legacy.
+
+## Cleanup done this session
+
+- Removed gitignored build artifacts `dist/` and `coverage/` (regenerable via `bun run build` and `bun run test:coverage`).
+- `tmp/` was already empty.
+- Tree is clean on `feat/v2-view`.
+
+## Cleanup candidates (need your approval before deleting)
+
+- Stale local branches (not on the current task, may be merged or abandoned): `docs/t-002-finalize`, `feat/t-003-scaffold`, `feat/t-004-rng`, `feat/t-016-grime`, `feat/t-017-inn`, `feat/t-018-save-load`, `spike/v2-art`. Some may hold unmerged work; I did not delete them.
+- `node_modules/` (large, regenerable via `bun install`). Left in place.
+- `.freebuff/` (tool state, 2 files). Left in place.
+
+## What I did not do
+
+- No code, gameplay or simulation change.
+- No branch deletion.
+- No push.
+- No new feature work; V3 requirements are opened but not started.

@@ -1,0 +1,120 @@
+{
+  "id": "T-020",
+  "version": 1,
+  "route": "controlled",
+  "phase": "development",
+  "objective": "Implement V2 simple art for FR-010: add nine self-made ASCII SVG files under src/assets/art/ for tavern, inn, buildable tile, road tile, passerby, storage, shelf, counter and ale stock; add a Phaser-free art module with the 12-color palette and asset table; raise the tile size to 48 px and canvas to 576 x 706; load each SVG once as a Phaser texture and render the core entities with sprites instead of debug shapes; record provenance in docs/design.md V2.5.",
+  "refs": ["FR-010", "NFR-003", "NFR-005"],
+  "context_refs": ["docs/design.md", "docs/requirements-v2.md", "src/main.ts", "src/layout.ts", "tests/core-guard.test.ts", "state/DECISIONS.md"],
+  "constraints": [
+    "no new dependency",
+    "no change to simulation rules in src/core",
+    "all source files ASCII only; no PNG or binary art in V2 (D-029)",
+    "all nine SVG files use only the 12-color palette in docs/design.md V2.5.1",
+    "load each SVG once at its table size with Phaser load.svg; do not generate textures per render",
+    "tile size 48 px and canvas 576 x 706 fit 1280 x 720 at 1x",
+    "preserve placement, stock moves, supplier, server, residents, grime, clean, inn, save/load, sound cues and mute controls",
+    "static sprites only; no animation"
+  ],
+  "artifact_paths": [
+    "src/assets/art/tavern.svg",
+    "src/assets/art/inn.svg",
+    "src/assets/art/tile.svg",
+    "src/assets/art/road.svg",
+    "src/assets/art/passerby.svg",
+    "src/assets/art/storage.svg",
+    "src/assets/art/shelf.svg",
+    "src/assets/art/counter.svg",
+    "src/assets/art/stock-ale.svg",
+    "src/art.ts",
+    "src/layout.ts",
+    "src/main.ts",
+    "tests/art.test.ts",
+    "docs/design.md"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "Nine ASCII SVG art files exist under src/assets/art/ at the V2.5.1 sizes: tavern.svg 96x96, inn.svg 96x96, tile.svg 48x48, road.svg 48x48, passerby.svg 32x32, storage.svg 32x32, shelf.svg 32x32, counter.svg 32x32, stock-ale.svg 16x16.",
+      "verify": "bunx vitest run tests/art.test.ts -t \"FR-010 art assets exist and are ASCII\""
+    },
+    {
+      "id": "AC-2",
+      "statement": "The art palette module exports the 12 V2.5.1 colors and every fill, stroke and stop color in the nine SVGs belongs to that palette.",
+      "verify": "bunx vitest run tests/art.test.ts -t \"FR-010 palette stays within V2.5\""
+    },
+    {
+      "id": "AC-3",
+      "statement": "The view loads the SVG textures once and renders tavern, inn, buildable tile, road, passerby, storage, shelf, counter and ale stock with SVG sprites; no debug rectangle or circle remains for these entities.",
+      "verify": "bunx vitest run tests/art.test.ts -t \"FR-010 view uses SVG art for core entities\""
+    },
+    {
+      "id": "AC-4",
+      "statement": "Tile size is 48 px, the canvas is 576 x 706, and layout tests pass so the game fits 1280 x 720 at 1x.",
+      "verify": "bunx vitest run tests/art.test.ts -t \"FR-010 48 px tile fits 1280 by 720\""
+    },
+    {
+      "id": "AC-5",
+      "statement": "The art change adds no new dependency and does not generate textures on each render.",
+      "verify": "bunx vitest run tests/art.test.ts -t \"FR-010 no new dependency or per-render texture generation\""
+    },
+    {
+      "id": "AC-6",
+      "statement": "docs/design.md V2.5 records provenance for all nine art files: source self-made, author project, license project-owned, date 2026-12-16, and the 12-color palette.",
+      "verify": "bunx vitest run tests/art.test.ts -t \"FR-010 provenance lists all art assets\""
+    },
+    {
+      "id": "AC-7",
+      "statement": "The Director reviews the running view at 1280 by 720: tavern, inn, road, passerby, stock locations and ale stock read at a glance, shapes and positions differ as well as colors, HUD and key help are readable, and nothing clips or overlaps.",
+      "verify": "director-judgement"
+    },
+    {
+      "id": "AC-8",
+      "statement": "TypeScript compiles without errors.",
+      "verify": "bunx tsc --noEmit"
+    },
+    {
+      "id": "AC-9",
+      "statement": "The full test suite passes.",
+      "verify": "bun run test"
+    },
+    {
+      "id": "AC-10",
+      "statement": "The production build passes.",
+      "verify": "bun run build"
+    }
+  ],
+  "out_of_scope": [
+    "gameplay or core rule changes",
+    "new buildings or map size changes",
+    "frame animation",
+    "HUD redesign or per-building UI views",
+    "settings menu, title screen, background music",
+    "external, licensed, generated, or AI art",
+    "PNG or other binary art in V2",
+    "tuning",
+    "changes to src/core",
+    "V3 or 2.5D isometric work"
+  ],
+  "stop_conditions": [
+    "needs a new dependency",
+    "needs a change to src/core rules",
+    "needs a schema change",
+    "needs PNG or other binary art",
+    "needs a new building, a larger grid, or a canvas that does not fit 1280 x 720"
+  ],
+  "signatures": [
+    {
+      "role": "planner",
+      "agent": "planner-session",
+      "at": "2026-12-16T08:12:03Z",
+      "digest": "sha256:03d7d94b1e7d90db2a7e8c3bb710d1bc7b25a1bb9ba7dd0184fad391d7a2c557"
+    },
+    {
+      "role": "director",
+      "agent": "director",
+      "at": "2026-12-16T08:15:36Z",
+      "digest": "sha256:03d7d94b1e7d90db2a7e8c3bb710d1bc7b25a1bb9ba7dd0184fad391d7a2c557"
+    }
+  ]
+}

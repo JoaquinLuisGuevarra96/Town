@@ -1,0 +1,14 @@
+{
+  "task_id": "T-018",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": ["bunx tsc --noEmit", "bun run test"],
+    "result": "pass"
+  },
+  "review": "same-context",
+  "adjudications": [],
+  "status": "accepted",
+  "next_step": 8,
+  "notes": "All 63 tests pass. 9 new save/load tests pass. Typecheck clean. Guard tests pass. Storage adapter, save envelope, load validation, round-trip all verified."
+}

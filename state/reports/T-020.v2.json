@@ -1,0 +1,92 @@
+{
+  "task_id": "T-020",
+  "contract_version": 1,
+  "contract_digest": "sha256:03d7d94b1e7d90db2a7e8c3bb710d1bc7b25a1bb9ba7dd0184fad391d7a2c557",
+  "builder": {
+    "agent": "opencode/big-pickle",
+    "fresh_context": true
+  },
+  "artifacts_changed": [
+    {
+      "path": "src/main.ts",
+      "digest": "sha256:b9c29c29b4997d8c9253d241c6813a3ef6d94f320075603bbbb405b440a20032",
+      "lines": "+84/-34"
+    },
+    {
+      "path": "tests/art.test.ts",
+      "digest": "sha256:7715eca5bfbf7c9df438e4a0aeffa933aae6e66d39600638badef631a31f1c25",
+      "lines": "+132/-0"
+    }
+  ],
+  "criteria_results": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "command": "bunx vitest run tests/art.test.ts -t \"FR-010 art assets exist and are ASCII\"",
+      "evidence": "1 passed | 5 skipped (6)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "command": "bunx vitest run tests/art.test.ts -t \"FR-010 palette stays within V2.5\"",
+      "evidence": "1 passed | 5 skipped (6)"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "command": "bunx vitest run tests/art.test.ts -t \"FR-010 view uses SVG art for core entities\"",
+      "evidence": "1 passed | 5 skipped (6); negative check: after temporarily removing shelf marker render, same command failed with expected add.image match missing for art-shelf, then change restored"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "command": "bunx vitest run tests/art.test.ts -t \"FR-010 48 px tile fits 1280 by 720\"",
+      "evidence": "1 passed | 5 skipped (6)"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "command": "bunx vitest run tests/art.test.ts -t \"FR-010 no new dependency or per-render texture generation\"",
+      "evidence": "1 passed | 5 skipped (6)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "command": "bunx vitest run tests/art.test.ts -t \"FR-010 provenance lists all art assets\"",
+      "evidence": "1 passed | 5 skipped (6)"
+    },
+    {
+      "id": "AC-7",
+      "status": "not_run",
+      "command": "director-judgement",
+      "evidence": "Not run in this correction round; requires Director review of running view at 1280x720."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "command": "bunx tsc --noEmit",
+      "evidence": "exit code 0, no output"
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "command": "bun run test",
+      "evidence": "Test Files 11 passed (11); Tests 74 passed (74)"
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "command": "bun run build",
+      "evidence": "vite build succeeded; dist/index.html 0.33 kB, dist/assets/index-DN3OzGqS.js 1,217.42 kB"
+    }
+  ],
+  "deviations": [],
+  "gaps": [
+    "AC-7 director judgement not performed by builder."
+  ],
+  "risks": [
+    "Sprite placement uses clamped coordinates for edge cases; visual layout should be confirmed in Director review (AC-7)."
+  ],
+  "stop_condition_hit": null,
+  "confidence": "high"
+}

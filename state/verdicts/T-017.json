@@ -1,0 +1,14 @@
+{
+  "task_id": "T-017",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": ["bunx tsc --noEmit", "bun run test"],
+    "result": "pass"
+  },
+  "review": "same-context",
+  "adjudications": [],
+  "status": "accepted",
+  "next_step": 8,
+  "notes": "All 54 tests pass. 10 new inn tests pass. Typecheck clean. No findings. Inn placement, visitor capacity, tick-based service, wealth reward, completions-before-arrivals all verified."
+}

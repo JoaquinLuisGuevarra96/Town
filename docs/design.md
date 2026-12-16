@@ -1080,10 +1080,72 @@ Determinism:
 
 V2 uses simple art and short local sound effects.
 
-Art rule:
-- Use simple original shapes or clearly licensed assets.
-- Keep a small and consistent palette.
-- Keep the map readable at 1280 by 720.
+#### V2.5.1 V2 simple art plan (FR-010)
+
+Creation method:
+- Use self-made ASCII SVG files. Write each file as text with simple shapes (rects, polygons, paths, circles).
+- No external, licensed, generated, or copied art in V2. No new drawing dependency.
+- Static sprites only. V2 has no frame animation.
+
+Palette (12 colors, recorded here and used only by the art):
+
+| Color | Use |
+|---|---|
+| `#1b1d24` | Outline, deep shade, background |
+| `#2c313a` | Buildable tile, door, dark trim |
+| `#4a4f5a` | Road stone, roof shade |
+| `#c98b4b` | Tavern wall, warm body |
+| `#8a6f4d` | Roof, wood, crates |
+| `#6d8f7a` | Inn wall and shelf marks |
+| `#7d6aa8` | Counter marks |
+| `#e8d8a8` | Stock token, lane marks, signs |
+| `#7fc7d9` | Passerby body |
+| `#f2c14e` | Windows, coin and lamp light |
+| `#6fbf73` | Positive placement |
+| `#d95d5d` | Negative placement |
+
+HUD text keeps `#e7e9ee` and `#9aa0ad`. Shape and position carry meaning as well as color.
+
+Asset scope (all under `src/assets/art/`):
+
+| File | Size | Use |
+|---|---|---|
+| `tavern.svg` | 96 x 96 | Tavern: amber wall, pitched roof, road-facing door, hanging sign, crate stack |
+| `inn.svg` | 96 x 96 | Inn: green wall, distinct roofline with chimney, hanging lantern sign |
+| `tile.svg` | 48 x 48 | Buildable grid tile |
+| `road.svg` | 48 x 48 | Road tile with lane marks; tiles seamlessly in one row |
+| `passerby.svg` | 32 x 32 | Passerby token with a facing notch |
+| `storage.svg` | 32 x 32 | Storage crate stack marker |
+| `shelf.svg` | 32 x 32 | Shelf slot marker |
+| `counter.svg` | 32 x 32 | Counter bar marker |
+| `stock-ale.svg` | 16 x 16 | Ale stock token |
+
+The placement ghost stays a footprint overlay. It uses the positive and negative palette colors and an outline, never a solid debug box alone.
+
+File format and location:
+- V2 art files are ASCII SVG only, under `src/assets/art/` (decision D-029).
+- Do not add PNG or other binary art in V2. The `core-guard` ASCII scan covers `src/**/*`, so binary art under `src/` fails NFR-003.
+- Each SVG has explicit `width`, `height`, and `viewBox` attributes matching the table.
+- Load each file once with a Vite URL import and Phaser `load.svg(key, url, { width, height })`. Phaser rasterizes the SVG at load; use the table size and do not scale sprites after load.
+
+Scale at 1280 by 720:
+- V2 overrides the 6.1 tile size from 32 px to 48 px for simple art.
+- Grid 12 x 9 at 48 px gives a board of 576 x 432 px.
+- With the current HUD and key-help block, the canvas is 576 x 706 px. It fits 1280 x 720 at 1x with 14 px to spare in height; no browser zoom is needed.
+- HUD and key-help font sizes stay the same. The camera stays fixed top-down 2D (D-028).
+
+Provenance:
+- The nine V2 art files are self-made ASCII SVG in `src/assets/art/`.
+- Source: self-made for this project. Author: project. License: project-owned. Date: 2026-12-16.
+- Palette: the 12 colors in the table above.
+- No external, licensed, generated, or copied art is used in V2.
+
+Acceptance checks for FR-010:
+- Automated: all nine SVGs exist, are ASCII only, match the table size, and use only palette colors; a palette module test checks the 12 colors.
+- Automated: the view loads each texture once and renders tavern, inn, road, passerby, storage, shelf, counter, and ale stock with SVG sprites. No debug rectangles or circles remain for those entities.
+- Automated: `TILE` is 48, the canvas is 576 x 706, and the layout tests pass. Type check, full test suite, and build pass. No new dependency.
+- Provenance: `docs/design.md` V2.5 lists every asset with source, license, author, and date.
+- Director visual review at 1280 by 720 (director-judgement): each core entity reads at a glance, shapes differ as well as colors, the map and HUD are readable, and nothing clips or overlaps.
 
 Sound rule:
 - Use short local audio cues for key actions.
@@ -1095,9 +1157,11 @@ Provenance rule:
 - Every asset records source, license, author, and date.
 - No asset is used without a recorded source and license.
 - Provenance is recorded in this design section or in `docs/art-provenance.md` when assets are chosen.
+- V2 sound cues are self-made synthesized tones generated in `src/sound.ts` (author: project, license: project-owned, date: 2026-12-15); no external audio files are used.
 
 ASCII:
 - All V2 source files remain ASCII only (byte value 127 or lower).
+- V2 art files stay ASCII SVG under `src/assets/art/`. No binary PNG art in V2 (D-029).
 
 ### V2.6 NFR-002 test machine
 
@@ -1132,7 +1196,7 @@ Resolved: the V2 performance baseline uses Chrome on Windows 11, Intel Core i5-8
 |---|---|---|
 | NFR-002 test machine | Director | Resolved: Chrome on Windows 11, Intel Core i5-8250U, 8 GB RAM, 1920 by 1080 |
 | D-024 scope | Director | Resolved: deferred to V3 or a later design pass |
-| Art palette | Director and Planner | Resolved: chosen during asset selection and recorded in provenance |
+| Art palette | Director and Planner | Resolved: 12-color palette in V2.5.1, recorded in provenance (D-029) |
 | Inn visitor cadence and price | Director | Tunable |
 | High grime penalty strength | Director | Tunable |
 | Balancing pass note | Director and Planner | Recorded before release |
