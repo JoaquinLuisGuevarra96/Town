@@ -73,7 +73,7 @@ Decisions D-015 and later live in `state/DECISIONS.md`.
 | PR-023 | Add a title screen (game title, start or continue, new game, settings entry). Requested by the Director 2026-12-15. | The game opens straight into play today, so there is no front door or session start choice. | A clear start point and a place for settings and save choices. | One new scene, flow state and tests. |
 | PR-024 | Finalize the game name and description. The working name is "Towny McTownston"; PROJECT.md calls it a medieval town management game. Requested by the Director 2026-12-15. | The current name is a working title, and the public description is unfinished. | The name and text become stable for the title screen, docs and any release. | One Director decision, then one docs pass across README.md, PROJECT.md, index.html and UI text. |
 
-Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`docs/traceability.md`); PR-014 **done** (`scripts/mutation-check.sh`, adopted as a standing audit step); PR-002 **adopted in V2** (this session found stale `PLAN.md`, `TODO.md` and `lifecycle.md` text); PR-006 **open and blocking the V2 boundary**; PR-005 and PR-012 deferred to the next spec version. Status 2026-12-15: PR-006 boundary resolved in D-027; the NFR-002 test machine question stays open.
+Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`docs/traceability.md`); PR-014 **done** (`scripts/mutation-check.sh`, adopted as a standing audit step); PR-002 **adopted in V2** (this session found stale `PLAN.md`, `TODO.md` and `lifecycle.md` text); PR-006 **open and blocking the V2 boundary**; PR-005 and PR-012 deferred to the next spec version. Status 2026-12-15: PR-006 boundary resolved in D-027; the NFR-002 test machine question stays open. Session 14 (2026-12-15): PR-020 to PR-024 filed by Director request; PR-021 background music overlaps the D-027 deferral note.
 
 ### PR-003 trial plan
 
@@ -162,10 +162,11 @@ Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`do
 13. Tutorial. Deferred in V2 scope. A short guided first run would help new players. Low-medium value, medium cost.
 14. Touch input. Deferred in V2 scope. Needed for mobile or tablet play. Low-medium value, high cost.
 15. Multi-source grime (PR-019). Already proposed. Dirty passerbys, residents, livestock, pets, and processing would make grime meaningful. Medium value, high cost.
-16. Background music. Deferred in V2 scope. Adds atmosphere. Low value, medium cost.
+16. Background music. Deferred in V2 scope. Adds atmosphere. Low value, medium cost. Proposed as PR-021.
 
 ## Research task
 
 - Benchmark and research existing town management sims, medieval life, culture, science, and arts. Study comparable products for mechanics, presentation, and tone. Record findings in a benchmark document for future design decisions.
 
 - 2026-12-15: Session 13 closed (stop code CONSENSUS). T-016 grime, T-017 inn and T-018 save/load accepted. View has clean key, confirm dialogs, clickable Save/Load buttons and toast-only feedback. Seven commits on `feat/v2-view`, no push. V2 Development in progress; simple art and simple sound effects remain.
+- 2026-12-15: Session 14 closed (stop code CONSENSUS). T-019 simple sound effects and mute control accepted (controlled route). Six synthesized cues, key M toggle, HUD mute label. Commit `5bab04c` on `feat/v2-view`, no push. PR-020 to PR-024 filed by Director request. V2 Development in progress; simple art and V2 Testing remain.

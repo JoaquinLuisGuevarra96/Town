@@ -377,3 +377,52 @@ Accepted by the Director: Option A. Implement simple sound effects and the mute 
 ### Locked goal (session 14)
 
 Implement simple sound effects and the mute control as one controlled task (T-019): short local sound cues for key actions (place building, sale, cleaning, save/load confirmation and error), a visible mute toggle with key M that defaults to unmuted in a new session, and sound playback failure does not block simulation. Pure helper module testable in the core style, view wiring in `src/main.ts`. No change to the trade loop, grime, inn or save/load rules.
+
+## Carry-forward (session 14 close)
+
+### Accepted this session
+
+- T-019 accepted at step [7] on 2026-12-15 (attempts 1). The Director co-signed contract v1 and accepted the delivery in chat. Verdict `state/verdicts/T-019.json` accepted; review same-context; one low note F-001 (fixed cue volume; volume settings belong to PR-020).
+- `src/sound.ts` (new): six cues (place, sale, clean, save, load, error), mute state starting unmuted, toggle, mute label, failure-safe playback, tone frequencies and durations. Phaser-free.
+- `src/main.ts` (+67/-5): plays the matching cue on place, sale, clean, save, load and error results; key M toggles mute; HUD server line shows the mute label; key help names M. Tones are synthesized with Web Audio; no audio files, no new dependency.
+- `tests/sound.test.ts` (new): 5 tests for FR-011 and FR-012.
+- `docs/design.md` section V2.5: sound provenance line (self-made synthesized tones in `src/sound.ts`, project-owned, 2026-12-15, no external files).
+- Gate: AC-1 to AC-8 exit 0; full suite 10 files / 68 tests; `bunx tsc --noEmit` clean; `bun run build` exit 0; `validate-state.py` OK; `check-refs.py` OK; mutation check 2/2 killed; `git diff --check` OK.
+- Commit `5bab04c` on `feat/v2-view`: `feat(view): add sound effects and mute control`. No push. Tree clean after the commit.
+- Five proposals filed at the Director's request: PR-020 settings screen or menu, PR-021 background music, PR-022 unified UI model with a distinct view per building, PR-023 title screen, PR-024 finalize game name and description.
+
+### Open tasks and blockers
+
+- V2 Development is in progress. Simple art (FR-010) remains in V2 scope.
+- V2 Testing and Evaluation are not started. A short play pass is needed before Evaluation (PR-016).
+- NFR-002 frame rate and NFR-006 Chrome/Firefox checks need the Director's machine (V2 Phase 6).
+- The Planner did not hear the sound cues or view the HUD mute label. Director audio review (FR-011) and a visual check remain.
+- Open proposals: PR-002, PR-005, PR-012, PR-016, PR-017, PR-018, PR-019, PR-020, PR-021, PR-022, PR-023, PR-024. PR-019 and the new UI proposals are future design items; PR-005 and PR-012 need a spec version bump.
+- Brainstormed follow-ups and the benchmarking/research task are recorded in `TODO.md`.
+
+### Next smallest coherent step
+
+- Pick the next V2 development task: simple art (FR-010), or run the V2 play pass and write the Testing evidence.
+- No active tasks remain. Stop code: CONSENSUS.
+
+### Post-work (session 14)
+
+- Verification: `bunx tsc --noEmit` exit 0; `bun run test` 10 files / 68 tests pass; `validate-state.py` OK; `check-refs.py` OK; `bun run mutation-check` 2/2 killed; `git diff --check` exit 0.
+- Temporary `tmp/mutation` left by the mutation check was removed. `tmp/` is clean.
+- Close files in this block are not committed; the Director asked for the T-019 commit only. Proposed commit: `docs: close session 14 and record v2 carry-forward` on `feat/v2-view`. No push.
+- Retro: the gate caught the `Phaser.Scene.sound` field collision before the report. Friction: build and review ran in the same context because the session ran inline. Proposals PR-020 to PR-024 came from Director requests.
+
+## Agenda (session 15, accepted 2026-12-16)
+
+Accepted by the Director: V2 simple art (FR-010) as one controlled task, T-020 (Phase 3 development). The Director noted that art will improve in future versions. V2 stays simple self-made ASCII SVG per D-029; a later art upgrade needs a new decision.
+
+1. **Ready:** T-020, V2 simple art (FR-010, NFR-003, NFR-005): nine ASCII SVG files under `src/assets/art/`, `src/art.ts`, 48 px tile, 576 x 706 canvas, sprite rendering, provenance in `docs/design.md` V2.5.
+2. **Blocked:** NFR-002 frame rate and NFR-006 Chrome/Firefox checks need the Director's machine (V2 Phase 6).
+3. **Deferred:** V2 play pass and Testing record, tutorial, touch input, background music, D-024 items (V3 or later), V3/V4 work, PR-019, art upgrades beyond V2 simple art.
+4. **Open decisions:** none blocking. Art format, palette, asset scope, scale and provenance are settled in D-029 and `docs/design.md` V2.5.1.
+5. **Open proposals:** PR-016 (play pass at Phase 4 exit), PR-017 (layout module), PR-019 (future design), PR-020 to PR-024 (future UI and naming). PR-005 and PR-012 need a spec version bump.
+6. **Not this session:** no build before the Director co-signs T-020, no core or gameplay rule change, no PNG or external art, no animation, no HUD redesign, no tuning, no Phase 6 measurement, no commit or push without the Director's word.
+
+### Locked goal (session 15)
+
+Implement V2 simple art (FR-010) as one controlled task (T-020): nine self-made ASCII SVG files under `src/assets/art/` at the V2.5.1 sizes and 12-color palette, a Phaser-free palette and asset table module in `src/art.ts`, a 48 px tile with a 576 x 706 canvas that fits 1280 x 720 at 1x, each SVG loaded once as a Phaser texture and used to render tavern, inn, buildable tile, road, passerby, storage, shelf, counter and ale stock instead of debug shapes, and provenance recorded in `docs/design.md` V2.5. The Director reviews the running view at 1280 by 720 (AC-7). Build starts only after the Director co-signs T-020.
