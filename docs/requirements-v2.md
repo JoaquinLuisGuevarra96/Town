@@ -152,7 +152,7 @@ Deferred items (named later version or backlog): tutorial (later version), touch
 
 ## 10. Evaluation (prepared 2026-12-16)
 
-**Status:** Prepared by the Planner. Awaiting Director confirmation. Not yet accepted.
+**Status:** Accepted. The Director confirmed the verdict on 2026-12-16. V2 is closed with the recorded deviations.
 
 ### 10.1 Exit-criteria check
 
@@ -232,6 +232,6 @@ The browser smoke test was run by the Planner in Chromium at 1280 by 720 on 2026
 | 4 | FR-011 cues were not heard by the Director. | Director | Audio review |
 | 5 | The asset-loading defect was found during the play pass, not by the gate. | Planner | Fixed in `src/main.ts` |
 
-### 10.9 Verdict (proposed)
+### 10.9 Verdict (confirmed)
 
-**Complete with accepted deviations**, pending Director confirmation. All V2 Must items are implemented and accepted. The open items are recorded above with owners and targets.
+**Complete with accepted deviations**, confirmed by the Director on 2026-12-16. All V2 Must items are implemented and accepted. The open items are recorded above with owners and targets (deviations 1-5).

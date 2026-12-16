@@ -16,8 +16,10 @@ Phase status per version. Phases follow `AGENTS.md` section 12.1. The predecesso
 | V2 | Design | accepted | `docs/design.md` V2 Design section (T-015), 2026-12-15. Grime, inn, save storage, art/sound provenance, NFR-002 test machine (D-028). D-024 deferred to V3. |
 | V2 | Development | in progress | Grime (T-016), inn (T-017), save/load core (T-018), simple sound effects with mute control (T-019), and simple art (T-020) accepted. View has save/load/clean controls with toast feedback, six sound cues, key M mute, HUD mute label, and nine SVG sprites with a 48 px tile (576 x 706 canvas). 74 tests pass, type check and build clean. V2 Testing evidence is recorded; Evaluation record is prepared. |
 | V2 | Testing | in progress | V2 traceability evidence written in `docs/traceability.md` (11 files / 74 tests, tsc and build clean, mutation 2/2, validate-state and check-refs OK). Browser smoke test at 1280 by 720 passed after the asset-loading fix; console clean. NFR-001, NFR-005 and NFR-006 remain open. |
-| V2 | Evaluation | in progress | Evaluation record prepared in `docs/requirements-v2.md` section 10. Verdict proposed: Complete with accepted deviations, pending Director confirmation. |
+| V2 | Evaluation | accepted | `docs/requirements-v2.md` section 10. Verdict **Complete with accepted deviations**, confirmed by the Director on 2026-12-16. Five deviations recorded with owners and targets (NFR-001 Firefox smoke, NFR-005 frame timing, NFR-006 balancing review, FR-011 audio review, FR-004 penalty visibility). V2 is closed. |
 
 Rows for V2 to V4 are added as phases complete.
+
+| V3 | Requirements | not started | V3 opens after V2 closure (2026-12-16). Scope per `docs/requirements-v2.md` section 7 and `PROJECT.md`: Military, Wealth, Culture and Faith as four pillars with converting buildings including the courthouse. Predecessor gate must cite the V2 Evaluation record (`docs/requirements-v2.md` section 10). |
 
 **Play pass (PR-016).** Phase 4 (Testing) exit includes a short play pass: start the dev server, play one loop, and write the notes before Evaluation. A gate that is green while the game cannot be played is not a pass.

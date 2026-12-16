@@ -500,3 +500,7 @@ Close V2 Evaluation (Phase 5) on the direct route: run the Chrome smoke at 1280 
 
 - Verification: `bun run build` exit 0; production smoke test at 1280 by 720, console clean; `git diff --check` exit 0; `tmp/` clean.
 - No commit needed; tree is clean on `feat/v2-view`.
+
+## V2 closure (2026-12-16)
+
+V2 is closed: verdict Complete with accepted deviations, confirmed by the Director (D-030). docs/lifecycle.md V2 Evaluation set to accepted; V3 Requirements opened (not started). Five deviations remain with owners and targets (NFR-001 Firefox smoke, NFR-005 frame timing, NFR-006 balancing review, FR-011 audio review, FR-004 penalty visibility). Next: V3 requirements with the predecessor gate citing docs/requirements-v2.md section 10.
