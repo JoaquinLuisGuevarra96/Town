@@ -210,3 +210,14 @@ Lower value (later or V4+):
 18. Localization scaffold.
 19. Branch hygiene automation.
 20. Right-size the lifecycle for small tasks (Small fast path).
+
+## Brainstormed follow-ups (session 17, 2026-12-16)
+
+New ideas from the follow-up review. Ranked by value. Not started. Some overlap with earlier lists; only new items are listed.
+
+1. Deterministic replay capture (seed plus input log) for bug reports - reproduce any session from a save; supports regression tests. High value, low cost.
+2. Headless simulation harness - a CLI that runs N ticks on a fixed seed and dumps stats (sales, wealth, grime, residents). Makes tuning evidence-based. High value, medium cost.
+3. Save migration round-trip test (V2 to V3) - loads a V2 save and checks the resulting V3 state. Verifies the fixed migration rule. High value, low cost.
+4. Pillar conversion preview - before converting, show cost, cooldown, and the effect on town outcomes. V3 usability. Medium-high value, low cost.
+5. Crash recovery to last good save - on an uncaught error, load the last autosave instead of a blank screen. Pairs with autosave. Medium value, low cost.
+6. Screenshot export (photo mode) - export the town view as an image for sharing. Low-medium value, low cost.

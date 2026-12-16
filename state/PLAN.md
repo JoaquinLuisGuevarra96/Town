@@ -508,3 +508,13 @@ V2 is closed: verdict Complete with accepted deviations, confirmed by the Direct
 ## V3 start (2026-12-16)
 
 V3 requirements (Phase 1) started. docs/requirements-v3.md created with Predecessor gate citing docs/requirements-v2.md section 10. Scope: Military, Wealth, Culture and Faith as four pillars with converting buildings including the courthouse. docs/lifecycle.md V3 Requirements set to in progress. Brainstormed follow-ups added to TODO.md. Awaiting Director review before Phase 2.
+
+## Session 17 wrap-up (2026-12-16)
+
+Work done: resolved courthouse convertibility and save migration rule in docs/requirements-v3.md; committed and pushed to feat/v2-view; reviewed PR #8 (code, docs, checks); merged PR #8 into main via admin merge; synced local main; listed five open V2 deviations with owners and smallest close steps; proposed FR-004 first; added six new brainstormed follow-ups to TODO.md.
+
+### Carry-forward
+- Open tasks: (1) Director review and sign-off of docs/requirements-v3.md (12 sign-off items); (2) five open V2 deviations (NFR-001 Firefox smoke, NFR-005 frame timing, NFR-006 balancing review, FR-011 audio review, FR-004 HUD visibility).
+- Blockers: V3 Phase 2 (Design) is blocked on Director sign-off of requirements-v3.md. V2 deviations 1-4 are Director-side (Firefox install, stated test machine, reviews).
+- Next smallest coherent step: Director reviews docs/requirements-v3.md sign-off items; if approved, start V3 Design (Phase 2) and update docs/design.md with a versioned V3 section.
+- Proposed commit: docs: close session 17 (requirements-v3 resolutions, pr-8 merge, follow-up ideas). Branch: main. No commit or push made.
