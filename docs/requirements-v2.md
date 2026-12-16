@@ -101,7 +101,7 @@ V2 scope is confirmed by D-027: first pressure is grime, second building is inn,
 
 | Assumption | Status |
 |---|---|
-| The V1 NFR-002 / V2 NFR-005 test machine is Chrome on Windows 11, Intel Core i5-8250U, 8 GB RAM, 1920 by 1080. | Open: Director must confirm (carried from V1). |
+| The V1 NFR-002 / V2 NFR-005 test machine is Chrome on Windows 11, Intel Core i5-8250U, 8 GB RAM, 1920 by 1080. | Settled by D-028 (2026-12-15). Measurement on that machine is still pending. |
 | Grime is the first pressure and is represented as one scalar value. | Confirmed by D-027. |
 | The inn is the second building in V2. | Confirmed by D-027. |
 | Save/load uses local browser storage and no account or network service. | Assumed: confirm in design. |
@@ -159,7 +159,7 @@ Deferred items (named later version or backlog): tutorial (later version), touch
 | Exit criterion (`AGENTS.md` section 12.1, Phase 5) | Result |
 |---|---|
 | All Must items implemented | Yes. Grime (T-016), inn (T-017), save/load (T-018), simple sound effects (T-019) and simple art (T-020) are accepted. |
-| No known blocker | Partial. NFR-001 (Chrome and Firefox), NFR-005 (frame timing) and NFR-006 (balancing pass note) stay open. |
+| No known blocker | Partial. NFR-001 (Firefox smoke open; Chrome smoke passed), NFR-005 (frame timing open), NFR-006 (balancing pass note written, Director review pending). |
 | Docs match behavior | Yes after this record. The asset-loading defect found during the play pass is fixed and recorded in `docs/traceability.md`. |
 
 ### 10.2 Coverage audit
@@ -168,8 +168,8 @@ Deferred items (named later version or backlog): tutorial (later version), touch
 |---|---|
 | Requirements in V2 | 12 FR, 6 NFR |
 | Requirements with a passing automated test | 10 of 12 FR; 4 of 6 NFR |
-| Requirements with manual or partial evidence | FR-004, FR-011, NFR-001 |
-| Requirements not checked | NFR-005, NFR-006 |
+| Requirements with manual or partial evidence | FR-004, FR-011, NFR-001 (Chrome smoke, partial), NFR-006 (balancing pass note written, Director review pending) |
+| Requirements not checked | NFR-005 |
 | Tests in the suite | 74 across 11 files |
 | Mutation check | 2/2 killed |
 | Browser smoke test | Pass at 1280 by 720 in Chromium after the asset-loading fix |
@@ -190,7 +190,7 @@ Deferred items (named later version or backlog): tutorial (later version), touch
 
 ### 10.4 User feedback
 
-The browser smoke test was run by the Planner in Chromium at 1280 by 720. It confirmed page load, canvas render, the tavern sprite, and a clean console. It also found and fixed the SVG asset-loading defect. Director play feedback, Director visual review of the art beyond AC-7, and Director audio review of the cues are still open. No real user reaction beyond the Planner's smoke test is recorded yet.
+The browser smoke test was run by the Planner in Chromium at 1280 by 720 on 2026-12-16. It confirmed page load, canvas render, the tavern sprite, the HUD and key help, and a clean console. It also found and fixed the SVG asset-loading defect. A second Chrome smoke on 2026-12-16 (session 17) re-confirmed the same result with no console errors. Director play feedback, Director visual review of the art beyond AC-7, and Director audio review of the cues are still open. No real user reaction beyond the Planner's smoke tests is recorded yet.
 
 ### 10.5 SWOT of the delivered increment
 
@@ -228,7 +228,7 @@ The browser smoke test was run by the Planner in Chromium at 1280 by 720. It con
 |---|---|---|---|
 | 1 | NFR-001 has no Chrome or Firefox start. | Director | Phase 6 |
 | 2 | NFR-005 has no frame-timing measurement. | Director | Phase 6 |
-| 3 | NFR-006 has no balancing pass note against the V1 baseline. | Planner | Before V2 release |
+| 3 | NFR-006 balancing pass note written on 2026-12-16 (`docs/traceability.md` section 7); Director review pending. | Planner / Director | Before V2 release |
 | 4 | FR-011 cues were not heard by the Director. | Director | Audio review |
 | 5 | The asset-loading defect was found during the play pass, not by the gate. | Planner | Fixed in `src/main.ts` |
 

@@ -114,12 +114,12 @@ Phase 4 record for V2 (`AGENTS.md` section 12.1). V1 evidence stays in sections 
 
 | ID | Priority | Test name or evidence | Result |
 |---|---|---|---|
-| NFR-001 | Must | Manual desktop run in Chrome and Firefox at 1280 by 720 | **not done.** Browser smoke test ran in Chromium only. Firefox and Chrome on the Director's machine are still open. |
+| NFR-001 | Must | Manual desktop run in Chrome and Firefox at 1280 by 720 | **partial.** Chrome smoke passed at 1280 by 720 on 2026-12-16 (Chromium, no console errors, tavern sprite rendered, HUD and key help visible). Firefox is not installed on this machine; Firefox smoke stays open for the Director's machine. |
 | NFR-002 | Must | `NFR-002 src/core has no imports and no engine, DOM, storage or network API` (core-guard.test.ts) | pass for the core guard. Determinism for grime, inn and save/load restore is covered by the grime, inn and save-load tests. |
 | NFR-003 | Must | `NFR-003 same seed gives the same 1000 draws`; `NFR-003 different seeds give different draw sequences` (rng.test.ts); `NFR-003 every contract text artifact is ASCII only` (core-guard.test.ts) | pass. |
 | NFR-004 | Must | `load rejects invalid schema version` and related load tests (save-load.test.ts) | pass. Save data includes a schema version and invalid versions are rejected without mutating state. |
 | NFR-005 | Should | Frame timing on the stated test machine | **not done.** No 60 second frame-timing session was recorded. |
-| NFR-006 | Should | Director review of the balancing pass note against the V1 baseline | **not done.** The balancing pass note is not written yet. |
+| NFR-006 | Should | Director review of the balancing pass note against the V1 baseline | **done (note written).** Balancing pass note added as section 7 below. Director review pending. |
 
 ## 3. Coverage audit
 
@@ -167,3 +167,21 @@ bun run validate-state
 bun run check-refs
 bun run dev
 ```
+
+## 7. Balancing pass note (NFR-006)
+
+**Date:** 2026-12-16. **Author:** Planner. **Status:** written; Director review pending.
+
+**V1 baseline (unchanged, `docs/requirements-v1.md` section 11.4 note 4):** seed 1, tavern at (5,5), 3 ale per order, 300 ticks. Start wealth 40, hire price 25, wage 1 per tick. With start 40 the server quits at tick 7, before the first sale at tick 13, so trade stops at 3 sales and 3 wealth. With start 60 the same run gives 12 sales by tick 50, 110 sales and 163 wealth by tick 300. The Director reviewed these numbers and retracted the cost note: the current cost is the wanted difficulty (D-025). No tuning change was made. PR-015 (raise start to 60) is withdrawn.
+
+**V2 economy changes (no tuning change to V1 constants):**
+- Starting wealth stays 40. Hire price stays 25. Wage stays 1 per tick. Ale buy price stays 3 per unit, sell price stays 7, order size stays 3, delivery stays 8 ticks. (D-025: the cost balance is intentional.)
+- Grime is a new wealth sink and a spawn-rate penalty: accumulation is +1 grime per 10-tick block when a sale occurred; `clean` reduces grime by 3 and costs 5 wealth, clamped at 0, refused below 5 wealth; high grime is active at 10 or more and clears at 5 or less; while high grime is active the passerby spawn chance is halved.
+- Inn is a new wealth source: one inn places after the tavern; a visitor arrives every 15 ticks, visits last 5 ticks, and a completed visit adds 2 wealth; capacity is 3; the inn does not use tavern stock units (FR-006).
+- Save/load does not change the economy; it persists and restores the shared world state (grime, inn, wealth, stock, residents, tick).
+
+**Comparison:** V2 keeps the V1 start-up window (server quits at tick 7 unless hired, first sale at tick 13) and adds two forces: grime pressure (a recurring wealth cost if the player cleans, plus a spawn penalty if ignored) and inn income (a modest second stream of +2 per 5-tick visit). The inn partially offsets the grime sink but does not remove the early-game risk, because inn visits take 15 ticks to start and grime accumulates every 10 ticks once trading is active. No constant was changed, so the V1 measurement remains the baseline for any later tuning.
+
+**Tuning changes recorded:** none. Every constant (start 40, hire 25, wage 1, ale 3/7, order 3, delivery 8, grime +1 per 10 ticks, clean -3 for 5 wealth, threshold 10/recovery 5, inn +2 per visit, 15/5 tick timing, capacity 3) keeps its reason as recorded above or in the V1 baseline. No tuning change is left without a recorded reason.
+
+**Open:** Director review of this note and of the resulting difficulty (NFR-006 is director-judgement). Frame timing (NFR-005) is not measured on this machine.
