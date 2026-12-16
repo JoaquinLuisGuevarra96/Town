@@ -464,3 +464,39 @@ Implement V2 simple art (FR-010) as one controlled task (T-020): nine self-made 
 - Dev server was left running for the Director at `http://127.0.0.1:5173/` (HTTP 200). Stop it when no longer needed.
 - Close files are uncommitted. Proposed commits A and B are listed above. No push.
 - Retro: cold isolation worked and found five real defects in round 1. The gate and review were sound. Friction: brief format rules (C8) and handoff lines (C9) were not enforced by a check; mutation ran late; report repair needed a third Builder dispatch. PR-025 and PR-026 target the first two gaps.
+
+## Agenda (session 17, accepted 2026-12-16)
+
+Accepted by the Director: Option A. Close V2 Evaluation.
+
+1. **Ready:** Chrome smoke at 1280 by 720 (NFR-001, partial); balancing pass note (NFR-006); PR-025 (brief allow-list and report-path check); PR-026 (chat handoff line); commit the two uncommitted close files.
+2. **Blocked:** Firefox smoke (Firefox not installed); frame timing (this machine is not the stated test machine); Director audio review and visual review beyond AC-7; Director confirmation of the V2 verdict.
+3. **Deferred:** PR-019, PR-020 to PR-024, D-024 items, V3 work, PR-002, PR-005, PR-012.
+4. **Open decisions:** test machine wording in `docs/requirements-v2.md` section 6 (D-028 settled it; doc still says open).
+5. **Open proposals:** PR-025, PR-026 (this session); PR-018 (later).
+6. **Not this session:** no V3 work, no tutorial, touch input, background music, eight-direction walking, 2.5D isometric, no economy tuning change, no push.
+
+### Locked goal (session 17)
+
+Close V2 Evaluation (Phase 5) on the direct route: run the Chrome smoke at 1280 by 720 and record the result; write the NFR-006 balancing pass note comparing the V1 baseline with the V2 economy; implement PR-025 (brief allow-list and report-path check) and PR-026 (chat handoff line); commit the two uncommitted close files; then present the proposed V2 verdict (Complete with accepted deviations) for Director confirmation. Keep Firefox smoke, frame timing, audio review and visual review beyond AC-7 as accepted deviations owned by the Director, because they need the Director's machine or judgement. No push, no new game features, no tuning change.
+
+### Accepted this session
+
+- Build and production smoke test completed on 2026-12-16. `bun run build` exit 0. Production preview at 1280 by 720 loaded with no console errors and SVG assets rendered.
+- No new code or doc changes beyond the committed fix and records.
+
+### Open tasks and blockers
+
+- NFR-001, NFR-005 and NFR-006 remain open.
+- Director confirmation of the proposed V2 verdict remains open.
+- Follow-ups listed in the session 16 brainstorm: Chrome and Firefox smoke tests, frame-timing measurement, balancing pass note, Director audio review, PR-025 and PR-026, and Director verdict confirmation.
+
+### Next smallest coherent step
+
+- Run the Chrome and Firefox smoke tests at 1280 by 720, then record frame timing and the balancing pass note.
+- No active tasks remain. Stop code: CONSENSUS.
+
+### Post-work (session 16)
+
+- Verification: `bun run build` exit 0; production smoke test at 1280 by 720, console clean; `git diff --check` exit 0; `tmp/` clean.
+- No commit needed; tree is clean on `feat/v2-view`.
