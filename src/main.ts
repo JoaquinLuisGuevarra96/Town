@@ -28,6 +28,20 @@ import {
 } from './layout'
 
 import {
+  ART_ASSETS,
+} from './art'
+
+import tavernUrl from './assets/art/tavern.svg?url'
+import innUrl from './assets/art/inn.svg?url'
+import tileUrl from './assets/art/tile.svg?url'
+import roadUrl from './assets/art/road.svg?url'
+import passerbyUrl from './assets/art/passerby.svg?url'
+import storageUrl from './assets/art/storage.svg?url'
+import shelfUrl from './assets/art/shelf.svg?url'
+import counterUrl from './assets/art/counter.svg?url'
+import stockAleUrl from './assets/art/stock-ale.svg?url'
+
+import {
   CUE_DURATIONS,
   CUE_FREQUENCIES,
   createSoundState,
@@ -39,8 +53,9 @@ import {
 } from './sound'
 
 const PLACING_HINT = 'Click a 2x2 spot to place the tavern. The spot is the top-left corner.'
-const GREEN = 0x3fa34d
-const RED = 0xc0392b
+// V2.5.1 palette positive/negative (D-029).
+const GREEN = 0x6fbf73
+const RED = 0xd95d5d
 
 const KEYS = [
   'Keys:',
@@ -101,12 +116,12 @@ class WebAudioOutput implements SoundOutput {
 class TownScene extends Phaser.Scene {
   private world = createWorld(1)
   private storage = new LocalStorageAdapter()
-  private tavernSprite: Phaser.GameObjects.Rectangle | null = null
-  private innSprite: Phaser.GameObjects.Rectangle | null = null
-  private ghost: Phaser.GameObjects.Rectangle | null = null
+  private tavernSprite: Phaser.GameObjects.Image | null = null
+  private innSprite: Phaser.GameObjects.Image | null = null
+  private ghost: Phaser.GameObjects.Image | null = null
   private placingInn = false
-  private tokenSprites: Phaser.GameObjects.Arc[] = []
-  private passerbySprites: Phaser.GameObjects.Arc[] = []
+  private tokenSprites: Phaser.GameObjects.Image[] = []
+  private passerbySprites: Phaser.GameObjects.Image[] = []
   private hudText: Phaser.GameObjects.Text | null = null
   private hint: Phaser.GameObjects.Text | null = null
   private toast: Phaser.GameObjects.Text | null = null
@@ -119,24 +134,39 @@ class TownScene extends Phaser.Scene {
     super('town')
   }
 
+  preload(): void {
+    const urls: Record<string, string> = {
+      'art-tavern': tavernUrl,
+      'art-inn': innUrl,
+      'art-tile': tileUrl,
+      'art-road': roadUrl,
+      'art-passerby': passerbyUrl,
+      'art-storage': storageUrl,
+      'art-shelf': shelfUrl,
+      'art-counter': counterUrl,
+      'art-stock-ale': stockAleUrl,
+    }
+    for (const asset of ART_ASSETS) {
+      this.load.svg(asset.key, urls[asset.key], { width: asset.width, height: asset.height })
+    }
+  }
+
   create(): void {
     this.cameras.main.setBackgroundColor('#1b1d24')
 
     for (let y = 0; y < GRID_H; y += 1) {
       for (let x = 0; x < GRID_W; x += 1) {
         const isRoad = y === this.world.grid.roadRow
-        this.add.rectangle(
-          x * TILE + TILE / 2,
-          y * TILE + TILE / 2,
-          TILE - 1,
-          TILE - 1,
-          isRoad ? 0x4a4f5a : 0x2c313a,
-        )
+        const key = isRoad ? 'art-road' : 'art-tile'
+        const sprite = this.add.image(x * TILE + TILE / 2, y * TILE + TILE / 2, key)
+        sprite.setDisplaySize(TILE, TILE)
       }
     }
 
     // The preview asks the core, so it cannot disagree with placeTavern.
-    this.ghost = this.add.rectangle(0, 0, TILE * TAVERN_TILES, TILE * TAVERN_TILES, GREEN, 0.4)
+    this.ghost = this.add.image(0, 0, 'art-tile')
+    this.ghost.setDisplaySize(TILE * TAVERN_TILES, TILE * TAVERN_TILES)
+    this.ghost.setAlpha(0.4)
     this.ghost.setVisible(false)
 
     this.hint = this.add.text(8, 8, PLACING_HINT, {
@@ -340,9 +370,13 @@ class TownScene extends Phaser.Scene {
     const y = this.tileY(pointer)
     ghost.setPosition(x * TILE + TILE, y * TILE + TILE)
     if (this.placingInn) {
-      ghost.setFillStyle(placeInn(this.world, { x, y }).ok ? GREEN : RED, 0.4)
+      const ok = placeInn(this.world, { x, y }).ok
+      ghost.setTint(ok ? GREEN : RED)
+      ghost.setAlpha(0.4)
     } else if (this.world.phase === 'placing') {
-      ghost.setFillStyle(placeTavern(this.world, { x, y }).ok ? GREEN : RED, 0.4)
+      const ok = placeTavern(this.world, { x, y }).ok
+      ghost.setTint(ok ? GREEN : RED)
+      ghost.setAlpha(0.4)
     } else {
       ghost.setVisible(false)
       return
@@ -395,41 +429,57 @@ class TownScene extends Phaser.Scene {
 
     const t = this.world.tavern
     if (t) {
-      this.tavernSprite = this.add.rectangle(
+      this.tavernSprite = this.add.image(
         t.anchor.x * TILE + TILE,
         t.anchor.y * TILE + TILE,
-        TILE * TAVERN_TILES,
-        TILE * TAVERN_TILES,
-        0xc98b4b,
+        'art-tavern',
       )
+      this.tavernSprite.setDisplaySize(TILE * TAVERN_TILES, TILE * TAVERN_TILES)
+      const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(max, value))
       const drawTokens = (place: 'storage' | 'shelf' | 'counter', baseX: number, baseY: number) => {
         const units = this.world.stock.filter((s) => s.place === place)
         for (let i = 0; i < units.length; i += 1) {
-          this.tokenSprites.push(
-            this.add.circle(baseX + (i % 6) * 6, baseY + Math.floor(i / 6) * 6, 3, 0xe8d8a8),
-          )
+          const tx = clamp(baseX + (i % 6) * 8, 8, GRID_W * TILE - 8)
+          const ty = clamp(baseY + Math.floor(i / 6) * 8, 8, CANVAS_H - 8)
+          const sprite = this.add.image(tx, ty, 'art-stock-ale')
+          sprite.setDisplaySize(16, 16)
+          this.tokenSprites.push(sprite)
         }
       }
-      drawTokens('storage', t.anchor.x * TILE + 4, t.anchor.y * TILE - 12)
-      drawTokens('shelf', t.anchor.x * TILE + TILE * TAVERN_TILES + 4, t.anchor.y * TILE + 4)
-      drawTokens('counter', t.anchor.x * TILE + 4, t.anchor.y * TILE + TILE * TAVERN_TILES + 4)
+      const storageX = t.anchor.x * TILE + 16
+      const storageY = t.anchor.y * TILE - 8
+      const shelfX = t.anchor.x * TILE + TILE * TAVERN_TILES + 16
+      const shelfY = t.anchor.y * TILE + 16
+      const counterX = t.anchor.x * TILE + 16
+      const counterY = t.anchor.y * TILE + TILE * TAVERN_TILES + 16
+      const storageMarker = this.add.image(clamp(storageX, 16, GRID_W * TILE - 16), clamp(storageY, 16, CANVAS_H - 16), 'art-storage')
+      storageMarker.setDisplaySize(32, 32)
+      this.tokenSprites.push(storageMarker)
+      const shelfMarker = this.add.image(clamp(shelfX, 16, GRID_W * TILE - 16), clamp(shelfY, 16, CANVAS_H - 16), 'art-shelf')
+      shelfMarker.setDisplaySize(32, 32)
+      this.tokenSprites.push(shelfMarker)
+      const counterMarker = this.add.image(clamp(counterX, 16, GRID_W * TILE - 16), clamp(counterY, 16, CANVAS_H - 16), 'art-counter')
+      counterMarker.setDisplaySize(32, 32)
+      this.tokenSprites.push(counterMarker)
+      drawTokens('storage', storageX - 8, storageY - 24)
+      drawTokens('shelf', shelfX + 8, shelfY - 8)
+      drawTokens('counter', counterX - 8, counterY + 8)
     }
 
     const inn = this.world.inn
     if (inn) {
-      this.innSprite = this.add.rectangle(
+      this.innSprite = this.add.image(
         inn.anchor.x * TILE + TILE,
         inn.anchor.y * TILE + TILE,
-        TILE * TAVERN_TILES,
-        TILE * TAVERN_TILES,
-        0x6d8f7a,
+        'art-inn',
       )
+      this.innSprite.setDisplaySize(TILE * TAVERN_TILES, TILE * TAVERN_TILES)
     }
 
     for (const p of this.world.passersby) {
-      this.passerbySprites.push(
-        this.add.circle(p.tile.x * TILE + TILE / 2, p.tile.y * TILE + TILE / 2, 5, 0x7fc7d9),
-      )
+      const sprite = this.add.image(p.tile.x * TILE + TILE / 2, p.tile.y * TILE + TILE / 2, 'art-passerby')
+      sprite.setDisplaySize(32, 32)
+      this.passerbySprites.push(sprite)
     }
 
     const order = this.world.order

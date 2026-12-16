@@ -1,7 +1,7 @@
 // View layout numbers, kept Phaser-free so they can be unit-tested.
 // The canvas height follows the panel layout, so no text can sit below the edge.
 
-export const TILE = 32
+export const TILE = 48
 export const GRID_W = 12
 export const GRID_H = 9
 export const TAVERN_TILES = 2

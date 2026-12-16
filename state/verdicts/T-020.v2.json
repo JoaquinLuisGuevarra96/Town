@@ -1,0 +1,55 @@
+{
+  "task_id": "T-020",
+  "contract_version": 1,
+  "gate": {
+    "rerun": true,
+    "commands": [
+      "bunx vitest run tests/art.test.ts -t \"FR-010 art assets exist and are ASCII\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 palette stays within V2.5\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 view uses SVG art for core entities\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 48 px tile fits 1280 by 720\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 no new dependency or per-render texture generation\"",
+      "bunx vitest run tests/art.test.ts -t \"FR-010 provenance lists all art assets\"",
+      "bunx tsc --noEmit",
+      "bun run test",
+      "bun run build"
+    ],
+    "result": "pass"
+  },
+  "review": "isolated",
+  "adjudications": [
+    {
+      "finding_id": "F-001",
+      "valid": true,
+      "reason": "Round 1 high finding: storage, shelf and counter sprites were loaded but not rendered.",
+      "action": "fixed in correction attempt 2; round 2 review confirms art-storage, art-shelf and art-counter are rendered via add.image"
+    },
+    {
+      "finding_id": "F-002",
+      "valid": true,
+      "reason": "Round 1 medium finding: the AC-3 test could not fail and used @ts-nocheck.",
+      "action": "fixed in correction attempt 2; test uses Vite raw imports, has no @ts-nocheck, and asserts all nine keys including markers"
+    },
+    {
+      "finding_id": "F-003",
+      "valid": true,
+      "reason": "Round 1 medium finding: report digests were stale and uppercase; the correction report also had a BOM.",
+      "action": "fixed in correction attempt 2 and report repair; state/reports/T-020.v2.json is ASCII JSON with lowercase digests matching current files; validate-state passes"
+    },
+    {
+      "finding_id": "F-004",
+      "valid": true,
+      "reason": "Round 1 low finding: placement ghost used off-palette colors.",
+      "action": "fixed in correction attempt 2; GREEN is 0x6fbf73 and RED is 0xd95d5d"
+    },
+    {
+      "finding_id": "F-005",
+      "valid": true,
+      "reason": "Round 1 low finding: marker and token positions could clip at canvas edges.",
+      "action": "fixed in correction attempt 2 by clamping; final look remains part of AC-7 Director visual review"
+    }
+  ],
+  "status": "accepted",
+  "next_step": 7,
+  "notes": "Round 2 cold review (fresh_context true) found zero issues and confirmed F-001 to F-005 are fixed. Gate rerun by the Planner: AC-1 to AC-6, AC-8 and AC-9 exit 0; full suite 11 files / 74 tests; build exit 0; validate-state OK; check-refs OK. AC-7 is director-judgement and needs the Director visual review at 1280 x 720. T-020 stays in review until the Director accepts at step [7]. Attempts: 2."
+}
