@@ -504,3 +504,7 @@ Close V2 Evaluation (Phase 5) on the direct route: run the Chrome smoke at 1280 
 ## V2 closure (2026-12-16)
 
 V2 is closed: verdict Complete with accepted deviations, confirmed by the Director (D-030). docs/lifecycle.md V2 Evaluation set to accepted; V3 Requirements opened (not started). Five deviations remain with owners and targets (NFR-001 Firefox smoke, NFR-005 frame timing, NFR-006 balancing review, FR-011 audio review, FR-004 penalty visibility). Next: V3 requirements with the predecessor gate citing docs/requirements-v2.md section 10.
+
+## V3 start (2026-12-16)
+
+V3 requirements (Phase 1) started. docs/requirements-v3.md created with Predecessor gate citing docs/requirements-v2.md section 10. Scope: Military, Wealth, Culture and Faith as four pillars with converting buildings including the courthouse. docs/lifecycle.md V3 Requirements set to in progress. Brainstormed follow-ups added to TODO.md. Awaiting Director review before Phase 2.

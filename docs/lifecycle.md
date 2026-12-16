@@ -20,6 +20,6 @@ Phase status per version. Phases follow `AGENTS.md` section 12.1. The predecesso
 
 Rows for V2 to V4 are added as phases complete.
 
-| V3 | Requirements | not started | V3 opens after V2 closure (2026-12-16). Scope per `docs/requirements-v2.md` section 7 and `PROJECT.md`: Military, Wealth, Culture and Faith as four pillars with converting buildings including the courthouse. Predecessor gate must cite the V2 Evaluation record (`docs/requirements-v2.md` section 10). |
+| V3 | Requirements | in progress | `docs/requirements-v3.md` created 2026-12-16 with Predecessor gate citing `docs/requirements-v2.md` section 10. Scope: Military, Wealth, Culture and Faith as four pillars with converting buildings including the courthouse. Awaiting Director review. |
 
 **Play pass (PR-016).** Phase 4 (Testing) exit includes a short play pass: start the dev server, play one loop, and write the notes before Evaluation. A gate that is green while the game cannot be played is not a pass.

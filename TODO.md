@@ -179,3 +179,34 @@ Status 2026-12-14 (session 10, V1 evaluation section 11.7): PR-008 **done** (`do
 ## Legacy briefs decision (PR-025, 2026-12-16)
 
 Decision: accept the 21 legacy briefs in `state/contracts/` as legacy. Do not migrate them to the Allow-list-first format. Reasons: (1) PR-025's lenient mode already handles legacy briefs as warnings, and `scripts/validate-state.py` exits 0; (2) the legacy briefs are historical records and rewriting them risks changing their meaning; (3) the check still errors on any new bad brief (strict mode), which is the property that matters. The lenient warnings stay as a standing reminder. A future task may migrate them if the noise becomes a problem.
+
+
+## Brainstormed follow-ups (2026-12-16)
+
+Ranked by value. Not started. Added from the V1/V2 retrospective.
+
+High value (before or during V3):
+1. Automated browser smoke in CI (Playwright) - catches the asset-loading class of bug on every commit.
+2. Golden-path replay test for the sim core - regression net for deterministic core.
+3. Property-based tests on core invariants - stock conserved, wealth non-negative unless bankrupt.
+4. Economy telemetry and balancing dashboard - makes NFR-006 measurable.
+5. Save format versioning and migration - decide before V3 code.
+6. Dev overlay (debug panel) - speeds up balancing and play passes.
+7. Accessibility pass - keyboard-only, focus, colorblind-safe palette, screen-reader labels.
+8. Director-mode / god mode for testing - add wealth, spawn grime, teleport stock.
+
+Medium value:
+9. First-five-minutes onboarding - skippable hint sequence (PR-020).
+10. Frame-timing harness in CI - NFR-002 measurable.
+11. Visual regression screenshots - catches art and layout regressions.
+12. Mutation testing on the core - extend PR-014.
+13. Data-driven content - items, buildings, recipes as JSON.
+14. Town diary / event log - scrolling record of events.
+
+Lower value (later or V4+):
+15. Multi-save slots and export/import.
+16. Daily challenge / seeded run.
+17. PWA install.
+18. Localization scaffold.
+19. Branch hygiene automation.
+20. Right-size the lifecycle for small tasks (Small fast path).
