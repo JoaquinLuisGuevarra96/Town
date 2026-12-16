@@ -11,6 +11,8 @@ V3 adds the four pillars of a town: Military, Wealth, Culture and Faith. Each pi
 
 In scope: the four pillars, converting buildings, the courthouse, pillar levels, conversion cost and cooldown, pillar effects on town outcomes, UI to view and convert, save/load of pillar state, and simple art for the new buildings.
 
+The courthouse is a special building: it mediates conversion and resolves pillar conflicts, but it is not itself a pillar building and cannot be converted. Other buildings can be converted from one pillar type to another.
+
 Out of scope: combat resolution, diplomacy, trade routes between towns, multiplayer, and any pillar beyond the four named. Each deferred item has a named later version in section 9.
 
 ## 2. Predecessor gate
@@ -76,7 +78,7 @@ Oxygen Not Included gives V3 its pressure idea: each pillar adds a new constrain
 
 - Four pillars risk diluting focus if each is shallow.
 - Conversion cooldowns can feel like waiting, not choosing.
-- Save migration from V2 to V3 must be decided early.
+- Save migration rule (fixed for V3): V2 saves migrate by adding default empty pillar state (all pillar levels 0, no pillar buildings). Saves older than V2 are rejected with a message. V4 may revisit.
 
 **Opportunities**
 
@@ -126,7 +128,7 @@ Won't (this version):
 | FR-003 | Culture pillar: a town attribute with a level, raised by culture buildings. | Must | A town exposes `cultureLevel`. Placing or converting a culture building raises it. A test asserts the value. |
 | FR-004 | Faith pillar: a town attribute with a level, raised by faith buildings. | Must | A town exposes `faithLevel`. Placing or converting a faith building raises it. A test asserts the value. |
 | FR-005 | Converting buildings: a building can be converted from one pillar type to another. | Must | A function `convertBuilding(world, buildingId, newPillar)` changes the building's pillar and adjusts the two pillar levels. A test covers convert and re-convert. |
-| FR-006 | Courthouse: a building that mediates conversion and resolves pillar conflicts. | Must | The courthouse is a building type. Conversion requires a courthouse in the town or pays a higher cost. A test covers both paths. |
+| FR-006 | Courthouse: a non-convertible building that mediates conversion and resolves pillar conflicts. | Must | The courthouse is a building type. It cannot be converted to a pillar type. Conversion of other buildings requires a courthouse in the town or pays a higher cost. A test covers both paths. |
 | FR-007 | Pillar levels are derived from buildings, not stored as a free number. | Must | `militaryLevel` equals the count of military buildings (or a weighted sum). No direct setter exists outside conversion. A guard test checks this. |
 | FR-008 | Pillar levels affect town outcomes. | Must | At least one outcome per pillar changes with its level (for example, military raises guard capacity, wealth raises income, culture raises happiness, faith raises morale). A test asserts the effect. |
 | FR-009 | Conversion cost and cooldown. | Must | Converting a building costs wealth and starts a cooldown. Conversion during cooldown is rejected. A test covers cost, success and rejection. |
